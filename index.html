@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말랑키 - 귀엽고 말랑한 한글 키보드</title>
+<meta name="description" content="귀엽고 말랑한 테마, 인스타 폰트, 10가지 키 소리. 천지인·두벌식·일본어까지 쓰는 안드로이드 키보드, 말랑키.">
+<meta property="og:title" content="말랑키 - 귀엽고 말랑한 한글 키보드">
+<meta property="og:description" content="귀엽고 말랑한 테마, 인스타 폰트, 10가지 키 소리">
+<meta property="og:image" content="https://tmddjs1111-ops.github.io/img/mascot.png">
+<link rel="icon" href="img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8fa;
+    --card: #ffffff;
+    --ink: #3b2f36;
+    --muted: #7d6b74;
+    --accent: #ff8fb1;
+    --accent-ink: #ffffff;
+    --soft: #ffe4ec;
+    --line: #f3dbe3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e191c;
+      --card: #2a2327;
+      --ink: #f6eaf0;
+      --muted: #bba9b2;
+      --accent: #ff8fb1;
+      --accent-ink: #2a1a21;
+      --soft: #3a2b32;
+      --line: #3d3036;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", system-ui, sans-serif;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  header { text-align: center; padding: 56px 0 40px; }
+  header img { width: 112px; height: 112px; border-radius: 28px; }
+  h1, h2 { font-family: "Jua", sans-serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 44px; margin-top: 12px; }
+  .tag { font-size: 18px; color: var(--muted); margin: 8px 0 28px; }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; text-decoration: none; padding: 14px 28px; border-radius: 999px;
+    font-size: 17px;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .shots {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 8px 0 56px;
+  }
+  .shots img {
+    width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line);
+    display: block;
+  }
+  @media (max-width: 720px) {
+    .shots { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 36px; }
+  }
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+    margin-bottom: 56px;
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 22px 18px; }
+  .card h2 { font-size: 22px; margin-bottom: 8px; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .card li { margin-bottom: 4px; }
+  .start { background: var(--soft); border-radius: 20px; padding: 24px; margin-bottom: 56px; }
+  .start h2 { font-size: 24px; margin-bottom: 8px; }
+  .start ol { margin: 0; padding-left: 20px; }
+  footer {
+    border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px;
+    text-align: center;
+  }
+  footer a { color: inherit; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="img/mascot.png" alt="말랑키 버섯 캐릭터">
+    <h1>말랑키</h1>
+    <p class="tag">귀엽고 말랑한 테마, 인스타 폰트, 10가지 키 소리까지<br>내 취향대로 꾸미는 안드로이드 키보드</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=dev.malangkey">Google Play에서 받기</a>
+  </header>
+
+  <section class="shots" aria-label="앱 화면">
+    <img src="img/themes.webp" alt="파스텔 테마 고르기 화면" loading="lazy" width="480" height="930">
+    <img src="img/kb_photo_pink.webp" alt="사진 배경을 넣은 키보드" loading="lazy" width="480" height="930">
+    <img src="img/font_picker.webp" alt="인스타 폰트 고르기 화면" loading="lazy" width="480" height="930">
+    <img src="img/emoticon_panel.webp" alt="이모티콘 패널" loading="lazy" width="480" height="930">
+  </section>
+
+  <section class="features">
+    <div class="card">
+      <h2>내 취향대로 꾸미기</h2>
+      <ul>
+        <li>미리보기로 고르는 파스텔 테마</li>
+        <li>말랑 소리를 포함한 10가지 키 소리</li>
+        <li>키보드 높이, 글자 크기, 키 간격 조절</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>익숙한 자판 그대로</h2>
+      <ul>
+        <li>두벌식, 천지인, 나랏글, 스카이, 베가, 단모음</li>
+        <li>일본어 플릭·12키·로마자 입력</li>
+        <li>폴더블 폰에서 양손으로 치는 분리 자판</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>더 즐거운 입력</h2>
+      <ul>
+        <li>인스타 폰트로 꾸밈 글꼴 바로 입력</li>
+        <li>입력에 어울리는 이모지 추천</li>
+        <li>주소, 인사말 같은 자주 쓰는 문구</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="start">
+    <h2>시작하기</h2>
+    <ol>
+      <li>앱을 열고 안내에 따라 말랑키를 켜요</li>
+      <li>기본 키보드로 말랑키를 선택해요</li>
+      <li>빠른 설정에서 자판, 테마, 소리를 골라요</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>문의: <a href="mailto:malangstudio.kr@gmail.com">malangstudio.kr@gmail.com</a></p>
+    <p><a href="https://tmddjs1111-ops.github.io/malang_key/privacy.html">개인정보처리방침</a></p>
+    <p>말랑키는 오픈소스 키보드 FlorisBoard(Apache License 2.0)를 기반으로 만들었어요.</p>
+  </footer>
+</div>
+</body>
+</html>
