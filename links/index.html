@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말랑키 링크</title>
+<meta name="description" content="말랑키 유튜브, 트위터, 인스타그램, Google Play 링크 모음">
+<meta property="og:title" content="말랑키 링크">
+<meta property="og:description" content="유튜브 · 트위터 · 인스타그램 · Google Play">
+<meta property="og:image" content="https://tmddjs1111-ops.github.io/img/icon_512.png">
+<link rel="icon" href="../img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf6ee;
+    --card: #ffffff;
+    --ink: #4a3428;
+    --muted: #8a7366;
+    --line: #eadfd2;
+    --brand: #6b4433;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1915;
+      --card: #2b231e;
+      --ink: #f5ebe2;
+      --muted: #bfae9f;
+      --line: #3d322b;
+      --brand: #e7c9b2;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans KR", system-ui, sans-serif; word-break: keep-all;
+  }
+  main { max-width: 440px; margin: 0 auto; padding: 48px 16px 40px; text-align: center; }
+  .icon { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 20px rgba(74, 52, 40, .15); }
+  h1 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 32px; margin: 14px 0 4px; }
+  .bio { color: var(--muted); margin: 0 0 28px; line-height: 1.6; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  a.link {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: 16px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  a.link:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(74, 52, 40, .12); }
+  a.link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .badge {
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; color: #fff;
+  }
+  .badge svg { width: 22px; height: 22px; fill: currentColor; }
+  .label { flex: 1; text-align: left; }
+  .label small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .arrow { color: var(--muted); }
+  .play { background: #6b4433; }
+  .yt { background: #ff0033; }
+  .x { background: #000; }
+  .ig { background: linear-gradient(45deg, #feda75, #fa7e1e 30%, #d62976 60%, #962fbf 80%, #4f5bd5); }
+  .home { background: #c9a58a; }
+  footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="../img/icon.png" alt="말랑키 앱 아이콘" width="96" height="96">
+  <h1>말랑키</h1>
+  <p class="bio">귀엽고 말랑한 한글 키보드 🍄<br>테마 · 인스타 폰트 · 10가지 키 소리</p>
+
+  <ul>
+    <li>
+      <a class="link" href="https://play.google.com/store/apps/details?id=dev.malangkey">
+        <span class="badge play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3.2v17.6c0 .5.5.8 1 .6l15.2-8.8c.4-.3.4-.9 0-1.2L5 2.6c-.5-.3-1 0-1 .6z"/></svg></span>
+        <span class="label">Google Play에서 받기<small>안드로이드 키보드 설치</small></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="link" href="https://www.youtube.com/@malang_studio-c8k">
+        <span class="badge yt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></span>
+        <span class="label">유튜브<small>사용법과 새 기능 영상</small></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="link" href="https://x.com/malrangkey_app">
+        <span class="badge x" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></span>
+        <span class="label">트위터 (X)<small>@malrangkey_app</small></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="link" href="https://www.instagram.com/malangstudio.kr/">
+        <span class="badge ig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.9-8.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 4.6c2.4 0 2.7 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1.9.1 1.2.1 3.6s0 2.7-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-.9.1-1.2.1-3.6.1s-2.7 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-.9-.1-1.2-.1-3.6s0-2.7.1-3.6C4.8 6 6 4.8 8.4 4.7c.9-.1 1.2-.1 3.6-.1zM12 3c-2.4 0-2.8 0-3.7.1C5 3.2 3.2 5 3.1 8.3 3 9.2 3 9.6 3 12s0 2.8.1 3.7C3.2 19 5 20.8 8.3 20.9c.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c3.3-.1 5.1-1.9 5.2-5.2.1-.9.1-1.3.1-3.7s0-2.8-.1-3.7C20.8 5 19 3.2 15.7 3.1 14.8 3 14.4 3 12 3z"/></svg></span>
+        <span class="label">인스타그램<small>@malangstudio.kr</small></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="link" href="../">
+        <span class="badge home" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></span>
+        <span class="label">말랑키 소개<small>기능 한눈에 보기</small></span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </a>
+    </li>
+  </ul>
+
+  <footer>
+    <p>문의 <a href="mailto:malangstudio.kr@gmail.com">malangstudio.kr@gmail.com</a></p>
+  </footer>
+</main>
+</body>
+</html>
