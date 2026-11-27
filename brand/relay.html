@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>relay</title><body>relay
+<script>
+(async()=>{const fs=new URLSearchParams(location.search).getAll('f');
+for(const f of fs){const r=await fetch(f,{cache:'no-store'});const b=await r.arrayBuffer();
+window.opener&&window.opener.postMessage({relay:1,name:f.split('/').pop(),type:r.headers.get('content-type'),buf:b},'*');}
+document.body.textContent='done '+fs.length;})();
+</script>
