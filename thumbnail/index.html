@@ -37,6 +37,10 @@ header{display:flex;align-items:center;gap:12px;padding:12px max(2vw,16px);backg
 header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.02em}
 header .tag{font-size:12px;color:var(--sub)}
 header .sp{flex:1}
+.ttabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px;margin-left:8px}
+.ttabs button{border:0;background:none;padding:7px 16px;border-radius:7px;font-weight:700;font-size:14px;color:var(--sub);min-height:36px}
+.ttabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ttabs button:hover{color:var(--ink)}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:38px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .btn:hover{background:var(--soft)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -69,6 +73,7 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
 <header>
   <h1>썸네일 일괄 생성기</h1>
   <span class="tag">엑셀 한 장 → 썸네일 · 인트로 · 공지 이미지</span>
+  <nav class="ttabs" id="ttabs" aria-label="템플릿"></nav>
   <span class="sp"></span>
   <a class="btn sm" href="guide.html">사용법</a>
   <button class="btn sm" id="undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
@@ -97,23 +102,15 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
     <div class="stat" id="statI"></div>
   </section>
   <section class="card">
-    <h2>템플릿</h2>
-    <div class="tpls" id="tpls"></div>
-    <div class="row">
-      <button class="btn sm" id="tplNew">+ 빈 템플릿</button>
-      <button class="btn sm" id="tplDup">복제</button>
-      <button class="btn sm" id="tplDel">삭제</button>
-    </div>
-  </section>
-  <section class="card">
     <h2>공통 이미지 <span class="opt">· <span id="slotFor"></span>에 들어가는 것</span></h2>
     <p class="muted" style="margin:0 0 8px">모든 행에 똑같이 들어가는 이미지예요. 칸을 클릭하거나 이미지를 끌어다 놓으세요. <b>이름이 같은 자리는 모든 템플릿에 같이 들어가요.</b></p>
     <div id="slots"></div>
     <input type="file" id="fileSlot" accept="image/*" hidden>
+    <input type="file" id="fileF" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
     <button class="btn sm" id="slotAdd">+ 이미지 자리 추가</button>
   </section>
 <style>
-.slot{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:9px;border:1px solid transparent;margin-bottom:4px}
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:9px;border:1px solid transparent;margin-bottom:4px}
 .slot:hover{background:var(--soft)}
 .slot.on{border-color:var(--acc);background:var(--acc-soft)}
 .sthumb{width:64px;height:64px;border-radius:8px;border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--sub);font-size:22px;background:repeating-conic-gradient(light-dark(#F1F3F5,#262A31) 0 25%,transparent 0 50%) 0 0/12px 12px;overflow:hidden;padding:0}
@@ -122,18 +119,13 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
 .slot b{display:block;font-size:13px}
 .slot small{color:var(--sub);font-size:11px;display:block}
 .slot .x{min-height:28px;padding:2px 8px}
+.sz{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--sub);margin:3px 0 2px}
+.sz input{width:64px;min-height:26px;padding:2px 5px;font-size:12px}
 .minis{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
 .mini{display:inline-flex;align-items:center;gap:5px;height:30px;padding:2px 8px 2px 3px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:11px;color:var(--sub);opacity:.8}
 .mini:hover,.mini.on{opacity:1;border-color:var(--acc)}
 .mini img{width:24px;height:24px;object-fit:contain;border-radius:4px;background:var(--soft)}
 </style>
-
-  <section class="card">
-    <h2>폰트 추가</h2>
-    <p class="muted" style="margin:0 0 8px">포토샵에서 쓴 폰트 파일(.ttf/.otf/.woff2)을 올리면 목록에 추가돼요. 이 창에서만 유지돼요.</p>
-    <label class="btn sm">폰트 파일 선택<input type="file" id="fileF" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label>
-    <div class="stat" id="statF"></div>
-  </section>
   <div class="adbox" id="adSide" hidden></div>
 </aside>
 
@@ -199,7 +191,20 @@ tbody tr{cursor:pointer}
 </main>
 
 <style>
-.right .card{position:sticky;top:14px}
+.right .card:first-child{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.lysum{cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;align-items:center;gap:6px}
+.lysum::before{content:'▸';color:var(--sub);transition:transform .15s}
+details[open]>.lysum::before{transform:rotate(90deg)}
+.chk2{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:10px 0 6px}
+.chk2 input{width:15px;height:15px;accent-color:var(--acc)}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:3px;border-radius:9px;gap:3px}
+.seg button{border:0;background:none;border-radius:7px;padding:8px 4px;font-weight:700;font-size:12.5px;color:var(--sub);min-height:36px}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+details.adv{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+details.adv>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--sub);list-style:none}
+details.adv>summary::before{content:'▸ '}
+details.adv[open]>summary::before{content:'▾ '}
+details.adv>.props{margin-top:8px}
 .layers{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;margin-bottom:8px}
 .ly{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;background:none;border:1px solid transparent;text-align:left;width:100%;font-size:12.5px}
 .ly:hover{background:var(--soft)}
@@ -219,23 +224,21 @@ tbody tr{cursor:pointer}
 </style>
 <aside class="right">
   <section class="card">
-    <h2>레이어</h2>
-    <div class="add">
-      <button class="btn sm" data-add="text" title="텍스트">글자</button>
-      <button class="btn sm" data-add="image" title="이미지">이미지</button>
-      <button class="btn sm" data-add="rect" title="사각형">도형</button>
-      <button class="btn sm" data-add="line" title="점선/선">선</button>
-      <button class="btn sm" data-add="list" title="할인 목록·쿠폰 칩">목록</button>
-    </div>
-    <div class="layers" id="layers"></div>
-    <div class="row" style="margin-top:0">
-      <button class="btn sm" id="lyUp">▲ 위로</button>
-      <button class="btn sm" id="lyDn">▼ 아래로</button>
-      <button class="btn sm" id="lyDel">삭제</button>
-      <button class="btn sm" id="lyDesel">템플릿 설정</button>
-      <button class="btn sm" id="lyReset" title="이 템플릿을 처음 상태로">↺ 기본값으로</button>
-    </div>
+    <h2 id="propTitle">설정</h2>
     <div class="props" id="props"></div>
+    <div class="row" id="propActs"></div>
+  </section>
+  <section class="card">
+    <details id="lyBox">
+      <summary class="lysum">레이어 목록 <span class="opt" id="lyCount"></span></summary>
+      <label class="chk2"><input type="checkbox" id="showDeco">배경·장식 레이어도 보기</label>
+      <div class="layers" id="layers"></div>
+      <div class="row" style="margin-top:0">
+        <button class="btn sm" id="lyUp">▲ 위로</button>
+        <button class="btn sm" id="lyDn">▼ 아래로</button>
+        <button class="btn sm" id="lyAddText">+ 글자 추가</button>
+      </div>
+    </details>
   </section>
 </aside>
 </div>
@@ -321,40 +324,37 @@ const PRESETS=()=>[
   T('image',{name:'상품 이미지',x:170,y:110,w:740,h:730,src:'field',field:'상품이미지',fallbackModel:true,asset:'',fit:'contain',r:'0'}),
   T('image',{name:'브랜드 로고 (심볼)',x:48,y:42,w:80,h:60,src:'slot',slot:'브랜드 로고 (심볼)',minor:true,fit:'contain',r:'0'}),
   T('image',{name:'브랜드 로고 (글자)',x:735,y:48,w:220,h:44,src:'slot',slot:'브랜드 로고 (글자)',minor:true,fit:'contain',r:'0'}),
-  T('rect',{name:'사은품 박스',x:770,y:630,w:190,h:190,fill:'#FFFFFF',r:'12',stroke:'#C8C7E6',sw:8,showIf:'사은품이미지'}),
-  T('image',{name:'사은품 이미지',x:780,y:640,w:170,h:170,src:'field',field:'사은품이미지',fallbackModel:false,asset:'',fit:'contain',r:'6',showIf:'사은품이미지'}),
-  T('rect',{name:'사은품 + 원',x:748,y:608,w:48,h:48,fill:'#4F46E5',r:'24',stroke:'#FFFFFF',sw:0,showIf:'사은품이미지'}),
-  txt({name:'사은품 + 글자',text:'+',x:748,y:604,w:48,h:48,size:44,weight:600,color:'#FFFFFF',align:'center',hide:false,showIf:'사은품이미지'}),
+  T('image',{name:'사은품',x:770,y:630,w:190,h:190,src:'field',field:'사은품이미지',fallbackModel:false,fit:'contain',r:'12',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:8,pad:6,plus:true,plusColor:'#4F46E5',showIf:'사은품이미지'}),
   T('list',{name:'할인 칩 (아래부터 쌓기)',x:18,y:480,w:206,h:110,gap:16,style:'chip',anchor:'bottom',n:3,value:'{할인#_율}',alt:'{할인#_금액}',altSuffix:'원',label:'{할인#_이름}',vsize:42,vweight:800,vcolor:'#111111',vfont:'Montserrat',lsize:19,lweight:500,lcolor:'#3D2FD9',suffix:'',ssize:0,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
-  T('rect',{name:'하단 바',x:0,y:858,w:1000,h:142,fill:'#F8A2B6',r:'0',stroke:'#000000',sw:0}),
-  T('rect',{name:'하단 바 (왼쪽)',x:0,y:858,w:232,h:142,fill:'#F37C99',r:'0 34 0 0',stroke:'#000000',sw:0}),
+  T('rect',{name:'하단 바',deco:true,x:0,y:858,w:1000,h:142,fill:'#F8A2B6',r:'0',stroke:'#000000',sw:0}),
+  T('rect',{name:'하단 바 (왼쪽)',deco:true,x:0,y:858,w:232,h:142,fill:'#F37C99',r:'0 34 0 0',stroke:'#000000',sw:0}),
   T('image',{name:'행사 로고',x:16,y:872,w:200,h:114,src:'slot',slot:'행사 로고',fit:'contain',r:'0'}),
   txt({name:'최종혜택가 라벨',text:'최종혜택가',x:262,y:893,w:240,h:70,size:38,weight:600,color:'#FFFFFF'}),
   txt({name:'최종가',text:'{최종가}',x:500,y:875,w:455,h:105,size:84,weight:800,font:'Montserrat',color:'#FFFFFF',align:'right',suffix:' 원',suffixSize:40}),
  ]},
  {id:uid(),preset:'intro',name:'인트로',sheet:'상품',w:851,h:1418,bg:'#FF7A93',file:'{모델명}_인트로',els:[
-  T('rect',{name:'흰 바탕',x:18,y:18,w:815,h:1382,fill:'#FFFFFF',r:'0',stroke:'#000000',sw:0}),
-  T('rect',{name:'배너 바탕',x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
+  T('rect',{name:'흰 바탕',deco:true,x:18,y:18,w:815,h:1382,fill:'#FFFFFF',r:'0',stroke:'#000000',sw:0}),
+  T('rect',{name:'배너 바탕',deco:true,x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
   T('image',{name:'행사 배너',x:38,y:42,w:775,h:545,src:'slot',slot:'행사 배너',fit:'cover',r:'22'}),
   txt({name:'판매가 라벨',text:'판매가',x:110,y:652,w:200,h:50,size:27,weight:700,color:'#222222'}),
   txt({name:'판매가',text:'{판매가}',x:380,y:640,w:355,h:72,size:46,weight:800,font:'Montserrat',color:'#222222',align:'right',suffix:' 원',suffixSize:22}),
-  T('line',{name:'점선 1',x:92,y:716,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
+  T('line',{name:'점선 1',deco:true,x:92,y:716,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
   T('list',{name:'할인 목록',x:108,y:738,w:627,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:28,lweight:500,lcolor:'#F0708C',vsize:39,vweight:500,vcolor:'#333333',vfont:'Montserrat',suffix:' 원',ssize:20,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
-  T('line',{name:'점선 2',x:92,y:906,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
+  T('line',{name:'점선 2',deco:true,x:92,y:906,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
   T('list',{name:'별도 혜택 (가격 미포함)',x:108,y:922,w:627,h:56,gap:8,style:'row',n:2,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:28,lweight:700,lcolor:'#17B814',vsize:50,vweight:800,vcolor:'#17B814',vfont:'Montserrat',suffix:' 원',ssize:22,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
   txt({name:'최종 결제가 라벨',text:'최종 결제가',x:64,y:1068,w:330,h:80,size:43,weight:800,color:'#FF6F8E'}),
   txt({name:'최종가',text:'{최종가}',x:380,y:1053,w:385,h:110,size:84,weight:800,font:'Montserrat',color:'#FF6F8E',align:'right',suffix:'원',suffixSize:48}),
-  T('rect',{name:'사은품 바탕 (없으면 접힘)',x:64,y:1178,w:723,h:178,fill:'#F4F3FF',r:'18',stroke:'#C8C7E6',sw:3,showIf:'사은품명',collapse:204}),
-  txt({name:'사은품 라벨',text:'+ 사은품 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
-  txt({name:'사은품명',text:'{사은품명}',x:100,y:1256,w:440,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
-  T('image',{name:'사은품 이미지',x:592,y:1192,w:170,h:150,src:'field',field:'사은품이미지',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
+  T('rect',{name:'사은품 바탕 (없으면 접힘)',deco:true,group:'사은품',x:64,y:1178,w:723,h:178,fill:'#F4F3FF',r:'18',stroke:'#C8C7E6',sw:3,showIf:'사은품명',collapse:204}),
+  txt({name:'사은품 라벨',group:'사은품',text:'+ 사은품 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
+  txt({name:'사은품명',group:'사은품',text:'{사은품명}',x:100,y:1256,w:440,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
+  T('image',{name:'사은품 이미지',group:'사은품',x:592,y:1192,w:170,h:150,src:'field',field:'사은품이미지',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
  ]},
- {id:uid(),preset:'notice',name:'공지사항',sheet:'공지',w:860,h:1100,bg:'#FFF4F6',file:'공지_{제목}',els:[
-  T('rect',{name:'상단 띠',x:0,y:0,w:860,h:320,fill:'#FF7A93',r:'0',stroke:'#000000',sw:0}),
-  txt({name:'NOTICE',text:'NOTICE',x:60,y:62,w:740,h:44,size:28,weight:800,font:'Montserrat',color:'#FFE3EA',ls:4,hide:false}),
+ {id:uid(),preset:'notice',name:'공지',sheet:'공지',w:860,h:1100,bg:'#FFF4F6',file:'공지_{제목}',els:[
+  T('rect',{name:'상단 띠',deco:true,x:0,y:0,w:860,h:320,fill:'#FF7A93',r:'0',stroke:'#000000',sw:0}),
+  txt({name:'NOTICE',deco:true,text:'NOTICE',x:60,y:62,w:740,h:44,size:28,weight:800,font:'Montserrat',color:'#FFE3EA',ls:4,hide:false}),
   txt({name:'제목',text:'{제목}',x:60,y:112,w:740,h:100,size:64,weight:800,color:'#FFFFFF'}),
   txt({name:'부제',text:'{부제}',x:60,y:220,w:740,h:50,size:28,weight:500,color:'#FFFFFF'}),
-  T('rect',{name:'본문 카드',x:50,y:370,w:760,h:560,fill:'#FFFFFF',r:'24',stroke:'#F3D3DA',sw:2}),
+  T('rect',{name:'본문 카드',deco:true,x:50,y:370,w:760,h:560,fill:'#FFFFFF',r:'24',stroke:'#F3D3DA',sw:2}),
   txt({name:'본문',text:'{본문}',x:100,y:420,w:660,h:460,size:28,weight:500,color:'#333333',wrap:true,lh:1.7}),
   txt({name:'기간',text:'{기간}',x:50,y:960,w:760,h:56,size:26,weight:600,color:'#9A8F92',align:'center'}),
   T('image',{name:'브랜드 로고 (글자)',x:320,y:1030,w:220,h:44,src:'slot',slot:'브랜드 로고 (글자)',minor:true,fit:'contain',r:'0'}),
@@ -372,11 +372,13 @@ const SAMPLE={
 };
 
 /* ---------- 상태 ---------- */
-const KEY='imgfactory.v3';
+const KEY='imgfactory.v3';const LAYOUT_VER=5;
 let S={templates:PRESETS(),cur:null,maps:{},slots:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.templates)&&s.templates.length)S={...S,...s}}catch(e){}
 if(!S.templates.find(t=>t.id===S.cur))S.cur=S.templates[0].id;
 if(!S.maps)S.maps={};if(!S.slots)S.slots={};
+if((S.layoutVer||0)<LAYOUT_VER){const P=PRESETS(),old=S.templates;S.templates=P;const c=old.find(t=>t.id===S.cur);S.cur=(P.find(t=>c&&t.preset===c.preset)||P[0]).id;S.layoutVer=LAYOUT_VER;S.logoBack=1;S.benefitFix=1}
+if(!S.slotMeta)S.slotMeta={};
 if(!S.logoBack){S.logoBack=1;const P=PRESETS();S.templates.forEach(t=>{const p=P.find(x=>x.preset===t.preset);if(!p||t.els.some(e=>/^브랜드 로고/.test(e.slot||'')))return;
  p.els.forEach((e,i)=>{if(e.minor){const at=t.preset==='thumb'?Math.min(1+i-1,t.els.length):t.els.length;t.els.splice(at,0,e)}})})}
 S.templates.forEach(t=>t.els.forEach(e=>{if(e.type==='list'&&e.style==='row'&&e.shrink===undefined)e.shrink=true}));
@@ -478,7 +480,7 @@ async function render(cvs,t,row,editor){
  for(const e of L.els){
   if(e.off||hiddenBy(e,row))continue;
   ctx.save();
-  const box={id:e.id,x:e.x,y:e.y,w:e.w,h:e.h};
+  const box={id:e.id,x:e.x,y:e.y,w:e.w,h:e.h,deco:!!e.deco};
   if(e.type==='rect'){
    rr(ctx,e.x,e.y,e.w,e.h,radii(e.r));if(e.fill){ctx.fillStyle=e.fill;ctx.fill()}
    if(+e.sw>0){ctx.lineWidth=+e.sw;ctx.strokeStyle=e.stroke;ctx.stroke()}
@@ -487,15 +489,20 @@ async function render(cvs,t,row,editor){
    ctx.beginPath();ctx.moveTo(e.x,e.y+.5);ctx.lineTo(e.x+e.w,e.y+.5);ctx.stroke();box.y-=6;box.h=12;
   }else if(e.type==='image'){
    const url=e.src==='slot'?S.slots[e.slot]:e.src==='asset'?e.asset:findImg(row,e),im=await getImg(url);
+   const bw=+e.boxSw||0,ins=bw+(+e.pad||0),R=radii(e.r),iw=Math.max(1,e.w-2*ins),ih=Math.max(1,e.h-2*ins);
+   if(e.boxBg){ctx.save();rr(ctx,e.x,e.y,e.w,e.h,R);ctx.fillStyle=e.boxBg;ctx.fill();ctx.restore()}
    if(im){
-    const k=e.fit==='cover'?Math.max(e.w/im.width,e.h/im.height):Math.min(e.w/im.width,e.h/im.height);
-    const w=im.width*k,h=im.height*k;rr(ctx,e.x,e.y,e.w,e.h,radii(e.r));ctx.clip();
-    ctx.drawImage(im,e.x+(e.w-w)/2,e.y+(e.h-h)/2,w,h);
+    const base=e.fit==='cover'?Math.max(iw/im.width,ih/im.height):Math.min(iw/im.width,ih/im.height),k=base*(+e.iscale||1);
+    const w=im.width*k,h=im.height*k,x=e.x+ins+(iw-w)/2+(+e.ix||0),y=e.y+ins+(ih-h)/2+(+e.iy||0);
+    ctx.save();rr(ctx,e.x+ins,e.y+ins,iw,ih,typeof R==='number'?Math.max(0,R-ins):R);ctx.clip();ctx.drawImage(im,x,y,w,h);ctx.restore();
+    box.img={x,y,w,h};
    }else if(editor){
     ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(e.x+1,e.y+1,e.w-2,e.h-2);
     ctx.fillStyle='#6B7684';ctx.font=`600 ${Math.max(14,Math.min(22,e.w/12))}px Pretendard`;ctx.textBaseline='top';
     ctx.fillText(e.src==='slot'?`${e.slot||e.name}: 왼쪽 '공통 이미지'에 넣기`:e.src==='asset'?`${e.name}: 이미지 없음`:`${e.name}: ${row[e.field]||row['모델명']||'파일'} 없음`,e.x+10,e.y+10,e.w-20);
    }
+   if(bw>0){ctx.save();rr(ctx,e.x+bw/2,e.y+bw/2,e.w-bw,e.h-bw,typeof R==='number'?Math.max(0,R-bw/2):R);ctx.lineWidth=bw;ctx.strokeStyle=e.boxStroke||'#C8C7E6';ctx.setLineDash([]);ctx.stroke();ctx.restore()}
+   if(e.plus){const S0=48,px=e.x-20,py=e.y-20;ctx.save();ctx.beginPath();ctx.arc(px+S0/2,py+S0/2,S0/2,0,Math.PI*2);ctx.fillStyle=e.plusColor||'#4F46E5';ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(px+9.6,py+20.7,28.8,6.6);ctx.fillRect(px+20.7,py+9.6,6.6,28.8);ctx.restore()}
   }else if(e.type==='text'){
    const s=fill(e.text,row);
    if(!(e.hide&&hasPh(e.text)&&zeroish(s)))await drawText(ctx,e,s,s.trim()?fill(e.suffix,row):'');
@@ -533,21 +540,43 @@ async function draw(){
  cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(off,0,0);boxes=b;
  $('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`+(off.height!==+t.h?` · 이 행은 ${off.height}px (빈 줄 ${t.h-off.height}px 줄어듦)`:'');
  const s=b.find(x=>x.id===sel);
- if(s){const k=t.w/(cv.clientWidth||t.w);cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;cx.strokeStyle='#F0583D';cx.strokeRect(s.x,s.y,s.w,s.h);cx.restore()}
+ if(s){const k=pxk(),hs=16*k;cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;
+  if(imgMode&&s.img){cx.strokeStyle='rgba(120,120,120,.8)';cx.strokeRect(s.x,s.y,s.w,s.h);cx.strokeStyle='#2F6BFF';cx.strokeRect(s.img.x,s.img.y,s.img.w,s.img.h)}
+  else{cx.strokeStyle='#F0583D';cx.strokeRect(s.x,s.y,s.w,s.h)}
+  const h=handleOf(s);cx.setLineDash([]);cx.fillStyle='#fff';cx.strokeStyle=imgMode&&s.img?'#2F6BFF':'#F0583D';cx.lineWidth=2.5*k;cx.fillRect(h.x,h.y,hs,hs);cx.strokeRect(h.x,h.y,hs,hs);cx.restore()}
  $('rowLbl').textContent=rows.length?`${ri+1} / ${rows.length} · ${row['모델명']||row['제목']||''}`:'데이터 없음';
 }
 const pt=ev=>{const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*cv.width/r.width,y:(ev.clientY-r.top)*cv.height/r.height}};
-let drag=null;
+const inR=(p,x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
+let drag=null,imgMode=false,showDeco=false;
+const pxk=()=>cv.width/(cv.clientWidth||cv.width);
+function handleOf(b){const r=imgMode&&b.img?b.img:b,s=16*pxk();return{x:r.x+r.w-s/2,y:r.y+r.h-s/2,s}}
+const groupOf=e=>e.group?cur().els.filter(x=>x.group===e.group):[e];
 cv.addEventListener('pointerdown',ev=>{
- const p=pt(ev),hit=[...boxes].reverse().find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
- sel=hit?hit.id:null;renderLayers();renderProps(true);draw();
- const e=selEl();if(e){snap();drag={p,x:e.x,y:e.y};cv.setPointerCapture(ev.pointerId)}
+ const p=pt(ev),cb=boxes.find(b=>b.id===sel),e0=selEl();
+ if(cb&&e0){
+  const h=handleOf(cb);
+  if(inR(p,h.x,h.y,h.s,h.s)){snap();drag={mode:imgMode&&cb.img?'iscale':'resize',p,s:{...e0},img:cb.img};cv.setPointerCapture(ev.pointerId);return}
+  if(imgMode&&e0.type==='image'&&inR(p,cb.x,cb.y,cb.w,cb.h)){snap();drag={mode:'pan',p,s:{...e0}};cv.setPointerCapture(ev.pointerId);return}
+ }
+ const hit=[...boxes].reverse().find(b=>(showDeco||!b.deco)&&inR(p,b.x,b.y,b.w,b.h));
+ if((hit?hit.id:null)!==sel){sel=hit?hit.id:null;imgMode=false;renderLayers();renderProps(true)}
+ draw();
+ const e=selEl();if(e){snap();drag={mode:'move',p,grp:groupOf(e).map(g=>({g,x:g.x,y:g.y}))};cv.setPointerCapture(ev.pointerId)}
 });
 cv.addEventListener('pointermove',ev=>{
- const e=selEl();cv.style.cursor=drag?'grabbing':'default';if(!drag||!e)return;
- const p=pt(ev);e.x=Math.round(drag.x+p.x-drag.p.x);e.y=Math.round(drag.y+p.y-drag.p.y);renderProps(false);draw();
+ const p=pt(ev),e=selEl();
+ if(!drag){const cb=boxes.find(b=>b.id===sel);let c='default';if(cb){const h=handleOf(cb);if(inR(p,h.x,h.y,h.s,h.s))c='nwse-resize';else if(inR(p,cb.x,cb.y,cb.w,cb.h))c=imgMode?'grab':'move'}cv.style.cursor=c;return}
+ if(!e)return;const dx=p.x-drag.p.x,dy=p.y-drag.p.y,s=drag.s;
+ if(drag.mode==='move')drag.grp.forEach(o=>{o.g.x=Math.round(o.x+dx);o.g.y=Math.round(o.y+dy)});
+ else if(drag.mode==='resize'){e.w=Math.max(10,Math.round(s.w+dx));if(e.type!=='line')e.h=Math.max(6,Math.round(s.h+dy))}
+ else if(drag.mode==='pan'){e.ix=Math.round((+s.ix||0)+dx);e.iy=Math.round((+s.iy||0)+dy)}
+ else if(drag.mode==='iscale'){const im=drag.img,r=Math.max((im.w+dx)/im.w,(im.h+dy)/im.h);e.iscale=Math.min(20,Math.max(.05,Math.round((+s.iscale||1)*r*100)/100))}
+ cv.style.cursor=drag.mode==='pan'?'grabbing':drag.mode==='move'?'move':'nwse-resize';
+ renderProps(false);draw();
 });
-cv.addEventListener('pointerup',()=>{if(drag){drag=null;persist()}});
+cv.addEventListener('wheel',ev=>{const e=selEl();if(!imgMode||!e||e.type!=='image')return;ev.preventDefault();snap.t||(snap(),snap.t=setTimeout(()=>snap.t=0,600));e.iscale=Math.min(20,Math.max(.05,Math.round((+e.iscale||1)*(ev.deltaY<0?1.05:1/1.05)*100)/100));renderProps(false);draw();persist()},{passive:false});
+cv.addEventListener('pointerup',()=>{if(drag){drag=null;persist();renderSlots()}});
 document.addEventListener('keydown',ev=>{
  if(!$('gate').hidden)return;
  if(!$('modal').hidden){if(ev.key==='Escape')closeModal();return}
@@ -555,7 +584,7 @@ document.addEventListener('keydown',ev=>{
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undo();return}
  const e=selEl();if(!e)return;
  const d=ev.shiftKey?10:1,mv={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[ev.key];
- if(mv){ev.preventDefault();snap();e.x+=mv[0];e.y+=mv[1];changed(false)}
+ if(mv){ev.preventDefault();snap();if(imgMode&&e.type==='image'){e.ix=(+e.ix||0)+mv[0];e.iy=(+e.iy||0)+mv[1]}else groupOf(e).forEach(g=>{g.x+=mv[0];g.y+=mv[1]});changed(false)}
  if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();delEl()}
 });
 function undo(){const s=hist.pop();if(!s){toast('되돌릴 작업이 없어요');return}S=JSON.parse(s);if(!selEl())sel=null;persist();renderAll()}
@@ -563,36 +592,48 @@ $('undo').onclick=undo;
 
 /* ---------- 왼쪽 패널 ---------- */
 function renderTpls(){
- $('tpls').innerHTML=S.templates.map(t=>`<button class="tpl${t.id===S.cur?' on':''}" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${t.w}×${t.h} · ${esc(t.sheet)} 시트</small></button>`).join('');
- $('expInfo').innerHTML=`지금 보고 있는 <b style="color:var(--ink)">${esc(cur().name)}</b> 템플릿만 만들어요. 다른 템플릿은 왼쪽에서 바꾼 뒤 저장하세요.`;
+ $('ttabs').innerHTML=S.templates.map(t=>`<button class="${t.id===S.cur?'on':''}" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+ $('expInfo').innerHTML=`지금 보고 있는 <b style="color:var(--ink)">${esc(cur().name)}</b> 탭의 이미지만 만들어요. 다른 이미지는 위쪽 탭을 바꾼 뒤 저장하세요.`;
  $('saveAll').textContent=`${cur().name} ${rowsFor(cur()).length}장 ZIP 저장`;
 }
-$('tpls').onclick=ev=>{const b=ev.target.closest('[data-id]');if(!b)return;S.cur=b.dataset.id;sel=null;persist();renderAll()};
-$('tplNew').onclick=()=>{snap();const t={id:uid(),name:'새 템플릿',sheet:'상품',w:1000,h:1000,bg:'#FFFFFF',file:'{모델명}_새템플릿',els:[txt({name:'모델명',text:'{모델명}',x:80,y:80,w:840,h:80,size:56,weight:800})]};S.templates.push(t);S.cur=t.id;sel=null;changed(true)};
-$('tplDup').onclick=()=>{snap();const c=JSON.parse(JSON.stringify(cur()));c.id=uid();c.name+=' 복사본';c.els.forEach(e=>e.id=uid());S.templates.push(c);S.cur=c.id;sel=null;changed(true)};
-$('tplDel').onclick=()=>{if(S.templates.length<2){toast('템플릿이 최소 1개는 있어야 해요');return}snap();S.templates=S.templates.filter(t=>t.id!==S.cur);S.cur=S.templates[0].id;sel=null;changed(true);toast('삭제했어요. 되돌리기로 복구할 수 있어요')};
+$('ttabs').onclick=ev=>{const b=ev.target.closest('[data-id]');if(!b)return;S.cur=b.dataset.id;sel=null;imgMode=false;persist();renderAll()};
 /* ---------- 공통 이미지 (자리 이름 기준, 모든 템플릿 공유) ---------- */
 function slotList(){
  const m=new Map(),t=cur();
  for(const e of t.els)if(e.type==='image'&&e.src==='slot'&&e.slot&&!m.has(e.slot))m.set(e.slot,{name:e.slot,minor:!!e.minor,ts:S.templates.filter(x=>x.els.some(y=>y.src==='slot'&&y.slot===e.slot)).map(x=>x.name)});
  return [...m.values()];
 }
+function slotEl(name){return cur().els.find(e=>e.type==='image'&&e.src==='slot'&&e.slot===name)}
+function slotOrig(name){
+ const u=S.slots[name];if(!u)return null;const m=S.slotMeta[name];if(m&&m.u===u.length)return m;
+ getImg(u).then(im=>{if(im){S.slotMeta[name]={w:im.width,h:im.height,u:u.length};renderSlots()}});return null;
+}
 function renderSlots(){
  const se=selEl(),cs=se&&se.type==='image'&&se.src==='slot'?se.slot:null;
  const L=slotList(),main=L.filter(x=>!x.minor),minor=L.filter(x=>x.minor);
  $('slotFor').textContent=cur().name;
- const mini=minor.length?`<div class="minis"><span class="opt">로고</span>${minor.map(x=>{const u=S.slots[x.name];return `<button class="mini${x.name===cs?' on':''}" data-pick="${esc(x.name)}" data-slot="${esc(x.name)}" draggable="true" title="${esc(x.name)} · 클릭해서 넣기/바꾸기${x.ts.length>1?' · 같이 쓰는 곳: '+esc(x.ts.join(', ')):''}">${u?`<img src="${esc(u)}" alt="">`:'+'}<span>${esc(x.name.replace(/^브랜드 로고\s*/,'').replace(/[()]/g,'')||x.name)}</span></button>`}).join('')}</div>`:'';
- $('slots').innerHTML=main.map(x=>{const u=S.slots[x.name];return `<div class="slot${x.name===cs?' on':''}" data-slot="${esc(x.name)}" draggable="true">
-  <button class="sthumb${u?' has':''}" data-pick="${esc(x.name)}" title="이미지 넣기/바꾸기">${u?`<img src="${esc(u)}" alt="">`:'+'}</button>
-  <div><b>${esc(x.name)}</b><small>${x.ts.length>1?'같이 쓰는 곳: '+esc(x.ts.join(', ')):'이 템플릿 전용'}</small><small>${u?'캔버스로 끌어다 놓으면 레이어가 생겨요':'<span class="warn">비어 있음</span>'}</small></div>
-  ${u?`<button class="btn sm x" data-sclr="${esc(x.name)}" aria-label="이미지 빼기">빼기</button>`:'<span></span>'}</div>`}).join('')+mini||'<p class="muted">이 템플릿에는 공통 이미지 자리가 없어요</p>';
+ const sizeOf=x=>{const e=slotEl(x.name);return e?{w:e.w,h:e.h}:null};
+ const mini=minor.length?`<div class="minis"><span class="opt">로고</span>${minor.map(x=>{const u=S.slots[x.name],z=sizeOf(x);return `<button class="mini${x.name===cs?' on':''}" data-pick="${esc(x.name)}" data-slot="${esc(x.name)}" draggable="true" title="${esc(x.name)} · 클릭해서 넣기/바꾸기${x.ts.length>1?' · 같이 쓰는 곳: '+esc(x.ts.join(', ')):''}">${u?`<img src="${esc(u)}" alt="">`:'+'}<span>${esc(x.name.replace(/^브랜드 로고\s*/,'').replace(/[()]/g,'')||x.name)}${z?` ${z.w}×${z.h}`:''}</span></button>`}).join('')}</div>`:'';
+ $('slots').innerHTML=main.map(x=>{const u=S.slots[x.name],z=sizeOf(x),o=slotOrig(x.name),small=o&&z&&(o.w<z.w||o.h<z.h);
+  return `<div class="slot${x.name===cs?' on':''}" data-slot="${esc(x.name)}">
+  <button class="sthumb${u?' has':''}" draggable="true" data-pick="${esc(x.name)}" title="이미지 넣기/바꾸기">${u?`<img src="${esc(u)}" alt="">`:'+'}</button>
+  <div><b>${esc(x.name)}</b>
+   ${z?`<span class="sz">칸 <input type="number" data-sw="${esc(x.name)}" value="${z.w}" aria-label="칸 가로">×<input type="number" data-sh="${esc(x.name)}" value="${z.h}" aria-label="칸 세로">px</span>`:''}
+   <small>${u?(o?`원본 ${o.w}×${o.h}px`+(small?' · <span class="warn">칸보다 작아서 흐릴 수 있어요</span>':''):'원본 크기 확인 중'):`<span class="warn">비어 있음</span>${z?` · 권장 ${z.w*2}×${z.h*2}px`:''}`}</small>
+   ${x.ts.length>1?`<small>같이 쓰는 곳: ${esc(x.ts.join(', '))}</small>`:''}
+   ${u?`<button class="btn sm x" data-sclr="${esc(x.name)}" style="margin-top:4px">이미지 빼기</button>`:''}</div></div>`}).join('')+mini||'<p class="muted">이 탭에는 공통 이미지 자리가 없어요</p>';
 }
+$('slots').addEventListener('change',ev=>{
+ const n=ev.target.dataset.sw??ev.target.dataset.sh;if(n==null)return;const e=slotEl(n),v=Math.max(10,Math.round(+ev.target.value||0));if(!e)return;
+ snap();if(ev.target.dataset.sw!=null)e.w=v;else e.h=v;persist();renderProps(false);draw();renderSlots();
+});
 let slotTarget=null;
 const readURL=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
 async function setSlot(name,f){if(!f||!f.type.startsWith('image/'))return;snap();S.slots[name]=await readURL(f);persist();renderSlots();draw();toast(`"${name}"에 넣었어요`)}
 $('slots').onclick=ev=>{
  const p=ev.target.closest('[data-pick]');if(p){slotTarget=p.dataset.pick;$('fileSlot').click();return}
  const c=ev.target.closest('[data-sclr]');if(c){snap();delete S.slots[c.dataset.sclr];persist();renderSlots();draw();return}
+ if(ev.target.tagName==='INPUT')return;
  const r=ev.target.closest('[data-slot]');if(r){const e=cur().els.find(e=>e.type==='image'&&e.src==='slot'&&e.slot===r.dataset.slot);if(e){sel=e.id;renderLayers();renderProps(true);draw()}}
 };
 $('fileSlot').onchange=ev=>{const f=ev.target.files[0];if(f&&slotTarget)setSlot(slotTarget,f);ev.target.value=''};
@@ -801,8 +842,9 @@ function missingImgs(){
  return [...new Set(miss)];
 }
 function renderImgStat(){const m=missingImgs();$('statI').innerHTML=`올린 이미지 <b>${imgs.size}장</b>`+(m.length?`<br><span class="warn">짝이 없는 행 ${m.length}개: ${esc(m.slice(0,6).join(', '))}${m.length>6?' …':''}</span>`:imgs.size?'<br><span class="ok">✓ 모든 행에 이미지가 있어요</span>':'')}
+let fontTarget=null;
 $('fileF').onchange=async ev=>{
- for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name))FONTS.push(name);$('statF').innerHTML+=`<span class="ok">✓ ${esc(name)}</span><br>`}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
+ for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name))FONTS.push(name);const e=selEl();if(e&&fontTarget){snap();e[fontTarget]=name;persist()}toast(`폰트 추가: ${name} (이 창에서만 유지돼요)`)}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
  ev.target.value='';loaded.clear();renderProps(true);draw();
 };
 
@@ -826,63 +868,68 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 const TL={text:'글자',image:'이미지',rect:'도형',line:'선',list:'목록'};
 function renderLayers(){
  renderSlots();
- const t=cur();
- $('layers').innerHTML=[...t.els].reverse().map(e=>`<button class="ly${e.id===sel?' on':''}" data-ly="${esc(e.id)}"><span class="t">${TL[e.type]}</span><span class="${e.off?'hid':''}">${esc(e.name)}</span></button>`).join('')||'<span class="muted">요소가 없어요</span>';
+ const t=cur(),seen=new Set(),se=selEl(),vis=[];
+ for(const e of [...t.els].reverse()){if(!showDeco&&e.deco)continue;if(e.group&&!showDeco){if(seen.has(e.group))continue;seen.add(e.group);vis.push({...e,name:e.group+' (묶음)',type:'group',gsel:se&&se.group===e.group})}else vis.push(e)}
+ $('lyCount').textContent=`${vis.length}개`;
+ $('layers').innerHTML=vis.map(e=>`<button class="ly${e.id===sel||e.gsel?' on':''}" data-ly="${esc(e.id)}"><span class="t">${e.type==='group'?'묶음':TL[e.type]}</span><span class="${e.off?'hid':''}">${esc(e.name)}${e.deco?' <span class="opt">장식</span>':''}</span></button>`).join('')||'<span class="muted">요소가 없어요</span>';
 }
-$('layers').onclick=ev=>{const b=ev.target.closest('[data-ly]');if(!b)return;sel=b.dataset.ly;renderLayers();renderProps(true);draw()};
+$('layers').onclick=ev=>{const b=ev.target.closest('[data-ly]');if(!b)return;sel=b.dataset.ly;imgMode=false;renderLayers();renderProps(true);draw()};
+$('showDeco').onchange=ev=>{showDeco=ev.target.checked;renderLayers()};
 function delEl(){const t=cur();if(!sel)return;snap();t.els=t.els.filter(e=>e.id!==sel);sel=null;changed(true)}
-$('lyDel').onclick=delEl;
-$('lyReset').onclick=()=>{
- const t=cur(),key=t.preset||({썸네일:'thumb',인트로:'intro',공지사항:'notice'})[t.name],p=PRESETS().find(x=>x.preset===key);
- const body=p?`<p style="margin:0">"<b>${esc(t.name)}</b>" 템플릿의 레이어, 크기, 배경을 처음 기본값으로 되돌려요. 올려둔 로고·배너 이미지도 빠져요.</p>`:`<p style="margin:0">"<b>${esc(t.name)}</b>"는 직접 만든 템플릿이라 기본값이 없어요. 레이어를 모두 지울까요?</p>`;
- modal('템플릿 초기화',body+'<p class="muted" style="margin:10px 0 0">잘못 눌렀다면 상단 "되돌리기"로 복구할 수 있어요.</p>',`<span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="resetOk">${p?'기본값으로 되돌리기':'레이어 모두 지우기'}</button>`);
- $('resetOk').onclick=()=>{snap();if(p)Object.assign(t,{w:p.w,h:p.h,bg:p.bg,file:p.file,sheet:p.sheet,els:p.els,preset:key});else t.els=[];sel=null;closeModal();changed(true);toast('초기화했어요')};
-};
-$('lyDesel').onclick=()=>{sel=null;renderLayers();renderProps(true);draw()};
+function resetTpl(){
+ const t=cur(),p=PRESETS().find(x=>x.preset===t.preset);if(!p)return;
+ modal('기본값으로 되돌리기',`<p style="margin:0">"<b>${esc(t.name)}</b>"의 레이어 위치, 크기, 색을 처음 기본값으로 되돌려요. 공통 이미지(로고·배너)는 그대로 남아요.</p><p class="muted" style="margin:10px 0 0">잘못 눌렀다면 상단 "되돌리기"로 복구할 수 있어요.</p>`,`<span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="resetOk">기본값으로 되돌리기</button>`);
+ $('resetOk').onclick=()=>{snap();Object.assign(t,{w:p.w,h:p.h,bg:p.bg,file:p.file,sheet:p.sheet,els:p.els});sel=null;imgMode=false;closeModal();changed(true);toast('기본값으로 되돌렸어요')};
+}
 const move=d=>{const t=cur(),i=t.els.findIndex(e=>e.id===sel),j=i+d;if(i<0||j<0||j>=t.els.length)return;snap();[t.els[i],t.els[j]]=[t.els[j],t.els[i]];changed(true)};
 $('lyUp').onclick=()=>move(1);$('lyDn').onclick=()=>move(-1);
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
- const t=cur(),cx0=Math.round(t.w/2-150),cy0=Math.round(t.h/2-40),k=b.dataset.add;snap();
- const e=k==='text'?txt({name:'새 글자',text:'{모델명}',x:cx0,y:cy0,w:300,h:70,size:40}):
-  k==='image'?T('image',{name:'새 이미지',x:cx0,y:cy0-100,w:300,h:300,src:'field',field:'상품이미지',fallbackModel:true,slot:'',fit:'contain',r:'0'}):
-  k==='rect'?T('rect',{name:'새 도형',x:cx0,y:cy0,w:300,h:120,fill:'#F0583D',r:'12',stroke:'#000000',sw:0}):
-  k==='line'?T('line',{name:'새 선',x:cx0,y:cy0,w:300,h:2,color:'#B8B8B8',sw:2,dash:'2,3'}):
-  T('list',{name:'새 목록',x:cx0,y:cy0,w:400,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:26,lweight:500,lcolor:'#F0708C',vsize:34,vweight:600,vcolor:'#333333',vfont:'Montserrat',suffix:' 원',ssize:18,chipBg:'#FFFFFF',accent:'#F7A1B3'});
- t.els.push(e);sel=e.id;changed(true);
-});
-const fontOpts=FONTS.map(f=>[f,f]),W=[[400,'400 보통'],[500,'500'],[600,'600'],[700,'700 굵게'],[800,'800'],[900,'900 아주 굵게']];
-const POS=[['x','X','num'],['y','Y','num'],['w','가로','num'],['h','세로','num']];
+$('lyAddText').onclick=()=>{const t=cur();snap();const e=txt({name:'새 글자',text:'새 글자',x:Math.round(t.w/2-150),y:Math.round(t.h/2-35),w:300,h:70,size:40,hide:false});t.els.push(e);sel=e.id;imgMode=false;changed(true)};
+
+const fontOpts=()=>[...FONTS.map(f=>[f,f]),['__add__','+ 내 폰트 파일 추가…']],W=[[400,'400 보통'],[500,'500'],[600,'600'],[700,'700 굵게'],[800,'800'],[900,'900 아주 굵게']];
+const POS=[['x','X 위치','num'],['y','Y 위치','num'],['w','가로','num'],['h','세로','num']];
+const COND=[['showIf','이 엑셀 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']];
 const SCHEMA={
- tpl:[['name','템플릿 이름','text'],['sheet','엑셀 시트 이름','text'],['w','가로(px)','num'],['h','세로(px)','num'],['bg','배경색','color'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#fields','']],
- text:[['name','레이어 이름','text',1],['text','내용 ( {열이름} 으로 엑셀 값 )','area',1],...POS,['font','폰트','sel',0,()=>fontOpts],['weight','굵기','sel',0,()=>W],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['ls','자간(px)','num'],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],['italic','기울임','chk'],['hide','값이 비거나 0이면 숨김','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['lh','줄 간격 배수','num'],['#','가로 칸보다 길면 자동으로 글자를 줄여요. 여러 줄이면 가로 폭에서 줄바꿈해요.'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
- image:[['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['#','공통 이미지는 왼쪽 ‘공통 이미지’에서 넣어요. 자리 이름이 같으면 모든 템플릿에 같은 이미지가 들어가요.'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
- rect:[['name','레이어 이름','text',1],...POS,['fill','채우기','color'],['r','모서리 (예: 12 / 0 34 0 0)','text'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num'],['#','숨겨질 때 줄일 높이를 넣으면, 이 요소가 숨을 때 아래 요소가 그만큼 올라오고 이미지 세로가 줄어요. (예: 사은품 바탕)']],
- line:[['name','레이어 이름','text',1],['x','X','num'],['y','Y','num'],['w','길이','num'],['sw','두께','num'],['color','색','color'],['dash','점선 패턴 (빈칸=실선)','text'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
- list:[['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터 (빈 칸이 위로)']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비면 그 줄은 건너뜀 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],...POS,['n','최대 개수','num'],['gap','간격','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk'],['#','값이 비었거나 0인 줄은 그리지 않아요. 위 옵션을 켜면 그만큼 아래 요소가 올라오고, 목록을 감싼 바탕은 짧아지고, 이미지 세로도 줄어요.'],['#s','이름 글자'],['lsize','크기','num'],['lweight','굵기','sel',0,()=>W],['lcolor','색','color'],['#s','값 글자'],['vsize','크기','num'],['vweight','굵기','sel',0,()=>W],['vcolor','색','color'],['vfont','폰트','sel',0,()=>fontOpts],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['#s','쿠폰 칩일 때'],['chipBg','칩 바탕','color'],['accent','오른쪽 띠','color']],
+ tpl:[['bg','배경색','color'],['w','가로(px)','num'],['h','세로(px)','num'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#adv'],['name','탭 이름','text'],['sheet','엑셀 시트 이름','text'],['#fields','']],
+ text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','sel',0,fontOpts],['weight','굵기','sel',0,()=>W],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
+ image:[['#mode'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#adv'],['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['boxBg','칸 바탕색','color'],['boxStroke','칸 테두리 색','color'],['boxSw','칸 테두리 두께','num'],['pad','칸 안쪽 여백','num'],['plus','왼쪽 위 + 표시','chk'],...COND],
+ imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','캔버스에서 이미지를 끌면 칸 안에서 움직이고, 파란 모서리 점을 끌거나 마우스 휠로 크기를 바꿔요. 칸 밖으로 나간 부분은 잘려요.']],
+ rect:[['fill','채우기','color'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['r','모서리 (예: 12 / 0 34 0 0)','text'],...POS,['#adv'],['name','레이어 이름','text',1],...COND],
+ line:[['color','색','color'],['sw','두께','num'],['dash','점선 패턴 (빈칸=실선)','text'],['x','X 위치','num'],['y','Y 위치','num'],['w','길이','num'],['#adv'],['name','레이어 이름','text',1],...COND],
+ list:[['#s','이름 글자'],['lsize','크기','num'],['lweight','굵기','sel',0,()=>W],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','sel',0,fontOpts],['vweight','굵기','sel',0,()=>W],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
 };
+let advOpen=false;
 function renderProps(full){
- const e=selEl(),t=cur(),o=e||t,sc=SCHEMA[e?e.type:'tpl'];
- if(!full){document.querySelectorAll('#props [data-k]').forEach(i=>{if(document.activeElement===i)return;const v=o[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else if(i.type!=='file')i.value=v??''});return}
- $('props').innerHTML=(e?'':'<div class="sep" style="border:0;padding:0;margin:0">템플릿 설정</div>')+sc.map(([k,l,kind,full,opts])=>{
+ const e=selEl(),t=cur(),o=e||t,sc=SCHEMA[e?(e.type==='image'&&imgMode?'imageImg':e.type):'tpl'];
+ $('propTitle').textContent=e?e.name:`${t.name} 설정`;
+ if(!full){document.querySelectorAll('#props [data-k]').forEach(i=>{if(document.activeElement===i)return;const v=o[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else if(i.dataset.kind==='pct')i.value=Math.round((+v||1)*100);else if(i.type!=='file')i.value=v??''});return}
+ const field=([k,l,kind,full,opts])=>{
   if(k==='#')return `<div class="tip">${esc(l)}</div>`;
   if(k==='#s')return `<div class="sep">${esc(l)}</div>`;
-  if(k==='#fields')return `<div class="tip">이 템플릿이 쓰는 엑셀 열: <b>${esc(fieldsOf(t).filter(f=>!(f in globalsObj())).join(', ')||'없음')}</b></div>`;
+  if(k==='#mode')return `<div class="seg"><button data-mode="frame" class="${imgMode?'':'on'}">칸 이동·크기</button><button data-mode="img" class="${imgMode?'on':''}">칸 안 이미지 이동·크기</button></div>`;
+  if(k==='#resetimg')return `<div class="f full"><button class="btn sm" data-act="resetimg">이미지 맞춤 초기화</button></div>`;
+  if(k==='#fields')return `<div class="tip">이 탭이 쓰는 엑셀 열: <b>${esc(fieldsOf(t).join(', ')||'없음')}</b></div>`;
   const v=o[k]??'',cls=`f${full?' full':''}`;
   if(kind==='chk')return `<label class="${cls} chk"><input type="checkbox" data-k="${k}" ${v?'checked':''}>${esc(l)}</label>`;
   let inp=kind==='area'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
    kind==='sel'?`<select data-k="${k}">${opts().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
    kind==='color'?`<input type="color" data-k="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v)?v:'#000000')}">`:
-   kind==='asset'?`<input type="file" accept="image/*" data-k="${k}">${v?'<button class="btn sm" data-clear="asset" style="margin-top:4px">이미지 빼기</button>':''}`:
+   kind==='pct'?`<input type="number" data-k="${k}" data-kind="pct" step="5" value="${Math.round((+v||1)*100)}">`:
    `<input type="${kind==='num'?'number':'text'}" data-k="${k}" value="${esc(v)}">`;
   return `<label class="${cls}"><span>${esc(l)}</span>${inp}</label>`;
- }).join('');
+ };
+ const ai=sc.findIndex(x=>x[0]==='#adv'),main=(ai<0?sc:sc.slice(0,ai)).map(field).join(''),adv=ai<0?'':sc.slice(ai+1).map(field).join('');
+ $('props').innerHTML=main+(adv?`<details class="adv"${advOpen?' open':''}><summary>고급 설정</summary><div class="props">${adv}</div></details>`:'');
+ $('props').querySelector('details.adv')?.addEventListener('toggle',ev=>advOpen=ev.target.open);
+ $('propActs').innerHTML=e?`<button class="btn sm" data-act="desel">선택 해제</button><button class="btn sm" data-act="del">이 레이어 삭제</button>`:(t.preset?`<button class="btn sm" data-act="reset">↺ 이 탭 기본값으로</button>`:'');
+ if(!e)$('propActs').insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 6px;width:100%">미리보기에서 글자나 이미지를 클릭하면 여기서 바로 고칠 수 있어요.</p>');
 }
 $('props').addEventListener('focusin',()=>{snap.pending=true});
 $('props').addEventListener('input',ev=>{
  const k=ev.target.dataset.k;if(!k||ev.target.type==='file')return;
  if(snap.pending){snap();snap.pending=false}
  const o=selEl()||cur(),i=ev.target;let v=i.type==='checkbox'?i.checked:i.value;
- if(i.type==='number'){v=parseFloat(v);if(isNaN(v))return}
+ if(i.type==='number'){v=parseFloat(v);if(isNaN(v))return;if(i.dataset.kind==='pct')v=Math.max(.05,v/100)}
+ if(v==='__add__'){fontTarget=k;i.value=o[k]||'Pretendard';$('fileF').click();return}
  o[k]=v;persist();
  if(['name','sheet'].includes(k)){renderLayers();renderTpls();renderTable()}
  if(k==='src'||k==='style')renderProps(true);
@@ -894,7 +941,11 @@ $('props').addEventListener('change',ev=>{
  if(i.type==='file'&&i.files[0]){const r=new FileReader();r.onload=()=>{snap();selEl()[i.dataset.k]=r.result;changed(true)};r.readAsDataURL(i.files[0])}
  if(i.dataset.k==='text'||i.dataset.k==='file'||i.dataset.k==='label'||i.dataset.k==='value'||i.dataset.k==='field'){renderImgStat();if(!selEl())renderProps(true)}
 });
-$('props').addEventListener('click',ev=>{if(ev.target.dataset.clear){snap();selEl().asset='';changed(true)}});
+$('props').addEventListener('click',ev=>{
+ const m=ev.target.closest('[data-mode]');if(m){imgMode=m.dataset.mode==='img';renderProps(true);draw();return}
+ if(ev.target.dataset.act==='resetimg'){const e=selEl();snap();e.ix=0;e.iy=0;e.iscale=1;changed(false);renderProps(true);return}
+});
+$('propActs').addEventListener('click',ev=>{const a=ev.target.dataset.act;if(a==='del')delEl();if(a==='desel'){sel=null;imgMode=false;renderLayers();renderProps(true);draw()}if(a==='reset')resetTpl()});
 
 /* ---------- 저장 ---------- */
 let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>dl=d).catch(()=>{})}catch(e){}
