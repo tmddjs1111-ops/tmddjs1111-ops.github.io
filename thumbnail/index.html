@@ -43,7 +43,7 @@ header .sp{flex:1}
 .btn.pri:hover{filter:brightness(.95)}
 .btn.sm{min-height:30px;padding:4px 9px;font-size:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.wrap{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:14px;padding:14px max(2vw,16px);align-items:start}
+.wrap{display:grid;grid-template-columns:322px minmax(0,1fr) 330px;gap:14px;padding:14px max(2vw,16px);align-items:start}
 @media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr) 330px}.left{grid-column:1/-1}}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -75,6 +75,7 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
   <button class="btn sm" id="expJson">템플릿 저장(.json)</button>
   <label class="btn sm">템플릿 불러오기<input type="file" id="impJson" accept=".json" hidden></label>
 </header>
+<div class="adtop"><div class="adbox" id="adTop" hidden></div></div>
 
 <div class="wrap">
 <aside class="left">
@@ -133,6 +134,7 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
     <label class="btn sm">폰트 파일 선택<input type="file" id="fileF" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label>
     <div class="stat" id="statF"></div>
   </section>
+  <div class="adbox" id="adSide" hidden></div>
 </aside>
 
 <style>
@@ -188,12 +190,12 @@ tbody tr{cursor:pointer}
     <div class="prog" id="prog"><i></i></div>
     <div class="stat" id="expStat"></div>
   </section>
-  <div class="adbox" id="adBanner" hidden></div>
 
   <section class="card">
     <h2>데이터 <span class="sample" id="sampleTag">· 예시 데이터 (엑셀을 올리면 바뀌어요)</span></h2>
     <div class="tbl"><table id="tbl"></table></div>
   </section>
+  <div class="adbox" id="adBottom" hidden></div>
 </main>
 
 <style>
@@ -250,7 +252,9 @@ tbody tr{cursor:pointer}
 .adlbl{position:absolute;top:4px;left:8px;font-size:10.5px;color:var(--sub)}
 .gbar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:10px 0 4px}
 .gbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
-#gAd{margin-top:14px;min-height:250px}
+#gAd{margin-top:14px;padding:6px 6px 10px}
+.left .adbox{padding:10px 0}
+.adtop{padding:10px max(2vw,16px) 0}.adtop .adbox{margin:0 auto;max-width:760px}
 </style>
 <div class="modal" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="mbox" style="width:min(560px,100%)">
@@ -298,6 +302,7 @@ tbody tr{cursor:pointer}
   </div>
 </div>
 
+<script src="ads-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -900,23 +905,30 @@ async function saveFile(name,blob){
 const safe=s=>String(s).replace(/[\\/:*?"<>|\n\r]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'이미지';
 const fmt=()=>document.querySelector('[name=fmt]:checked').value;
 async function toBlob(t,row){const c=document.createElement('canvas');await render(c,t,row,false);const f=fmt();return new Promise(r=>c.toBlob(r,f==='jpg'?'image/jpeg':'image/png',f==='jpg'?.95:undefined))}
-/* ---------- 광고 설정 (애드센스 승인 후 여기만 채우면 됨) ---------- */
-const AD={
- client:'',      // 예: 'ca-pub-3329562346026608'
- slotGate:'',    // 다운로드 대기창 광고 단위 ID
- slotBanner:'',  // 내보내기 아래 배너 광고 단위 ID
- gateSec:5,      // 광고가 있을 때 다운로드 전 최소 대기(초)
-};
-const adOn=()=>!!(AD.client&&/^ca-pub-\d+$/.test(AD.client));
-if(adOn()){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+AD.client;document.head.appendChild(sc)}
-function adUnit(box,slot){
- if(!adOn()||!slot){box.hidden=true;return}
+/* ---------- 광고 칸: ads-config.js 의 코드를 격리된 iframe 안에서 실행 ---------- */
+const ADS=window.ADS||{};
+const hasAd=k=>!!(ADS[k]&&String(ADS[k].code||'').trim());
+function adFrame(box,k){
+ if(!box)return false;
+ const c=ADS[k];if(!hasAd(k)){box.hidden=true;box.innerHTML='';return false}
  box.hidden=false;box.innerHTML='<span class="adlbl">광고</span>';
- const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';
- ins.setAttribute('data-ad-client',AD.client);ins.setAttribute('data-ad-slot',slot);ins.setAttribute('data-ad-format','auto');ins.setAttribute('data-full-width-responsive','true');
- box.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+ const f=document.createElement('iframe');
+ f.width=c.width;f.height=c.height;f.title='광고';f.setAttribute('scrolling','no');f.loading='eager';
+ f.style.cssText=`border:0;display:block;margin:14px auto 0;width:${c.width}px;height:${c.height}px;max-width:100%`;
+ if(ADS.sandbox!==false)f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
+ f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>'+c.code+'</body></html>';
+ box.appendChild(f);
+ return true;
 }
-adUnit($('adBanner'),AD.slotBanner);
+function placeBanners(){
+ for(const [id,k] of [['adTop','top'],['adSide','side'],['adBottom','bottom']]){
+  const box=$(id);if(!box)continue;
+  // 화면보다 넓은 배너는 숨김 (가로 스크롤 방지)
+  if(hasAd(k)&&box.parentElement&&box.parentElement.clientWidth<ADS[k].width){box.hidden=true;continue}
+  if(!box.querySelector('iframe'))adFrame(box,k);
+ }
+}
+placeBanners();
 
 /* ---------- 다운로드 대기창: 모든 다운로드는 여기를 거침 ---------- */
 let gateBusy=false;
@@ -924,21 +936,21 @@ async function gate(title,work){
  if(gateBusy)return;gateBusy=true;
  const g=$('gate'),st=$('gStat'),bar=$('gBar'),again=$('gAgain'),close=$('gClose');
  $('gTitle').textContent=title;st.textContent='파일을 만드는 중이에요…';bar.style.width='0%';again.hidden=true;close.disabled=true;g.hidden=false;
- adUnit($('gAd'),AD.slotGate);
- const t0=Date.now(),wait=adOn()&&AD.slotGate?AD.gateSec*1000:0;
+ const showAd=adFrame($('gAd'),'gate');
+ const t0=Date.now(),wait=showAd?Math.max(0,+ADS.gateSeconds||0)*1000:0;
  let res=null;
  try{res=await work(p=>{bar.style.width=Math.round(p*100)+'%';st.textContent=`파일을 만드는 중이에요… ${Math.round(p*100)}%`})}
  catch(e){console.error(e);st.textContent='파일을 만들지 못했어요. 다시 시도해 주세요.';close.disabled=false;gateBusy=false;return}
  if(!res){g.hidden=true;gateBusy=false;return}
  bar.style.width='100%';
- while(Date.now()-t0<wait){st.textContent=`${Math.ceil((wait-(Date.now()-t0))/1000)}초 뒤 다운로드가 시작돼요`;await new Promise(r=>setTimeout(r,250))}
+ while(Date.now()-t0<wait){st.textContent=`파일 준비 완료 · ${Math.ceil((wait-(Date.now()-t0))/1000)}초 뒤 다운로드가 시작돼요`;await new Promise(r=>setTimeout(r,200))}
  const ok=await saveFile(res.name,res.blob);
  st.innerHTML=ok?`<span class="ok">✓ 다운로드를 시작했어요</span> · ${esc(res.name)}`:'다운로드하지 못했어요.';
- again.hidden=!ok;again.onclick=()=>saveFile(res.name,res.blob);
+ again.textContent='다운로드가 안 됐다면 여기를 누르세요';again.hidden=!ok;again.onclick=()=>saveFile(res.name,res.blob);
  close.disabled=false;gateBusy=false;
  return ok;
 }
-$('gClose').onclick=()=>{if(!gateBusy)$('gate').hidden=true};
+$('gClose').onclick=()=>{if(gateBusy)return;$('gate').hidden=true;$('gAd').innerHTML=''};
 $('saveOne').onclick=()=>{const t=cur(),rows=rowsFor(t),row=rows[rowIdx[t.id]||0]||{};
  gate(`${t.name} 1장 다운로드`,async()=>{await document.fonts.ready;return {name:`${safe(fill(t.file,row))}.${fmt()}`,blob:await toBlob(t,row)}})};
 $('saveAll').onclick=async()=>{
