@@ -1,0 +1,26 @@
+/* 문서 페이지 공통: 도구와 같은 Pretendard, 흰 종이 위 차분한 본문 */
+:root{color-scheme:light dark;--bg:light-dark(#F2F4F6,#121418);--panel:light-dark(#FFFFFF,#1C1F25);--ink:light-dark(#191F28,#E9ECF0);--sub:light-dark(#6B7684,#9AA3AE);--line:light-dark(#E5E8EB,#2C313A);--soft:light-dark(#F7F8FA,#23272F);--acc:#F0583D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Pretendard,-apple-system,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header a.home{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+main{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,44px)}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 8px;text-wrap:balance;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 28px}
+h2{font-size:21px;margin:36px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:22px 0 6px}
+p,li{max-width:68ch}
+a{color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);white-space:nowrap}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+.note{background:var(--soft);border-radius:10px;padding:12px 16px;font-size:14.5px}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:10px}
+.foot{padding:24px max(2vw,16px) 36px;color:var(--sub);font-size:12.5px;text-align:center}
+.foot nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margin:6px 0}.foot a{color:var(--sub)}

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>썸네일 일괄 생성기 · 엑셀로 상품 썸네일·인트로 이미지 만들기</title>
+<meta name="description" content="엑셀 한 장으로 상품 썸네일, 인트로 가격표, 공지사항 이미지를 한 번에 만드는 무료 도구. 할인 0원 줄 자동 삭제, 사은품·별도혜택 표시, ZIP 일괄 저장. 파일은 서버로 올라가지 않고 브라우저 안에서만 처리돼요.">
+<link rel="canonical" href="https://tmddjs1111-ops.github.io/thumbnail/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="썸네일 일괄 생성기 · 엑셀로 상품 이미지 한 번에">
+<meta property="og:description" content="엑셀 한 장 올리면 썸네일·인트로·공지 이미지가 행마다 만들어져요. 무료, 설치 없음.">
+<meta property="og:url" content="https://tmddjs1111-ops.github.io/thumbnail/">
+<meta name="theme-color" content="#F0583D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F0583D'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M14 40l11-10 9 8 6-5 10 9' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@600;700;800;900&display=swap">
+<style>
+/* VOICE: 실무 도구, 차분하고 정확하게. 말은 짧게.
+   IDEA: 인쇄소의 판(版) — 고정된 판 위에 엑셀 값만 갈아 끼워 찍어낸다.
+   PICTURE: 가운데 캔버스가 곧 작업물. 실제 크기 비율로, 선택한 요소에 점선.
+   COLOUR/TYPE: 흰 작업면 + 회색 바탕, 강조는 코랄 #F0583D 하나. Pretendard.
+   LAYOUT: 왼쪽 데이터·템플릿 / 가운데 캔버스·내보내기 / 오른쪽 속성. 좁으면 세로로. */
+:root{color-scheme:light dark;--bg:light-dark(#F2F4F6,#121418);--panel:light-dark(#FFFFFF,#1C1F25);--ink:light-dark(#191F28,#E9ECF0);--sub:light-dark(#6B7684,#9AA3AE);--line:light-dark(#E5E8EB,#2C313A);--soft:light-dark(#F7F8FA,#23272F);--acc:#F0583D;--acc-soft:light-dark(#FFF1EE,#3A2320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Pretendard,-apple-system,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:12px max(2vw,16px);background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.02em}
+header .tag{font-size:12px;color:var(--sub)}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:38px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.sm{min-height:30px;padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:14px;padding:14px max(2vw,16px);align-items:start}
+@media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr) 330px}.left{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:6px}
+.card h2 .n{width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:11px;display:inline-grid;place-items:center}
+.muted{color:var(--sub);font-size:12px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--sub);font-size:12px;cursor:pointer;background:var(--soft)}
+.drop.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.stat{font-size:12px;margin-top:8px;line-height:1.7}
+.stat b{color:var(--ink)}
+.ok{color:#12A150}.warn{color:var(--acc)}
+.tpls{display:flex;flex-direction:column;gap:4px}
+.tpl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:none;text-align:left;width:100%}
+.tpl:hover{background:var(--soft)}
+.tpl.on{border-color:var(--acc);background:var(--acc-soft)}
+.tpl small{color:var(--sub);margin-left:auto;font-size:11px;white-space:nowrap}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kv{display:grid;grid-template-columns:1fr 1.4fr 28px;gap:4px;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);font-size:13px;min-height:32px}
+textarea{resize:vertical;min-height:60px}
+input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--panel)}
+</style>
+<header>
+  <h1>썸네일 일괄 생성기</h1>
+  <span class="tag">엑셀 한 장 → 썸네일 · 인트로 · 공지 이미지</span>
+  <span class="sp"></span>
+  <a class="btn sm" href="guide.html">사용법</a>
+  <button class="btn sm" id="undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+  <button class="btn sm" id="expJson">템플릿 저장(.json)</button>
+  <label class="btn sm">템플릿 불러오기<input type="file" id="impJson" accept=".json" hidden></label>
+</header>
+
+<div class="wrap">
+<aside class="left">
+  <section class="card">
+    <h2><span class="n">1</span>엑셀 올리기</h2>
+    <div class="drop" id="dropX"><b style="color:var(--ink)">엑셀 파일을 끌어다 놓거나 클릭</b><br>쓰던 엑셀도 그대로 올리면 열을 연결해 줘요</div>
+    <input type="file" id="fileX" accept=".xlsx,.xls,.csv" hidden>
+    <div class="row">
+      <button class="btn sm" id="openForm">엑셀 양식 받기</button>
+      <button class="btn sm" id="openMap" hidden>열 연결 확인</button>
+      <button class="btn sm" id="clearX" hidden>예시 데이터로</button>
+    </div>
+    <div class="stat" id="statX"></div>
+  </section>
+  <section class="card">
+    <h2><span class="n">2</span>상품 이미지 올리기</h2>
+    <div class="drop" id="dropI">상품·사은품 이미지 여러 장을 한 번에 (파일명 = 엑셀의 이미지 칸 또는 모델명)</div>
+    <input type="file" id="fileI" accept="image/*" multiple hidden>
+    <div class="stat" id="statI"></div>
+  </section>
+  <section class="card">
+    <h2>템플릿</h2>
+    <div class="tpls" id="tpls"></div>
+    <div class="row">
+      <button class="btn sm" id="tplNew">+ 빈 템플릿</button>
+      <button class="btn sm" id="tplDup">복제</button>
+      <button class="btn sm" id="tplDel">삭제</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>공통 이미지 <span class="opt">· <span id="slotFor"></span>에 들어가는 것</span></h2>
+    <p class="muted" style="margin:0 0 8px">모든 행에 똑같이 들어가는 이미지예요. 칸을 클릭하거나 이미지를 끌어다 놓으세요. <b>이름이 같은 자리는 모든 템플릿에 같이 들어가요.</b></p>
+    <div id="slots"></div>
+    <input type="file" id="fileSlot" accept="image/*" hidden>
+    <button class="btn sm" id="slotAdd">+ 이미지 자리 추가</button>
+  </section>
+<style>
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:9px;border:1px solid transparent;margin-bottom:4px}
+.slot:hover{background:var(--soft)}
+.slot.on{border-color:var(--acc);background:var(--acc-soft)}
+.sthumb{width:64px;height:64px;border-radius:8px;border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer;color:var(--sub);font-size:22px;background:repeating-conic-gradient(light-dark(#F1F3F5,#262A31) 0 25%,transparent 0 50%) 0 0/12px 12px;overflow:hidden;padding:0}
+.sthumb.has{border-style:solid}
+.sthumb img{max-width:100%;max-height:100%;object-fit:contain}
+.slot b{display:block;font-size:13px}
+.slot small{color:var(--sub);font-size:11px;display:block}
+.slot .x{min-height:28px;padding:2px 8px}
+.minis{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+.mini{display:inline-flex;align-items:center;gap:5px;height:30px;padding:2px 8px 2px 3px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:11px;color:var(--sub);opacity:.8}
+.mini:hover,.mini.on{opacity:1;border-color:var(--acc)}
+.mini img{width:24px;height:24px;object-fit:contain;border-radius:4px;background:var(--soft)}
+</style>
+
+  <section class="card">
+    <h2>폰트 추가</h2>
+    <p class="muted" style="margin:0 0 8px">포토샵에서 쓴 폰트 파일(.ttf/.otf/.woff2)을 올리면 목록에 추가돼요. 이 창에서만 유지돼요.</p>
+    <label class="btn sm">폰트 파일 선택<input type="file" id="fileF" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label>
+    <div class="stat" id="statF"></div>
+  </section>
+</aside>
+
+<style>
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar .title{font-weight:700;font-size:14px}
+.bar .sp{flex:1}
+.pager{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
+.pager b{color:var(--ink);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv{display:grid;place-items:center;background:repeating-conic-gradient(light-dark(#EEF0F3,#23272F) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:8px;padding:16px;min-height:340px}
+#cv{max-width:100%;max-height:72vh;height:auto;box-shadow:0 2px 14px rgba(0,0,0,.12);background:#fff;touch-action:none;cursor:default}
+.hint{font-size:11.5px;color:var(--sub);margin-top:8px}
+.exp{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.exp label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.exp input[type=checkbox],.exp input[type=radio]{width:16px;height:16px;accent-color:var(--acc)}
+.prog{height:4px;background:var(--soft);border-radius:2px;overflow:hidden;margin-top:10px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.tbl{overflow:auto;max-height:280px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+th{background:var(--soft);position:sticky;top:0;font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.cur td{background:var(--acc-soft)}
+tbody tr{cursor:pointer}
+.sample{font-size:11px;color:var(--sub);font-weight:500}
+</style>
+<main>
+  <section class="stage">
+    <div class="bar">
+      <span class="title" id="tTitle"></span>
+      <span class="muted" id="tSize"></span>
+      <span class="sp"></span>
+      <div class="pager">
+        <button class="btn sm" id="prev" aria-label="이전 행">◀</button>
+        <span>미리보기 행 <b id="rowLbl">-</b></span>
+        <button class="btn sm" id="next" aria-label="다음 행">▶</button>
+      </div>
+    </div>
+    <div class="cv"><canvas id="cv" width="1000" height="1000"></canvas></div>
+    <p class="hint">요소를 클릭해 선택 · 드래그로 이동 · 방향키로 1px(Shift 10px) · Delete로 삭제</p>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2><span class="n">3</span>내보내기</h2>
+    <p class="muted" id="expInfo" style="margin:0 0 10px"></p>
+    <div class="exp">
+      <label><input type="radio" name="fmt" value="jpg" checked>JPG</label>
+      <label><input type="radio" name="fmt" value="png">PNG</label>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn" id="saveOne">지금 보이는 1장 저장</button>
+      <button class="btn pri" id="saveAll">ZIP 저장</button>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="stat" id="expStat"></div>
+  </section>
+  <div class="adbox" id="adBanner" hidden></div>
+
+  <section class="card">
+    <h2>데이터 <span class="sample" id="sampleTag">· 예시 데이터 (엑셀을 올리면 바뀌어요)</span></h2>
+    <div class="tbl"><table id="tbl"></table></div>
+  </section>
+</main>
+
+<style>
+.right .card{position:sticky;top:14px}
+.layers{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;margin-bottom:8px}
+.ly{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;background:none;border:1px solid transparent;text-align:left;width:100%;font-size:12.5px}
+.ly:hover{background:var(--soft)}
+.ly.on{border-color:var(--acc);background:var(--acc-soft)}
+.ly .t{font-size:10.5px;color:var(--sub);width:34px;flex:none}
+.ly .hid{opacity:.4}
+.add{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px;margin-top:10px}
+.props .f{display:flex;flex-direction:column;gap:3px}
+.props .f.full{grid-column:1/-1}
+.props .f>span{font-size:11px;color:var(--sub)}
+.props .chk{flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
+.props .chk input{width:16px;height:16px;accent-color:var(--acc)}
+.sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0 0;padding-top:8px;font-size:12px;font-weight:700}
+.tip{grid-column:1/-1;font-size:11.5px;color:var(--sub);background:var(--soft);border-radius:7px;padding:7px 9px;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191F28;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.25);display:none;max-width:90vw}
+</style>
+<aside class="right">
+  <section class="card">
+    <h2>레이어</h2>
+    <div class="add">
+      <button class="btn sm" data-add="text" title="텍스트">글자</button>
+      <button class="btn sm" data-add="image" title="이미지">이미지</button>
+      <button class="btn sm" data-add="rect" title="사각형">도형</button>
+      <button class="btn sm" data-add="line" title="점선/선">선</button>
+      <button class="btn sm" data-add="list" title="할인 목록·쿠폰 칩">목록</button>
+    </div>
+    <div class="layers" id="layers"></div>
+    <div class="row" style="margin-top:0">
+      <button class="btn sm" id="lyUp">▲ 위로</button>
+      <button class="btn sm" id="lyDn">▼ 아래로</button>
+      <button class="btn sm" id="lyDel">삭제</button>
+      <button class="btn sm" id="lyDesel">템플릿 설정</button>
+      <button class="btn sm" id="lyReset" title="이 템플릿을 처음 상태로">↺ 기본값으로</button>
+    </div>
+    <div class="props" id="props"></div>
+  </section>
+</aside>
+</div>
+<footer class="foot">
+  <p><b>파일은 서버로 올라가지 않아요.</b> 엑셀과 이미지는 이 브라우저 안에서만 읽고 처리돼요.</p>
+  <nav><a href="guide.html">사용법</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="mailto:malangstudio.kr@gmail.com">문의 malangstudio.kr@gmail.com</a></nav>
+  <p class="c">© 2026 말랑스튜디오</p>
+</footer>
+<style>
+.foot{padding:24px max(2vw,16px) 36px;color:var(--sub);font-size:12.5px;text-align:center;border-top:1px solid var(--line);margin-top:10px;background:var(--panel)}
+.foot p{margin:4px 0}.foot nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.foot a{color:var(--sub)}.foot a:hover{color:var(--ink)}
+.adbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px;min-height:100px;position:relative}
+.adlbl{position:absolute;top:4px;left:8px;font-size:10.5px;color:var(--sub)}
+.gbar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.gbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+#gAd{margin-top:14px;min-height:250px}
+</style>
+<div class="modal" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="mbox" style="width:min(560px,100%)">
+    <div class="mhead"><b id="gTitle">다운로드</b></div>
+    <div class="mbody">
+      <p id="gStat" style="margin:0">파일을 만드는 중이에요…</p>
+      <div class="gbar"><i id="gBar"></i></div>
+      <div class="adbox" id="gAd" hidden></div>
+    </div>
+    <div class="mfoot"><span class="sp"></span><button class="btn" id="gAgain" hidden>다시 받기</button><button class="btn pri" id="gClose" disabled>닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,18,24,.45);display:grid;place-items:center;z-index:8;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border-radius:14px;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhead{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.mhead b{font-size:16px;flex:1}
+.mbody{padding:16px 18px;overflow:auto;flex:1}
+.mfoot{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mfoot .sp{flex:1}
+.mfoot .chk{display:flex;align-items:center;gap:6px;font-size:13px}
+.mfoot .chk input{width:16px;height:16px;accent-color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.rules{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--sub);line-height:1.8}
+.rules b{color:var(--ink)}
+.opt{font-size:10.5px;color:var(--sub);font-weight:500}
+.msec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.msec h3{margin:0 0 10px;font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:600px){.mgrid{grid-template-columns:1fr}}
+.mgrid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--sub)}
+.map td{vertical-align:middle;white-space:normal}
+.map td:first-child{font-weight:600;width:28%}
+.map td:last-child{color:var(--sub);width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.map tr.miss td:first-child{color:var(--acc)}
+.map select{min-height:30px;padding:4px 6px}
+</style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mhead"><b id="mTitle"></b><button class="btn sm" id="mClose" aria-label="닫기">닫기</button></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mfoot" id="mFoot"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)};
+const FONTS=['Pretendard','Montserrat','Black Han Sans'];
+
+/* ---------- 기본 템플릿 ---------- */
+const T=(type,o)=>({id:uid(),type,name:o.name||type,x:0,y:0,w:100,h:50,...o});
+const txt=o=>T('text',{size:30,weight:700,color:'#222222',align:'left',font:'Pretendard',italic:false,ls:0,suffix:'',suffixSize:0,wrap:false,lh:1.5,hide:true,text:'텍스트',...o});
+const PRESETS=()=>[
+ {id:uid(),preset:'thumb',name:'썸네일',sheet:'상품',w:1000,h:1000,bg:'#FFFFFF',file:'{모델명}_썸네일',els:[
+  T('image',{name:'상품 이미지',x:170,y:110,w:740,h:730,src:'field',field:'상품이미지',fallbackModel:true,asset:'',fit:'contain',r:'0'}),
+  T('image',{name:'브랜드 로고 (심볼)',x:48,y:42,w:80,h:60,src:'slot',slot:'브랜드 로고 (심볼)',minor:true,fit:'contain',r:'0'}),
+  T('image',{name:'브랜드 로고 (글자)',x:735,y:48,w:220,h:44,src:'slot',slot:'브랜드 로고 (글자)',minor:true,fit:'contain',r:'0'}),
+  T('rect',{name:'사은품 박스',x:770,y:630,w:190,h:190,fill:'#FFFFFF',r:'12',stroke:'#C8C7E6',sw:8,showIf:'사은품이미지'}),
+  T('image',{name:'사은품 이미지',x:780,y:640,w:170,h:170,src:'field',field:'사은품이미지',fallbackModel:false,asset:'',fit:'contain',r:'6',showIf:'사은품이미지'}),
+  T('rect',{name:'사은품 + 원',x:748,y:608,w:48,h:48,fill:'#4F46E5',r:'24',stroke:'#FFFFFF',sw:0,showIf:'사은품이미지'}),
+  txt({name:'사은품 + 글자',text:'+',x:748,y:604,w:48,h:48,size:44,weight:600,color:'#FFFFFF',align:'center',hide:false,showIf:'사은품이미지'}),
+  T('list',{name:'할인 칩 (아래부터 쌓기)',x:18,y:480,w:206,h:110,gap:16,style:'chip',anchor:'bottom',n:3,value:'{할인#_율}',alt:'{할인#_금액}',altSuffix:'원',label:'{할인#_이름}',vsize:42,vweight:800,vcolor:'#111111',vfont:'Montserrat',lsize:19,lweight:500,lcolor:'#3D2FD9',suffix:'',ssize:0,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('rect',{name:'하단 바',x:0,y:858,w:1000,h:142,fill:'#F8A2B6',r:'0',stroke:'#000000',sw:0}),
+  T('rect',{name:'하단 바 (왼쪽)',x:0,y:858,w:232,h:142,fill:'#F37C99',r:'0 34 0 0',stroke:'#000000',sw:0}),
+  T('image',{name:'행사 로고',x:16,y:872,w:200,h:114,src:'slot',slot:'행사 로고',fit:'contain',r:'0'}),
+  txt({name:'최종혜택가 라벨',text:'최종혜택가',x:262,y:893,w:240,h:70,size:38,weight:600,color:'#FFFFFF'}),
+  txt({name:'최종가',text:'{최종가}',x:500,y:875,w:455,h:105,size:84,weight:800,font:'Montserrat',color:'#FFFFFF',align:'right',suffix:' 원',suffixSize:40}),
+ ]},
+ {id:uid(),preset:'intro',name:'인트로',sheet:'상품',w:851,h:1418,bg:'#FF7A93',file:'{모델명}_인트로',els:[
+  T('rect',{name:'흰 바탕',x:18,y:18,w:815,h:1382,fill:'#FFFFFF',r:'0',stroke:'#000000',sw:0}),
+  T('rect',{name:'배너 바탕',x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
+  T('image',{name:'행사 배너',x:38,y:42,w:775,h:545,src:'slot',slot:'행사 배너',fit:'cover',r:'22'}),
+  txt({name:'판매가 라벨',text:'판매가',x:110,y:652,w:200,h:50,size:27,weight:700,color:'#222222'}),
+  txt({name:'판매가',text:'{판매가}',x:380,y:640,w:355,h:72,size:46,weight:800,font:'Montserrat',color:'#222222',align:'right',suffix:' 원',suffixSize:22}),
+  T('line',{name:'점선 1',x:92,y:716,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
+  T('list',{name:'할인 목록',x:108,y:738,w:627,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:28,lweight:500,lcolor:'#F0708C',vsize:39,vweight:500,vcolor:'#333333',vfont:'Montserrat',suffix:' 원',ssize:20,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('line',{name:'점선 2',x:92,y:906,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
+  T('list',{name:'별도 혜택 (가격 미포함)',x:108,y:922,w:627,h:56,gap:8,style:'row',n:2,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:28,lweight:700,lcolor:'#17B814',vsize:50,vweight:800,vcolor:'#17B814',vfont:'Montserrat',suffix:' 원',ssize:22,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  txt({name:'최종 결제가 라벨',text:'최종 결제가',x:64,y:1068,w:330,h:80,size:43,weight:800,color:'#FF6F8E'}),
+  txt({name:'최종가',text:'{최종가}',x:380,y:1053,w:385,h:110,size:84,weight:800,font:'Montserrat',color:'#FF6F8E',align:'right',suffix:'원',suffixSize:48}),
+  T('rect',{name:'사은품 바탕 (없으면 접힘)',x:64,y:1178,w:723,h:178,fill:'#F4F3FF',r:'18',stroke:'#C8C7E6',sw:3,showIf:'사은품명',collapse:204}),
+  txt({name:'사은품 라벨',text:'+ 사은품 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
+  txt({name:'사은품명',text:'{사은품명}',x:100,y:1256,w:440,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
+  T('image',{name:'사은품 이미지',x:592,y:1192,w:170,h:150,src:'field',field:'사은품이미지',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
+ ]},
+ {id:uid(),preset:'notice',name:'공지사항',sheet:'공지',w:860,h:1100,bg:'#FFF4F6',file:'공지_{제목}',els:[
+  T('rect',{name:'상단 띠',x:0,y:0,w:860,h:320,fill:'#FF7A93',r:'0',stroke:'#000000',sw:0}),
+  txt({name:'NOTICE',text:'NOTICE',x:60,y:62,w:740,h:44,size:28,weight:800,font:'Montserrat',color:'#FFE3EA',ls:4,hide:false}),
+  txt({name:'제목',text:'{제목}',x:60,y:112,w:740,h:100,size:64,weight:800,color:'#FFFFFF'}),
+  txt({name:'부제',text:'{부제}',x:60,y:220,w:740,h:50,size:28,weight:500,color:'#FFFFFF'}),
+  T('rect',{name:'본문 카드',x:50,y:370,w:760,h:560,fill:'#FFFFFF',r:'24',stroke:'#F3D3DA',sw:2}),
+  txt({name:'본문',text:'{본문}',x:100,y:420,w:660,h:460,size:28,weight:500,color:'#333333',wrap:true,lh:1.7}),
+  txt({name:'기간',text:'{기간}',x:50,y:960,w:760,h:56,size:26,weight:600,color:'#9A8F92',align:'center'}),
+  T('image',{name:'브랜드 로고 (글자)',x:320,y:1030,w:220,h:44,src:'slot',slot:'브랜드 로고 (글자)',minor:true,fit:'contain',r:'0'}),
+ ]},
+];
+const SAMPLE={
+ 상품:[
+  {모델명:'ACCENTUM-OPEN',상품이미지:'ACCENTUM-OPEN.png',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200',할인1_율:'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260',할인2_율:'8%',할인3_이름:'카드할인',할인3_금액:'7,450',할인3_율:'7%',최종가:'99,090',사은품명:'',사은품이미지:''},
+  {모델명:'HD600',상품이미지:'HD600.png',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000',할인1_율:'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720',할인2_율:'8%',할인3_이름:'카드할인',할인3_금액:'23,120',할인3_율:'7%',최종가:'',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',별도혜택2_이름:'',별도혜택2_금액:'',사은품명:'전용 헤드폰 거치대',사은품이미지:'거치대.png'},
+  {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4.png',판매가:'549,000',할인1_이름:'',할인1_금액:'',할인1_율:'',할인2_이름:'빡세일 쿠폰',할인2_금액:'43,920',할인2_율:'8%',할인3_이름:'카드할인',할인3_금액:'35,350',할인3_율:'7%',최종가:''},
+ ],
+ 공지:[
+  {제목:'연말연시 배송 안내',부제:'택배사 휴무로 출고가 잠시 멈춰요',본문:'12월 31일(목) ~ 1월 1일(금)은 택배사 휴무로 출고가 중단됩니다.\n\n연휴 전 마지막 출고: 12월 30일(수) 오후 2시 결제 건까지\n연휴 후 첫 출고: 1월 4일(월)부터 순서대로\n\n이용에 불편을 드려 죄송합니다.',기간:'2026.12.31 ~ 2027.01.01'},
+ ],
+};
+
+/* ---------- 상태 ---------- */
+const KEY='imgfactory.v3';
+let S={templates:PRESETS(),cur:null,maps:{},slots:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.templates)&&s.templates.length)S={...S,...s}}catch(e){}
+if(!S.templates.find(t=>t.id===S.cur))S.cur=S.templates[0].id;
+if(!S.maps)S.maps={};if(!S.slots)S.slots={};
+if(!S.logoBack){S.logoBack=1;const P=PRESETS();S.templates.forEach(t=>{const p=P.find(x=>x.preset===t.preset);if(!p||t.els.some(e=>/^브랜드 로고/.test(e.slot||'')))return;
+ p.els.forEach((e,i)=>{if(e.minor){const at=t.preset==='thumb'?Math.min(1+i-1,t.els.length):t.els.length;t.els.splice(at,0,e)}})})}
+S.templates.forEach(t=>t.els.forEach(e=>{if(e.type==='list'&&e.style==='row'&&e.shrink===undefined)e.shrink=true}));
+if(!S.benefitFix){S.benefitFix=1;const p=PRESETS().find(x=>x.preset==='intro');S.templates.forEach(t=>{if(t.preset==='intro'&&!t.els.some(e=>/별도혜택/.test(e.value||''))){t.els=p.els;t.h=p.h}})}
+let sheets=JSON.parse(JSON.stringify(SAMPLE)),usingSample=true,fromUpl=new Set(),rowIdx={},sel=null,boxes=[];
+const imgs=new Map();       // 업로드한 상품 이미지: 소문자 파일명 → objectURL
+const imgCache=new Map();
+const hist=[];
+const cur=()=>S.templates.find(t=>t.id===S.cur);
+const selEl=()=>sel?cur().els.find(e=>e.id===sel):null;
+let saveT;
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('브라우저 저장 공간이 부족해요. 상단 "템플릿 저장"으로 파일로 보관하세요.')}},400)}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+function changed(full){persist();if(full)renderAll();else{renderProps(false);draw()}}
+
+/* ---------- 데이터 ---------- */
+const globalsObj=()=>({});
+const rowsFor=t=>{if(sheets[t.sheet])return sheets[t.sheet];const k=Object.keys(sheets).find(k=>k!=='사용법');return k?sheets[k]:[]};
+const toNum=v=>{const n=parseFloat(String(v??'').replace(/[^\d.-]/g,''));return isNaN(n)?0:n};
+const fmtNum=n=>Math.round(n).toLocaleString('ko-KR');
+function computedFinal(row){let s=toNum(row['판매가']);for(let i=1;i<=9;i++)s-=toNum(row[`할인${i}_금액`]);return s}
+function val(row,k){
+ k=k.trim();let v=row[k];
+ if((v==null||v==='')&&k==='최종가'&&row['판매가'])return fmtNum(computedFinal(row));
+ if(v==null)v='';
+ v=String(v);
+ if(/^-?\d{4,}(\.\d+)?$/.test(v))v=fmtNum(+v);
+ return v;
+}
+const fill=(s,row)=>String(s??'').replace(/\{([^{}]+)\}/g,(_,k)=>val(row,k));
+const hasPh=s=>/\{[^{}]+\}/.test(s||'');
+function fieldsOf(t){
+ const set=new Set(),add=s=>{for(const m of String(s||'').matchAll(/\{([^{}]+)\}/g))set.add(m[1].trim())};
+ add(t.file);
+ for(const e of t.els){
+  if(e.type==='text'){add(e.text);add(e.suffix)}
+  if(e.type==='image'&&e.src==='field'&&e.field)set.add(e.field);
+  if(e.type==='list')for(let i=1;i<=e.n;i++){add(String(e.label).replace(/#/g,i));add(String(e.value).replace(/#/g,i));if(e.alt)add(String(e.alt).replace(/#/g,i))}
+  if(e.showIf)set.add(String(e.showIf).trim());
+ }
+ return [...set];
+}
+
+/* ---------- 그리기 ---------- */
+const loaded=new Set();
+async function useFont(spec){if(loaded.has(spec))return;try{await document.fonts.load(spec,'가A1')}catch(e){}loaded.add(spec)}
+function getImg(url){if(!url)return Promise.resolve(null);if(imgCache.has(url))return imgCache.get(url);
+ const p=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url});imgCache.set(url,p);return p}
+const radii=r=>{const a=String(r||'0').split(/[ ,]+/).map(Number).filter(n=>!isNaN(n));return a.length?(a.length===1?a[0]:a):0};
+function rr(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function findImg(row,e){
+ const want=[e.field?row[e.field]:'',e.fallbackModel===false?'':row['모델명']].filter(Boolean).map(s=>String(s).trim().toLowerCase());
+ for(const w of want){if(imgs.has(w))return imgs.get(w);const b=w.replace(/\.[a-z0-9]+$/,'');for(const [k,u] of imgs)if(k.replace(/\.[a-z0-9]+$/,'')===b)return u}
+ return null;
+}
+async function drawText(ctx,e,str,suf){
+ const fam=`"${e.font}", Pretendard, sans-serif`,it=e.italic?'italic ':'';
+ const setF=s=>ctx.font=`${it}${e.weight} ${s}px ${fam}`;
+ await useFont(`${it}${e.weight} 40px ${fam}`);
+ ctx.fillStyle=e.color;try{ctx.letterSpacing=(e.ls||0)+'px'}catch(_){}
+ if(e.wrap){
+  setF(e.size);ctx.textBaseline='top';const lines=[];
+  for(const para of str.split('\n')){let line='';for(const ch of para){if(ctx.measureText(line+ch).width>e.w&&line){lines.push(line);line=ch.trimStart()}else line+=ch}lines.push(line)}
+  const lh=e.size*(e.lh||1.5);
+  lines.forEach((l,i)=>{const lw=ctx.measureText(l).width;const x=e.align==='right'?e.x+e.w-lw:e.align==='center'?e.x+(e.w-lw)/2:e.x;ctx.fillText(l,x,e.y+i*lh)});
+  return;
+ }
+ let s=e.size,ss=e.suffixSize||s*.5;
+ setF(s);let mw=ctx.measureText(str).width;setF(ss);let sw=suf?ctx.measureText(suf).width:0;
+ if(mw+sw>e.w&&mw+sw>0){const k=e.w/(mw+sw);s*=k;ss*=k;mw*=k;sw*=k}
+ const tot=mw+sw,x=e.align==='right'?e.x+e.w-tot:e.align==='center'?e.x+(e.w-tot)/2:e.x;
+ const base=e.y+e.h/2+s*.36;
+ ctx.textBaseline='alphabetic';setF(s);ctx.fillText(str,x,base);
+ if(suf){setF(ss);ctx.fillText(suf,x+mw,base)}
+}
+const zeroish=v=>{const s=String(v??'').trim();return !s||(/^[-–—\s0,.원₩%]+$/.test(s))};
+function listItems(e,row){const items=[];for(let i=1;i<=e.n;i++){let v=fill(String(e.value).replace(/#/g,i),row).trim();
+ if(zeroish(v)&&e.alt){const a=fill(String(e.alt).replace(/#/g,i),row).trim();if(!zeroish(a))v=a+(e.altSuffix||'')}
+ if(!zeroish(v))items.push({v,l:fill(String(e.label).replace(/#/g,i),row)})}return items}
+const hiddenBy=(e,row)=>!!(e.showIf&&String(e.showIf).trim()&&zeroish(val(row,e.showIf)));
+/* 0이거나 빈 줄이 빠진 만큼: 목록 아래 요소는 위로, 목록을 감싼 바탕은 짧게, 이미지 세로도 줄임 */
+function layout(t,row){
+ const els=t.els.map(e=>({...e}));let H=+t.h,cut=0;
+ const regs=[];
+ for(const L of els){if(L.off)continue;
+  if(L.type==='list'&&L.shrink){const d=(L.n-listItems(L,row).length)*(L.h+L.gap);if(d>0){const b=L.y+L.n*(L.h+L.gap)-L.gap;regs.push({src:L,y0:b-d,y1:b})}}
+  else if(+L.collapse>0&&hiddenBy(L,row))regs.push({src:L,y0:L.y,y1:L.y+ +L.collapse});
+ }
+ regs.sort((a,b)=>b.y0-a.y0);
+ for(const r of regs){const d=r.y1-r.y0;
+  for(const e of els){if(e===r.src)continue;if(e.y>=r.y1-1)e.y-=d;else if(e.y<r.y0&&e.y+e.h>r.y1-1)e.h-=d}
+  H-=d;cut+=d;
+ }
+ return {els,h:Math.max(1,H),cut};
+}
+async function render(cvs,t,row,editor){
+ const out=[],L=layout(t,row);cvs.width=t.w;cvs.height=L.h;const ctx=cvs.getContext('2d');
+ ctx.save();ctx.fillStyle=t.bg||'#fff';ctx.fillRect(0,0,t.w,L.h);ctx.restore();
+ for(const e of L.els){
+  if(e.off||hiddenBy(e,row))continue;
+  ctx.save();
+  const box={id:e.id,x:e.x,y:e.y,w:e.w,h:e.h};
+  if(e.type==='rect'){
+   rr(ctx,e.x,e.y,e.w,e.h,radii(e.r));if(e.fill){ctx.fillStyle=e.fill;ctx.fill()}
+   if(+e.sw>0){ctx.lineWidth=+e.sw;ctx.strokeStyle=e.stroke;ctx.stroke()}
+  }else if(e.type==='line'){
+   ctx.strokeStyle=e.color;ctx.lineWidth=+e.sw||1;ctx.setLineDash(String(e.dash||'').split(/[ ,]+/).map(Number).filter(n=>n>0));
+   ctx.beginPath();ctx.moveTo(e.x,e.y+.5);ctx.lineTo(e.x+e.w,e.y+.5);ctx.stroke();box.y-=6;box.h=12;
+  }else if(e.type==='image'){
+   const url=e.src==='slot'?S.slots[e.slot]:e.src==='asset'?e.asset:findImg(row,e),im=await getImg(url);
+   if(im){
+    const k=e.fit==='cover'?Math.max(e.w/im.width,e.h/im.height):Math.min(e.w/im.width,e.h/im.height);
+    const w=im.width*k,h=im.height*k;rr(ctx,e.x,e.y,e.w,e.h,radii(e.r));ctx.clip();
+    ctx.drawImage(im,e.x+(e.w-w)/2,e.y+(e.h-h)/2,w,h);
+   }else if(editor){
+    ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(e.x+1,e.y+1,e.w-2,e.h-2);
+    ctx.fillStyle='#6B7684';ctx.font=`600 ${Math.max(14,Math.min(22,e.w/12))}px Pretendard`;ctx.textBaseline='top';
+    ctx.fillText(e.src==='slot'?`${e.slot||e.name}: 왼쪽 '공통 이미지'에 넣기`:e.src==='asset'?`${e.name}: 이미지 없음`:`${e.name}: ${row[e.field]||row['모델명']||'파일'} 없음`,e.x+10,e.y+10,e.w-20);
+   }
+  }else if(e.type==='text'){
+   const s=fill(e.text,row);
+   if(!(e.hide&&hasPh(e.text)&&zeroish(s)))await drawText(ctx,e,s,s.trim()?fill(e.suffix,row):'');
+  }else if(e.type==='list'){
+   const items=listItems(e,row);
+   for(let k=0;k<items.length;k++){
+    const y=e.y+(e.anchor==='bottom'?e.n-items.length:0)*(e.h+e.gap)+k*(e.h+e.gap),it=items[k];
+    if(e.style==='chip'){
+     ctx.save();ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=10;ctx.shadowOffsetY=2;rr(ctx,e.x,y,e.w,e.h,4);ctx.fillStyle=e.chipBg;ctx.fill();ctx.restore();
+     const sw=Math.round(e.w*.16);ctx.fillStyle=e.accent;ctx.fillRect(e.x+e.w-sw,y,sw,e.h);
+     const cw=e.w-sw;
+     await drawText(ctx,{x:e.x,y:y+e.h*.1,w:cw,h:e.h*.5,size:e.vsize,weight:e.vweight,color:e.vcolor,font:e.vfont,align:'center'},it.v,'');
+     await drawText(ctx,{x:e.x,y:y+e.h*.58,w:cw-12,h:e.h*.3,size:e.lsize,weight:e.lweight,color:e.lcolor,font:'Pretendard',align:'center'},it.l,'');
+    }else{
+     await drawText(ctx,{x:e.x,y,w:e.w*.55,h:e.h,size:e.lsize,weight:e.lweight,color:e.lcolor,font:'Pretendard',align:'left'},it.l,'');
+     await drawText(ctx,{x:e.x+e.w*.35,y,w:e.w*.65,h:e.h,size:e.vsize,weight:e.vweight,color:e.vcolor,font:e.vfont,align:'right',suffixSize:e.ssize},it.v,e.suffix||'');
+    }
+   }
+   box.h=e.n*(e.h+e.gap)-e.gap;
+  }
+  ctx.restore();out.push(box);
+ }
+ return out;
+}
+
+/* ---------- 편집 캔버스 ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+let tok=0;
+async function draw(){
+ const t=cur(),my=++tok,rows=rowsFor(t),ri=Math.min(rowIdx[t.id]||0,Math.max(0,rows.length-1)),row=rows[ri]||{};
+ const off=document.createElement('canvas');
+ const b=await render(off,t,row,true);
+ if(my!==tok)return;
+ if(cv.width!==off.width||cv.height!==off.height){cv.width=off.width;cv.height=off.height}
+ cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(off,0,0);boxes=b;
+ $('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`+(off.height!==+t.h?` · 이 행은 ${off.height}px (빈 줄 ${t.h-off.height}px 줄어듦)`:'');
+ const s=b.find(x=>x.id===sel);
+ if(s){const k=t.w/(cv.clientWidth||t.w);cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;cx.strokeStyle='#F0583D';cx.strokeRect(s.x,s.y,s.w,s.h);cx.restore()}
+ $('rowLbl').textContent=rows.length?`${ri+1} / ${rows.length} · ${row['모델명']||row['제목']||''}`:'데이터 없음';
+}
+const pt=ev=>{const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*cv.width/r.width,y:(ev.clientY-r.top)*cv.height/r.height}};
+let drag=null;
+cv.addEventListener('pointerdown',ev=>{
+ const p=pt(ev),hit=[...boxes].reverse().find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
+ sel=hit?hit.id:null;renderLayers();renderProps(true);draw();
+ const e=selEl();if(e){snap();drag={p,x:e.x,y:e.y};cv.setPointerCapture(ev.pointerId)}
+});
+cv.addEventListener('pointermove',ev=>{
+ const e=selEl();cv.style.cursor=drag?'grabbing':'default';if(!drag||!e)return;
+ const p=pt(ev);e.x=Math.round(drag.x+p.x-drag.p.x);e.y=Math.round(drag.y+p.y-drag.p.y);renderProps(false);draw();
+});
+cv.addEventListener('pointerup',()=>{if(drag){drag=null;persist()}});
+document.addEventListener('keydown',ev=>{
+ if(!$('gate').hidden)return;
+ if(!$('modal').hidden){if(ev.key==='Escape')closeModal();return}
+ const tag=document.activeElement?.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undo();return}
+ const e=selEl();if(!e)return;
+ const d=ev.shiftKey?10:1,mv={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[ev.key];
+ if(mv){ev.preventDefault();snap();e.x+=mv[0];e.y+=mv[1];changed(false)}
+ if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();delEl()}
+});
+function undo(){const s=hist.pop();if(!s){toast('되돌릴 작업이 없어요');return}S=JSON.parse(s);if(!selEl())sel=null;persist();renderAll()}
+$('undo').onclick=undo;
+
+/* ---------- 왼쪽 패널 ---------- */
+function renderTpls(){
+ $('tpls').innerHTML=S.templates.map(t=>`<button class="tpl${t.id===S.cur?' on':''}" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><small>${t.w}×${t.h} · ${esc(t.sheet)} 시트</small></button>`).join('');
+ $('expInfo').innerHTML=`지금 보고 있는 <b style="color:var(--ink)">${esc(cur().name)}</b> 템플릿만 만들어요. 다른 템플릿은 왼쪽에서 바꾼 뒤 저장하세요.`;
+ $('saveAll').textContent=`${cur().name} ${rowsFor(cur()).length}장 ZIP 저장`;
+}
+$('tpls').onclick=ev=>{const b=ev.target.closest('[data-id]');if(!b)return;S.cur=b.dataset.id;sel=null;persist();renderAll()};
+$('tplNew').onclick=()=>{snap();const t={id:uid(),name:'새 템플릿',sheet:'상품',w:1000,h:1000,bg:'#FFFFFF',file:'{모델명}_새템플릿',els:[txt({name:'모델명',text:'{모델명}',x:80,y:80,w:840,h:80,size:56,weight:800})]};S.templates.push(t);S.cur=t.id;sel=null;changed(true)};
+$('tplDup').onclick=()=>{snap();const c=JSON.parse(JSON.stringify(cur()));c.id=uid();c.name+=' 복사본';c.els.forEach(e=>e.id=uid());S.templates.push(c);S.cur=c.id;sel=null;changed(true)};
+$('tplDel').onclick=()=>{if(S.templates.length<2){toast('템플릿이 최소 1개는 있어야 해요');return}snap();S.templates=S.templates.filter(t=>t.id!==S.cur);S.cur=S.templates[0].id;sel=null;changed(true);toast('삭제했어요. 되돌리기로 복구할 수 있어요')};
+/* ---------- 공통 이미지 (자리 이름 기준, 모든 템플릿 공유) ---------- */
+function slotList(){
+ const m=new Map(),t=cur();
+ for(const e of t.els)if(e.type==='image'&&e.src==='slot'&&e.slot&&!m.has(e.slot))m.set(e.slot,{name:e.slot,minor:!!e.minor,ts:S.templates.filter(x=>x.els.some(y=>y.src==='slot'&&y.slot===e.slot)).map(x=>x.name)});
+ return [...m.values()];
+}
+function renderSlots(){
+ const se=selEl(),cs=se&&se.type==='image'&&se.src==='slot'?se.slot:null;
+ const L=slotList(),main=L.filter(x=>!x.minor),minor=L.filter(x=>x.minor);
+ $('slotFor').textContent=cur().name;
+ const mini=minor.length?`<div class="minis"><span class="opt">로고</span>${minor.map(x=>{const u=S.slots[x.name];return `<button class="mini${x.name===cs?' on':''}" data-pick="${esc(x.name)}" data-slot="${esc(x.name)}" draggable="true" title="${esc(x.name)} · 클릭해서 넣기/바꾸기${x.ts.length>1?' · 같이 쓰는 곳: '+esc(x.ts.join(', ')):''}">${u?`<img src="${esc(u)}" alt="">`:'+'}<span>${esc(x.name.replace(/^브랜드 로고\s*/,'').replace(/[()]/g,'')||x.name)}</span></button>`}).join('')}</div>`:'';
+ $('slots').innerHTML=main.map(x=>{const u=S.slots[x.name];return `<div class="slot${x.name===cs?' on':''}" data-slot="${esc(x.name)}" draggable="true">
+  <button class="sthumb${u?' has':''}" data-pick="${esc(x.name)}" title="이미지 넣기/바꾸기">${u?`<img src="${esc(u)}" alt="">`:'+'}</button>
+  <div><b>${esc(x.name)}</b><small>${x.ts.length>1?'같이 쓰는 곳: '+esc(x.ts.join(', ')):'이 템플릿 전용'}</small><small>${u?'캔버스로 끌어다 놓으면 레이어가 생겨요':'<span class="warn">비어 있음</span>'}</small></div>
+  ${u?`<button class="btn sm x" data-sclr="${esc(x.name)}" aria-label="이미지 빼기">빼기</button>`:'<span></span>'}</div>`}).join('')+mini||'<p class="muted">이 템플릿에는 공통 이미지 자리가 없어요</p>';
+}
+let slotTarget=null;
+const readURL=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+async function setSlot(name,f){if(!f||!f.type.startsWith('image/'))return;snap();S.slots[name]=await readURL(f);persist();renderSlots();draw();toast(`"${name}"에 넣었어요`)}
+$('slots').onclick=ev=>{
+ const p=ev.target.closest('[data-pick]');if(p){slotTarget=p.dataset.pick;$('fileSlot').click();return}
+ const c=ev.target.closest('[data-sclr]');if(c){snap();delete S.slots[c.dataset.sclr];persist();renderSlots();draw();return}
+ const r=ev.target.closest('[data-slot]');if(r){const e=cur().els.find(e=>e.type==='image'&&e.src==='slot'&&e.slot===r.dataset.slot);if(e){sel=e.id;renderLayers();renderProps(true);draw()}}
+};
+$('fileSlot').onchange=ev=>{const f=ev.target.files[0];if(f&&slotTarget)setSlot(slotTarget,f);ev.target.value=''};
+$('slots').addEventListener('dragstart',ev=>{const r=ev.target.closest('[data-slot]');if(r)ev.dataTransfer.setData('text/slot',r.dataset.slot)});
+$('slots').addEventListener('dragover',ev=>{if(ev.target.closest('[data-slot]'))ev.preventDefault()});
+$('slots').addEventListener('drop',ev=>{const r=ev.target.closest('[data-slot]'),f=ev.dataTransfer.files[0];if(r&&f){ev.preventDefault();ev.stopPropagation();setSlot(r.dataset.slot,f)}});
+cv.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes('text/slot'))ev.preventDefault()});
+cv.addEventListener('drop',async ev=>{
+ const name=ev.dataTransfer.getData('text/slot');if(!name)return;ev.preventDefault();ev.stopPropagation();
+ const p=pt(ev),t=cur(),im=await getImg(S.slots[name]);let w=240,h=160;if(im){const k=Math.min(300/im.width,200/im.height,1.5);w=Math.round(im.width*k);h=Math.round(im.height*k)}
+ snap();const e=T('image',{name,x:Math.round(p.x-w/2),y:Math.round(p.y-h/2),w,h,src:'slot',slot:name,fit:'contain',r:'0'});t.els.push(e);sel=e.id;changed(true);
+});
+$('slotAdd').onclick=()=>{
+ modal('이미지 자리 추가','<p class="muted" style="margin:0 0 8px">지금 템플릿에 공통 이미지 자리를 만들어요. 다른 템플릿에서 같은 이름을 쓰면 같은 이미지가 들어가요.</p><input type="text" id="slotName" placeholder="예: 카드사 로고">',
+  '<span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="slotOk">만들기</button>');
+ setTimeout(()=>$('slotName').focus(),0);
+ const ok=()=>{const n=$('slotName').value.trim();if(!n){toast('이름을 적어 주세요');return}const t=cur();snap();
+  const e=T('image',{name:n,x:Math.round(t.w/2-150),y:Math.round(t.h/2-100),w:300,h:200,src:'slot',slot:n,fit:'contain',r:'0'});t.els.push(e);sel=e.id;closeModal();changed(true)};
+ $('slotOk').onclick=ok;$('slotName').onkeydown=e=>{if(e.key==='Enter')ok()};
+};
+
+
+function dropZone(z,inp,fn){
+ z.onclick=()=>inp.click();inp.onchange=()=>{fn([...inp.files]);inp.value=''};
+ z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');
+ z.ondrop=e=>{e.preventDefault();e.stopPropagation();z.classList.remove('on');fn([...e.dataTransfer.files])};
+}
+/* ---------- 모달 ---------- */
+function modal(title,body,foot){$('mTitle').textContent=title;$('mBody').innerHTML=body;$('mFoot').innerHTML=foot||'';$('mBody').onclick=$('mBody').onchange=null;$('modal').hidden=false;setTimeout(()=>$('mClose').focus(),0)}
+const closeModal=()=>{$('modal').hidden=true};
+$('mClose').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!=null)closeModal()});
+
+/* ---------- 엑셀: 필요한 열 ---------- */
+const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|최종가|상품이미지|부제|사은품.*)$/;
+function neededBySheet(){
+ const by={},g=globalsObj();
+ for(const t of S.templates){const s=(by[t.sheet]=by[t.sheet]||new Set());fieldsOf(t).filter(f=>!(f in g)).forEach(f=>s.add(f))}
+ const rank=f=>{if(f==='모델명')return 0;if(f==='상품명')return 1;if(f==='판매가')return 2;const m=f.match(/^할인(\d+)_(이름|금액|율)$/);if(m)return 3+ +m[1]+({이름:.1,금액:.2,율:.3})[m[2]];{const b=f.match(/^별도혜택(\d+)_(이름|금액)$/);if(b)return 30+ +b[1]+({이름:.1,금액:.2})[b[2]]}if(f==='최종가')return 50;if(f==='사은품명')return 55;if(f==='사은품이미지')return 56;if(f==='상품이미지')return 60;return 100};
+ return Object.fromEntries(Object.entries(by).map(([k,s])=>[k,[...s].map((f,i)=>[f,rank(f)+i/1000]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]));
+}
+const tplsOfSheet=sh=>S.templates.filter(t=>t.sheet===sh).map(t=>t.name).join(', ');
+
+/* ---------- 엑셀 양식 팝업 ---------- */
+function openForm(){
+ const by=neededBySheet(),names=Object.keys(by);let tab=names[0];
+ const body=()=>`<p class="muted" style="margin:0">지금 템플릿에 쓰이는 열로 만든 양식이에요. 템플릿에 <b>{열이름}</b>을 추가하면 여기에도 자동으로 생겨요.</p>
+  <div class="tabs">${names.map(s=>`<button class="btn sm ${s===tab?'pri':''}" data-tab="${esc(s)}">${esc(s)} 시트 · ${by[s].length}열</button>`).join('')}</div>
+  <p class="muted" style="margin:0 0 6px">쓰는 템플릿: <b style="color:var(--ink)">${esc(tplsOfSheet(tab))}</b></p>
+  <div class="tbl"><table><thead><tr>${by[tab].map(c=>`<th>${esc(c)}${OPTRE.test(c)?' <span class="opt">선택</span>':''}</th>`).join('')}</tr></thead>
+  <tbody>${(SAMPLE[tab]||[{}]).map(r=>`<tr>${by[tab].map(c=>`<td>${esc(String(r[c]??'').replace(/\n/g,' ⏎ ')).slice(0,40)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <ul class="rules">
+   <li>1행은 <b>열 이름</b>, 2행부터 <b>한 줄 = 이미지 한 세트</b>예요.</li>
+   <li><b>선택</b> 열은 비워도 돼요. 할인 금액이 빈 줄은 이미지에서 빠지고 아래 줄이 올라가요.</li>
+   <li><b>최종가</b>를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.</li>
+   <li><b>별도혜택</b>(포토리뷰 적립, 포인트 등)은 이미지에 보여주기만 하고 <b>최종가 계산에서는 빠져요.</b> 0이거나 비면 그 줄이 사라져요.</li>
+   <li><b>상품이미지</b>에는 같이 올릴 이미지 파일명을 적어요. 비우면 모델명과 같은 이름의 파일을 찾아요.</li>
+   <li>쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요. 열 연결 화면이 떠요.</li>
+  </ul>`;
+ modal('엑셀 양식 받기',body(),`<label class="chk"><input type="checkbox" id="withEx" checked>예시 행 넣기</label><span class="sp"></span><button class="btn" data-close>닫기</button><button class="btn pri" id="dlForm">양식 다운로드 (.xlsx)</button>`);
+ $('mBody').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;$('mBody').innerHTML=body()}};
+ $('dlForm').onclick=()=>downloadForm($('withEx').checked);
+}
+async function downloadForm(withEx){
+ if(!window.XLSX){toast('엑셀 라이브러리를 불러오지 못했어요');return}
+ const wb=XLSX.utils.book_new(),by=neededBySheet();
+ const guide=[['이미지 일괄 생성기 엑셀 양식'],[''],['· 시트 이름은 템플릿의 "엑셀 시트 이름"과 같아야 해요.'],['· 1행은 열 이름, 2행부터 한 줄 = 이미지 한 세트예요.'],['· 할인#_금액이 비어 있는 줄은 이미지에서 자동으로 빠져요.'],['· 최종가를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.'],['· 별도혜택(포토리뷰 적립 등)은 이미지에만 보이고 최종가 계산에서는 빠져요.'],['· 상품이미지 칸에는 같이 올릴 이미지 파일명을 적어요 (예: HD600.png).']];
+ for(const [sh,cols] of Object.entries(by)){
+  const ex=withEx?(SAMPLE[sh]||[]).map(r=>cols.map(c=>r[c]??'')):[];
+  const ws=XLSX.utils.aoa_to_sheet([cols,...ex]);ws['!cols']=cols.map(c=>({wch:Math.max(10,c.length*2+4)}));
+  XLSX.utils.book_append_sheet(wb,ws,sh.slice(0,31));
+ }
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),'사용법');
+ const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ closeModal();await gate('엑셀 양식 다운로드',async()=>({name:'썸네일생성기_엑셀양식.xlsx',blob:new Blob([out])}));
+}
+$('openForm').onclick=openForm;
+
+/* ---------- 엑셀 올리기: 머리행 찾기 + 열 연결 ---------- */
+const nrm=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[\s_\-.()\[\]:/]+/g,'');
+const ALIAS={모델명:['모델','품번','상품코드','모델코드','model','sku'],상품명:['제품명','상품이름','name'],판매가:['정상가','판매가격','소비자가','가격','price'],최종가:['최종혜택가','최종가격','최종결제가','결제가','혜택가','최종'],상품이미지:['이미지','이미지파일','파일명','image'],제목:['공지제목','title'],본문:['내용','공지내용'],사은품명:['사은품','증정품','증정','gift'],사은품이미지:['사은품이미지파일','증정품이미지','사은품사진'],기간:['공지기간','일정']};
+const KOR=['일','이','삼','사','오'];
+function aliasesOf(f){
+ const a=[f,...(ALIAS[f]||[])],m=f.match(/^할인(\d+)_(.+)$/);
+ if(m){const n=m[1],k=m[2],p=[`${n}차`,`${KOR[n-1]||n}차`,`할인${n}`];
+  const suf=k==='금액'?['','금액','할인','할인금액']:k==='율'?['율','%','할인율','퍼센트']:['명','이름','할인명'];
+  p.forEach(x=>suf.forEach(s=>a.push(x+s)))}
+ const bm=f.match(/^별도혜택(\d+)_(.+)$/);
+ if(bm){const n=bm[1],k=bm[2],base=[`혜택${n}`,`적립${n}`,`별도${n}`].concat(n==='1'?['적립','적립금','포인트','리뷰적립','별도혜택']:[]);
+  const suf=k==='금액'?['','금액']:['명','이름'];base.forEach(x=>suf.forEach(s=>a.push(x+s)))}
+ return a.map(nrm);
+}
+function guessCol(f,headers,taken){
+ const al=aliasesOf(f),hs=headers.map(nrm);
+ for(const x of al){const i=hs.findIndex((h,j)=>h===x&&!taken.has(headers[j]));if(i>=0)return headers[i]}
+ return '';
+}
+function detectHeader(aoa,need){
+ const known=new Set(need.flatMap(aliasesOf));let best=-1,score=0;
+ for(let i=0;i<Math.min(25,aoa.length);i++){const s=aoa[i].filter(c=>known.has(nrm(c))).length;if(s>score){score=s;best=i}}
+ if(best<0)best=Math.max(0,aoa.findIndex(r=>r.filter(c=>String(c).trim()).length>=2));
+ return best;
+}
+let upl=null;
+function planFor(ts,maps){
+ const m=maps[ts]||{},names=Object.keys(upl.sheets),need=neededBySheet()[ts]||[];
+ let sheet=m.sheet==='__none__'?'':names.includes(m.sheet)?m.sheet:names.includes(ts)?ts:'';
+ if(!sheet&&m.sheet!=='__none__'){let bs=0;for(const n of names){const a=upl.sheets[n],h=a[detectHeader(a,need)]||[],k=new Set(need.flatMap(aliasesOf)),s=h.filter(c=>k.has(nrm(c))).length;if(s>bs){bs=s;sheet=n}}}
+ if(!sheet)return {ts,sheet:'',hr:0,headers:[],cols:{},fixed:{},need,rows:[],aoa:[]};
+ const aoa=upl.sheets[sheet]||[];
+ const hr=(m.sheet===sheet&&m.header!=null&&m.header<aoa.length)?m.header:detectHeader(aoa,need);
+ const width=Math.max(0,...aoa.slice(hr,hr+50).map(r=>r.length));
+ const headers=[...Array(width)].map((_,i)=>String((aoa[hr]||[])[i]??'').trim()||`${XLSX.utils.encode_col(i)}열`);
+ const cols={},taken=new Set();
+ const fixed=m.sheet===sheet?{...(m.fixed||{})}:{};
+ for(const f of need){const sv=m.sheet===sheet?m.cols?.[f]:undefined;cols[f]=sv!==undefined&&(sv===''||sv==='__fixed__'||headers.includes(sv))?sv:guessCol(f,headers,taken);if(cols[f]&&cols[f]!=='__fixed__')taken.add(cols[f])}
+ const real=need.filter(f=>cols[f]&&cols[f]!=='__fixed__'),minFill=Math.min(2,real.length||1);
+ const rows=[];
+ for(let r=hr+1;r<aoa.length;r++){
+  const a=aoa[r]||[],o={};headers.forEach((h,i)=>o[h]=a[i]??'');
+  const mp={};for(const f of need)mp[f]=cols[f]==='__fixed__'?String(fixed[f]??''):cols[f]?String(o[cols[f]]??''):'';
+  if(real.filter(f=>mp[f].trim()).length<minFill)continue;
+  rows.push({...o,...mp});
+ }
+ return {ts,sheet,hr,headers,cols,fixed,need,rows,aoa};
+}
+function buildSheets(){
+ const by=neededBySheet(),plans=Object.keys(by).map(ts=>planFor(ts,S.maps||{}));
+ const base=upl.base||(upl.base=JSON.parse(JSON.stringify(sheets)));
+ sheets={...base};fromUpl=new Set();for(const p of plans)if(p.sheet){sheets[p.ts]=p.rows;fromUpl.add(p.ts)}
+ usingSample=false;rowIdx={};
+ return plans;
+}
+function renderUplStat(plans){
+ $('openMap').hidden=$('clearX').hidden=!upl;
+ if(!upl){$('statX').innerHTML='<span class="muted">지금은 예시 데이터를 보여주고 있어요.</span>';return}
+ $('statX').innerHTML=`<span class="ok">✓ ${esc(upl.name)}</span><br>`+plans.map(p=>{
+  if(!p.sheet)return `<b>${esc(p.ts)}</b> ← <span class="muted">엑셀에 없음 · 기존 데이터 유지</span>`;
+  const miss=p.need.filter(f=>!p.cols[f]&&!OPTRE.test(f));
+  return `<b>${esc(p.ts)}</b> ← "${esc(p.sheet||'없음')}" 시트 ${p.hr+2}행부터 · <b>${p.rows.length}행</b>`+(miss.length?`<br><span class="warn">연결 안 된 열: ${esc(miss.join(', '))}</span>`:'');
+ }).join('<br>');
+}
+async function loadExcel(f){
+ if(!window.XLSX){toast('엑셀 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return}
+ try{
+  const wb=XLSX.read(await f.arrayBuffer());upl={name:f.name,sheets:{}};
+  for(const n of wb.SheetNames){if(n==='사용법')continue;upl.sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',blankrows:true})}
+  if(!Object.keys(upl.sheets).length)throw new Error('empty');
+  const plans=buildSheets();renderUplStat(plans);renderAll();
+  const needFix=plans.some(p=>p.sheet&&(p.need.some(f=>!p.cols[f]&&!OPTRE.test(f))||((S.maps[p.ts]||{}).sheet!==p.sheet&&p.need.some(f=>p.cols[f]&&p.cols[f]!==f))));
+  if(needFix)openMap(true);else toast(`엑셀을 불러왔어요 · ${plans.filter(p=>p.sheet).map(p=>`${p.ts} ${p.rows.length}행`).join(' · ')}`);
+ }catch(e){console.error(e);upl=null;toast('엑셀을 읽지 못했어요. 파일을 다시 확인해 주세요.')}
+}
+dropZone($('dropX'),$('fileX'),fs=>{if(fs[0])loadExcel(fs[0])});
+$('clearX').onclick=()=>{upl=null;fromUpl=new Set();sheets=JSON.parse(JSON.stringify(SAMPLE));usingSample=true;rowIdx={};renderUplStat([]);renderAll();toast('예시 데이터로 되돌렸어요')};
+$('openMap').onclick=()=>openMap(false);
+
+function openMap(auto){
+ if(!upl)return;
+ const tmp=JSON.parse(JSON.stringify(S.maps||{})),names=Object.keys(upl.sheets);
+ const sec=p=>{
+  const prev=p.rows[0]||{};
+  const hOpts=[...Array(Math.min(25,p.aoa.length))].map((_,i)=>`<option value="${i}" ${i===p.hr?'selected':''}>${i+1}행: ${esc((p.aoa[i]||[]).filter(c=>String(c).trim()).slice(0,5).join(' | ').slice(0,46)||'(빈 줄)')}</option>`).join('');
+  return `<div class="msec" data-ts="${esc(p.ts)}"><h3>${esc(p.ts)} 데이터 <span class="opt">· ${esc(tplsOfSheet(p.ts))}에 쓰여요</span></h3>
+   <div class="mgrid"><label>가져올 시트<select data-m="sheet"><option value="__none__" ${!p.sheet?'selected':''}>— 가져오지 않음 (지금 데이터 유지) —</option>${names.map(n=>`<option value="${esc(n)}" ${n===p.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+   ${p.sheet?`<label>열 이름이 있는 줄<select data-m="header">${hOpts}</select></label>`:''}</div>
+   ${!p.sheet?`<p class="muted" style="margin:0">이 엑셀에는 ${esc(p.ts)} 데이터가 없어서 건너뛰어요. 해당 시트가 있으면 위에서 고르세요.</p></div>`:`
+   <table class="map"><thead><tr><th>템플릿에 필요한 값</th><th>엑셀 열</th><th>첫 행 미리보기</th></tr></thead><tbody>
+   ${p.need.map(f=>`<tr class="${!p.cols[f]&&!OPTRE.test(f)?'miss':''}"><td>${esc(f)}${OPTRE.test(f)?' <span class="opt">선택</span>':''}</td>
+    <td><select data-m="col" data-f="${esc(f)}"><option value="">— 비워두기 —</option><option value="__fixed__" ${p.cols[f]==='__fixed__'?'selected':''}>✎ 직접 입력 (모든 행에 같은 값)</option>${p.headers.map((h,i)=>`<option value="${esc(h)}" ${h===p.cols[f]?'selected':''}>${XLSX.utils.encode_col(i)} · ${esc(h)}</option>`).join('')}</select>
+     ${p.cols[f]==='__fixed__'?`<input type="text" data-m="fixed" data-f="${esc(f)}" value="${esc(p.fixed[f]||'')}" placeholder="예: 빡세일 쿠폰" style="margin-top:4px">`:''}</td>
+    <td title="${esc(prev[f])}">${esc(String(prev[f]??'').replace(/\n/g,' ⏎ '))||'<span class="opt">비어 있음</span>'}</td></tr>`).join('')}
+   </tbody></table><p class="muted" style="margin:8px 0 0">읽은 행: <b style="color:var(--ink)">${p.rows.length}행</b> (${p.hr+2}행부터 · 빈 줄과 합계 같은 줄은 건너뜀)</p></div>`}`;
+ };
+ const all=()=>Object.keys(neededBySheet()).map(ts=>sec(planFor(ts,tmp))).join('');
+ modal('엑셀 열 연결',`<p class="muted" style="margin:0 0 12px">${auto?'올린 엑셀의 열 이름이 템플릿과 달라서 확인이 필요해요. ':''}자동으로 맞춘 결과예요. 틀린 칸만 고쳐 주세요. 한 번 연결하면 다음에 같은 엑셀을 올릴 때 그대로 써요.</p>${all()}`,
+  `<span class="muted">빨간 이름 = 꼭 필요한데 연결 안 된 값</span><span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="mapOk">이대로 적용</button>`);
+ const snapshot=ts=>{const p=planFor(ts,tmp);tmp[ts]=p.sheet?{sheet:p.sheet,header:p.hr,cols:{...p.cols},fixed:{...p.fixed}}:{sheet:'__none__'};return p};
+ Object.keys(neededBySheet()).forEach(snapshot);
+ $('mBody').onchange=e=>{
+  const s=e.target.closest('[data-ts]'),k=e.target.dataset.m;if(!s||!k)return;const ts=s.dataset.ts,m=tmp[ts];
+  if(k==='sheet'){tmp[ts]={sheet:e.target.value}}
+  else if(k==='header'){m.header=+e.target.value;m.cols={}}
+  else if(k==='fixed'){m.fixed=m.fixed||{};m.fixed[e.target.dataset.f]=e.target.value}
+  else m.cols[e.target.dataset.f]=e.target.value;
+  const p=snapshot(ts),d=document.createElement('div');d.innerHTML=sec(p);s.replaceWith(d.firstElementChild);
+ };
+ $('mapOk').onclick=()=>{S.maps=tmp;persist();const plans=buildSheets();renderUplStat(plans);renderAll();closeModal();toast(`적용했어요 · ${plans.filter(p=>p.sheet).map(p=>`${p.ts} ${p.rows.length}행`).join(' · ')}`)};
+}
+
+/* 화면 어디에 놓아도 엑셀/이미지 받기 */
+document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{
+ const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();
+ const x=fs.find(f=>/\.(xlsx|xls|csv)$/i.test(f.name));if(x){loadExcel(x);return}
+ const im=fs.filter(f=>f.type.startsWith('image/'));if(im.length)addImgs(im);
+});
+function addImgs(fs){
+ let n=0;for(const f of fs){if(!f.type.startsWith('image/'))continue;imgs.set(f.name.toLowerCase(),URL.createObjectURL(f));n++}
+ renderImgStat();draw();renderTable();if(n)toast(`이미지 ${n}장 추가`);
+}
+dropZone($('dropI'),$('fileI'),addImgs);
+function missingImgs(){
+ const miss=[];for(const t of S.templates){const ie=t.els.filter(e=>e.type==='image'&&e.src==='field');if(!ie.length)continue;
+  rowsFor(t).forEach(r=>ie.forEach(e=>{if(e.fallbackModel===false&&zeroish(r[e.field]))return;if(!findImg(r,e))miss.push(r[e.field]||r['모델명']||'?')}))}
+ return [...new Set(miss)];
+}
+function renderImgStat(){const m=missingImgs();$('statI').innerHTML=`올린 이미지 <b>${imgs.size}장</b>`+(m.length?`<br><span class="warn">짝이 없는 행 ${m.length}개: ${esc(m.slice(0,6).join(', '))}${m.length>6?' …':''}</span>`:imgs.size?'<br><span class="ok">✓ 모든 행에 이미지가 있어요</span>':'')}
+$('fileF').onchange=async ev=>{
+ for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name))FONTS.push(name);$('statF').innerHTML+=`<span class="ok">✓ ${esc(name)}</span><br>`}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
+ ev.target.value='';loaded.clear();renderProps(true);draw();
+};
+
+/* ---------- 데이터 표 ---------- */
+function renderTable(){
+ const t=cur(),rows=rowsFor(t),ri=rowIdx[t.id]||0;
+ $('sampleTag').style.display=fromUpl.has(t.sheet)?'none':'';
+ if(!rows.length){$('tbl').innerHTML=`<tbody><tr><td>"${esc(t.sheet)}" 시트에 데이터가 없어요</td></tr></tbody>`;return}
+ const cols=neededBySheet()[t.sheet]||[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const showFinal=cols.includes('판매가'),shrinkT=S.templates.filter(x=>x.sheet===t.sheet&&x.els.some(e=>e.type==='list'&&e.shrink));
+ $('tbl').innerHTML=`<thead><tr><th>#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}${showFinal?'<th>검산</th>':''}${shrinkT.length?'<th>줄어든 높이</th>':''}</tr></thead><tbody>`+rows.map((r,i)=>{
+  let chk='';if(showFinal){const c=computedFinal(r),e=toNum(r['최종가']);chk=!String(r['최종가']||'').trim()?`<td class="muted">자동 ${fmtNum(c)}</td>`:Math.abs(c-e)<1?'<td class="ok">✓</td>':`<td class="warn">계산값 ${fmtNum(c)}</td>`}
+  if(shrinkT.length){const hs=shrinkT.map(x=>{const L=layout(x,r);return L.cut?`${x.name} ${L.h}px`:''}).filter(Boolean);chk+=hs.length?`<td class="warn">${esc(hs.join(' · '))}</td>`:'<td class="muted">그대로</td>'}
+  return `<tr data-r="${i}" class="${i===ri?'cur':''}"><td>${i+1}</td>${cols.map(c=>`<td class="${/^[\d,.-]+%?$/.test(String(r[c]))?'num':''}">${esc(/^-?\d{4,}$/.test(String(r[c]))?fmtNum(+r[c]):String(r[c]??'').replace(/\n/g,' ⏎ '))}</td>`).join('')}${chk}</tr>`}).join('')+'</tbody>';
+}
+$('tbl').onclick=ev=>{const tr=ev.target.closest('[data-r]');if(!tr)return;rowIdx[cur().id]=+tr.dataset.r;renderTable();draw()};
+const step=d=>{const t=cur(),n=rowsFor(t).length;if(!n)return;rowIdx[t.id]=((rowIdx[t.id]||0)+d+n)%n;renderTable();draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+
+/* ---------- 레이어 / 속성 ---------- */
+const TL={text:'글자',image:'이미지',rect:'도형',line:'선',list:'목록'};
+function renderLayers(){
+ renderSlots();
+ const t=cur();
+ $('layers').innerHTML=[...t.els].reverse().map(e=>`<button class="ly${e.id===sel?' on':''}" data-ly="${esc(e.id)}"><span class="t">${TL[e.type]}</span><span class="${e.off?'hid':''}">${esc(e.name)}</span></button>`).join('')||'<span class="muted">요소가 없어요</span>';
+}
+$('layers').onclick=ev=>{const b=ev.target.closest('[data-ly]');if(!b)return;sel=b.dataset.ly;renderLayers();renderProps(true);draw()};
+function delEl(){const t=cur();if(!sel)return;snap();t.els=t.els.filter(e=>e.id!==sel);sel=null;changed(true)}
+$('lyDel').onclick=delEl;
+$('lyReset').onclick=()=>{
+ const t=cur(),key=t.preset||({썸네일:'thumb',인트로:'intro',공지사항:'notice'})[t.name],p=PRESETS().find(x=>x.preset===key);
+ const body=p?`<p style="margin:0">"<b>${esc(t.name)}</b>" 템플릿의 레이어, 크기, 배경을 처음 기본값으로 되돌려요. 올려둔 로고·배너 이미지도 빠져요.</p>`:`<p style="margin:0">"<b>${esc(t.name)}</b>"는 직접 만든 템플릿이라 기본값이 없어요. 레이어를 모두 지울까요?</p>`;
+ modal('템플릿 초기화',body+'<p class="muted" style="margin:10px 0 0">잘못 눌렀다면 상단 "되돌리기"로 복구할 수 있어요.</p>',`<span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="resetOk">${p?'기본값으로 되돌리기':'레이어 모두 지우기'}</button>`);
+ $('resetOk').onclick=()=>{snap();if(p)Object.assign(t,{w:p.w,h:p.h,bg:p.bg,file:p.file,sheet:p.sheet,els:p.els,preset:key});else t.els=[];sel=null;closeModal();changed(true);toast('초기화했어요')};
+};
+$('lyDesel').onclick=()=>{sel=null;renderLayers();renderProps(true);draw()};
+const move=d=>{const t=cur(),i=t.els.findIndex(e=>e.id===sel),j=i+d;if(i<0||j<0||j>=t.els.length)return;snap();[t.els[i],t.els[j]]=[t.els[j],t.els[i]];changed(true)};
+$('lyUp').onclick=()=>move(1);$('lyDn').onclick=()=>move(-1);
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+ const t=cur(),cx0=Math.round(t.w/2-150),cy0=Math.round(t.h/2-40),k=b.dataset.add;snap();
+ const e=k==='text'?txt({name:'새 글자',text:'{모델명}',x:cx0,y:cy0,w:300,h:70,size:40}):
+  k==='image'?T('image',{name:'새 이미지',x:cx0,y:cy0-100,w:300,h:300,src:'field',field:'상품이미지',fallbackModel:true,slot:'',fit:'contain',r:'0'}):
+  k==='rect'?T('rect',{name:'새 도형',x:cx0,y:cy0,w:300,h:120,fill:'#F0583D',r:'12',stroke:'#000000',sw:0}):
+  k==='line'?T('line',{name:'새 선',x:cx0,y:cy0,w:300,h:2,color:'#B8B8B8',sw:2,dash:'2,3'}):
+  T('list',{name:'새 목록',x:cx0,y:cy0,w:400,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:26,lweight:500,lcolor:'#F0708C',vsize:34,vweight:600,vcolor:'#333333',vfont:'Montserrat',suffix:' 원',ssize:18,chipBg:'#FFFFFF',accent:'#F7A1B3'});
+ t.els.push(e);sel=e.id;changed(true);
+});
+const fontOpts=FONTS.map(f=>[f,f]),W=[[400,'400 보통'],[500,'500'],[600,'600'],[700,'700 굵게'],[800,'800'],[900,'900 아주 굵게']];
+const POS=[['x','X','num'],['y','Y','num'],['w','가로','num'],['h','세로','num']];
+const SCHEMA={
+ tpl:[['name','템플릿 이름','text'],['sheet','엑셀 시트 이름','text'],['w','가로(px)','num'],['h','세로(px)','num'],['bg','배경색','color'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#fields','']],
+ text:[['name','레이어 이름','text',1],['text','내용 ( {열이름} 으로 엑셀 값 )','area',1],...POS,['font','폰트','sel',0,()=>fontOpts],['weight','굵기','sel',0,()=>W],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['ls','자간(px)','num'],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],['italic','기울임','chk'],['hide','값이 비거나 0이면 숨김','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['lh','줄 간격 배수','num'],['#','가로 칸보다 길면 자동으로 글자를 줄여요. 여러 줄이면 가로 폭에서 줄바꿈해요.'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
+ image:[['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['#','공통 이미지는 왼쪽 ‘공통 이미지’에서 넣어요. 자리 이름이 같으면 모든 템플릿에 같은 이미지가 들어가요.'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
+ rect:[['name','레이어 이름','text',1],...POS,['fill','채우기','color'],['r','모서리 (예: 12 / 0 34 0 0)','text'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num'],['#','숨겨질 때 줄일 높이를 넣으면, 이 요소가 숨을 때 아래 요소가 그만큼 올라오고 이미지 세로가 줄어요. (예: 사은품 바탕)']],
+ line:[['name','레이어 이름','text',1],['x','X','num'],['y','Y','num'],['w','길이','num'],['sw','두께','num'],['color','색','color'],['dash','점선 패턴 (빈칸=실선)','text'],['#s','조건부 표시'],['showIf','이 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']],
+ list:[['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터 (빈 칸이 위로)']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비면 그 줄은 건너뜀 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],...POS,['n','최대 개수','num'],['gap','간격','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk'],['#','값이 비었거나 0인 줄은 그리지 않아요. 위 옵션을 켜면 그만큼 아래 요소가 올라오고, 목록을 감싼 바탕은 짧아지고, 이미지 세로도 줄어요.'],['#s','이름 글자'],['lsize','크기','num'],['lweight','굵기','sel',0,()=>W],['lcolor','색','color'],['#s','값 글자'],['vsize','크기','num'],['vweight','굵기','sel',0,()=>W],['vcolor','색','color'],['vfont','폰트','sel',0,()=>fontOpts],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['#s','쿠폰 칩일 때'],['chipBg','칩 바탕','color'],['accent','오른쪽 띠','color']],
+};
+function renderProps(full){
+ const e=selEl(),t=cur(),o=e||t,sc=SCHEMA[e?e.type:'tpl'];
+ if(!full){document.querySelectorAll('#props [data-k]').forEach(i=>{if(document.activeElement===i)return;const v=o[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else if(i.type!=='file')i.value=v??''});return}
+ $('props').innerHTML=(e?'':'<div class="sep" style="border:0;padding:0;margin:0">템플릿 설정</div>')+sc.map(([k,l,kind,full,opts])=>{
+  if(k==='#')return `<div class="tip">${esc(l)}</div>`;
+  if(k==='#s')return `<div class="sep">${esc(l)}</div>`;
+  if(k==='#fields')return `<div class="tip">이 템플릿이 쓰는 엑셀 열: <b>${esc(fieldsOf(t).filter(f=>!(f in globalsObj())).join(', ')||'없음')}</b></div>`;
+  const v=o[k]??'',cls=`f${full?' full':''}`;
+  if(kind==='chk')return `<label class="${cls} chk"><input type="checkbox" data-k="${k}" ${v?'checked':''}>${esc(l)}</label>`;
+  let inp=kind==='area'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
+   kind==='sel'?`<select data-k="${k}">${opts().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
+   kind==='color'?`<input type="color" data-k="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v)?v:'#000000')}">`:
+   kind==='asset'?`<input type="file" accept="image/*" data-k="${k}">${v?'<button class="btn sm" data-clear="asset" style="margin-top:4px">이미지 빼기</button>':''}`:
+   `<input type="${kind==='num'?'number':'text'}" data-k="${k}" value="${esc(v)}">`;
+  return `<label class="${cls}"><span>${esc(l)}</span>${inp}</label>`;
+ }).join('');
+}
+$('props').addEventListener('focusin',()=>{snap.pending=true});
+$('props').addEventListener('input',ev=>{
+ const k=ev.target.dataset.k;if(!k||ev.target.type==='file')return;
+ if(snap.pending){snap();snap.pending=false}
+ const o=selEl()||cur(),i=ev.target;let v=i.type==='checkbox'?i.checked:i.value;
+ if(i.type==='number'){v=parseFloat(v);if(isNaN(v))return}
+ o[k]=v;persist();
+ if(['name','sheet'].includes(k)){renderLayers();renderTpls();renderTable()}
+ if(k==='src'||k==='style')renderProps(true);
+ if(k==='slot')renderSlots();
+ draw();
+});
+$('props').addEventListener('change',ev=>{
+ const i=ev.target;if(i.dataset.k&&i.type==='checkbox'){/* input 이벤트에서 처리 */}
+ if(i.type==='file'&&i.files[0]){const r=new FileReader();r.onload=()=>{snap();selEl()[i.dataset.k]=r.result;changed(true)};r.readAsDataURL(i.files[0])}
+ if(i.dataset.k==='text'||i.dataset.k==='file'||i.dataset.k==='label'||i.dataset.k==='value'||i.dataset.k==='field'){renderImgStat();if(!selEl())renderProps(true)}
+});
+$('props').addEventListener('click',ev=>{if(ev.target.dataset.clear){snap();selEl().asset='';changed(true)}});
+
+/* ---------- 저장 ---------- */
+let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>dl=d).catch(()=>{})}catch(e){}
+async function saveFile(name,blob){
+ if(dl){try{await dl.save({filename:name,data:blob});return true}catch(e){if(e&&e.code==='declined')toast('저장을 취소했어요');else toast('이 화면에서는 저장할 수 없어요 ('+(e&&e.code||'오류')+')');return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true;
+}
+const safe=s=>String(s).replace(/[\\/:*?"<>|\n\r]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'이미지';
+const fmt=()=>document.querySelector('[name=fmt]:checked').value;
+async function toBlob(t,row){const c=document.createElement('canvas');await render(c,t,row,false);const f=fmt();return new Promise(r=>c.toBlob(r,f==='jpg'?'image/jpeg':'image/png',f==='jpg'?.95:undefined))}
+/* ---------- 광고 설정 (애드센스 승인 후 여기만 채우면 됨) ---------- */
+const AD={
+ client:'',      // 예: 'ca-pub-3329562346026608'
+ slotGate:'',    // 다운로드 대기창 광고 단위 ID
+ slotBanner:'',  // 내보내기 아래 배너 광고 단위 ID
+ gateSec:5,      // 광고가 있을 때 다운로드 전 최소 대기(초)
+};
+const adOn=()=>!!(AD.client&&/^ca-pub-\d+$/.test(AD.client));
+if(adOn()){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+AD.client;document.head.appendChild(sc)}
+function adUnit(box,slot){
+ if(!adOn()||!slot){box.hidden=true;return}
+ box.hidden=false;box.innerHTML='<span class="adlbl">광고</span>';
+ const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';
+ ins.setAttribute('data-ad-client',AD.client);ins.setAttribute('data-ad-slot',slot);ins.setAttribute('data-ad-format','auto');ins.setAttribute('data-full-width-responsive','true');
+ box.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+}
+adUnit($('adBanner'),AD.slotBanner);
+
+/* ---------- 다운로드 대기창: 모든 다운로드는 여기를 거침 ---------- */
+let gateBusy=false;
+async function gate(title,work){
+ if(gateBusy)return;gateBusy=true;
+ const g=$('gate'),st=$('gStat'),bar=$('gBar'),again=$('gAgain'),close=$('gClose');
+ $('gTitle').textContent=title;st.textContent='파일을 만드는 중이에요…';bar.style.width='0%';again.hidden=true;close.disabled=true;g.hidden=false;
+ adUnit($('gAd'),AD.slotGate);
+ const t0=Date.now(),wait=adOn()&&AD.slotGate?AD.gateSec*1000:0;
+ let res=null;
+ try{res=await work(p=>{bar.style.width=Math.round(p*100)+'%';st.textContent=`파일을 만드는 중이에요… ${Math.round(p*100)}%`})}
+ catch(e){console.error(e);st.textContent='파일을 만들지 못했어요. 다시 시도해 주세요.';close.disabled=false;gateBusy=false;return}
+ if(!res){g.hidden=true;gateBusy=false;return}
+ bar.style.width='100%';
+ while(Date.now()-t0<wait){st.textContent=`${Math.ceil((wait-(Date.now()-t0))/1000)}초 뒤 다운로드가 시작돼요`;await new Promise(r=>setTimeout(r,250))}
+ const ok=await saveFile(res.name,res.blob);
+ st.innerHTML=ok?`<span class="ok">✓ 다운로드를 시작했어요</span> · ${esc(res.name)}`:'다운로드하지 못했어요.';
+ again.hidden=!ok;again.onclick=()=>saveFile(res.name,res.blob);
+ close.disabled=false;gateBusy=false;
+ return ok;
+}
+$('gClose').onclick=()=>{if(!gateBusy)$('gate').hidden=true};
+$('saveOne').onclick=()=>{const t=cur(),rows=rowsFor(t),row=rows[rowIdx[t.id]||0]||{};
+ gate(`${t.name} 1장 다운로드`,async()=>{await document.fonts.ready;return {name:`${safe(fill(t.file,row))}.${fmt()}`,blob:await toBlob(t,row)}})};
+$('saveAll').onclick=async()=>{
+ if(!window.JSZip){toast('ZIP 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return}
+ const t=cur(),rows=rowsFor(t),total=rows.length;
+ if(!total){toast('만들 이미지가 없어요. 이 템플릿의 엑셀 시트를 확인해 주세요.');return}
+ const ok=await gate(`${t.name} ${total}장 ZIP 다운로드`,async prog=>{
+  await document.fonts.ready;const zip=new JSZip(),used=new Map();let done=0;
+  for(const row of rows){let n=safe(fill(t.file,row));const c=used.get(n)||0;used.set(n,c+1);if(c)n+=`_${c+1}`;
+   zip.file(`${n}.${fmt()}`,await toBlob(t,row));done++;prog(done/total*.9)}
+  const z=await zip.generateAsync({type:'blob'},m=>prog(.9+m.percent/1000));const d=new Date();
+  return {name:`${safe(t.name)}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.zip`,blob:z};
+ });
+ $('expStat').innerHTML=ok?`<span class="ok">✓ ${esc(t.name)} ${total}장을 만들었어요</span>`:'';
+};
+$('expJson').onclick=()=>saveFile('이미지생성_템플릿.json',new Blob([JSON.stringify({templates:S.templates,slots:S.slots,maps:S.maps},null,1)]));
+$('impJson').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.templates))throw 0;snap();S.templates=d.templates;S.slots=d.slots||S.slots;S.maps=d.maps||S.maps;S.cur=S.templates[0].id;sel=null;changed(true);toast('템플릿을 불러왔어요')}catch(e){toast('템플릿 파일이 아니에요')}ev.target.value=''};
+
+function renderAll(){
+ const t=cur();$('tTitle').textContent=t.name;$('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`;
+ renderTpls();renderLayers();renderProps(true);renderTable();renderImgStat();draw();
+}
+renderAll();renderUplStat([]);
+document.fonts.ready.then(()=>{loaded.clear();draw()});
+new ResizeObserver(()=>draw()).observe(cv);
+}
+</script>
+</body>
+</html>
