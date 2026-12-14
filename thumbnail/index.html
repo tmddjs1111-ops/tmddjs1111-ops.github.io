@@ -13,7 +13,13 @@
 <meta name="theme-color" content="#F0583D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F0583D'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M14 40l11-10 9 8 6-5 10 9' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Jua&family=Black+Han+Sans&family=Montserrat:wght@100..900&display=swap">
+<style>
+/* SB 어그로 (샌드박스네트워크, 상업적 이용·웹 임베딩 허용) — 사이트에 직접 올린 파일 */
+@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroL.woff') format('woff');font-weight:300;font-display:swap}
+@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroB.woff') format('woff');font-weight:700;font-display:swap}
+</style>
 <style>
 /* VOICE: 실무 도구, 차분하고 정확하게. 말은 짧게.
    IDEA: 인쇄소의 판(版) — 고정된 판 위에 엑셀 값만 갈아 끼워 찍어낸다.
@@ -329,7 +335,19 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)};
-const FONTS=['Pretendard','Montserrat','Black Han Sans'];
+const ALLW=[100,200,300,400,500,600,700,800,900];
+const FONT_DEFS=[
+ {name:'Pretendard',label:'프리텐다드 (기본)',w:ALLW},
+ {name:'Noto Sans KR',label:'노토 산스',w:ALLW},
+ {name:'Jua',label:'주아',w:[400]},
+ {name:'SB 어그로',label:'어그로',w:[300,500,700]},
+ {name:'Black Han Sans',label:'검은고딕',w:[400]},
+ {name:'Montserrat',label:'몬세라트 (숫자·영문)',w:ALLW},
+];
+const FONTS=FONT_DEFS.map(f=>f.name);
+const WNAME={100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+const fontW=f=>(FONT_DEFS.find(d=>d.name===f)||{w:[400]}).w;
+const nearestW=(f,w)=>{const a=fontW(f);return a.reduce((b,x)=>Math.abs(x-w)<Math.abs(b-w)?x:b,a[0])};
 
 /* ---------- 기본 템플릿 ---------- */
 const T=(type,o)=>({id:uid(),type,name:o.name||type,x:0,y:0,w:100,h:50,...o});
@@ -446,7 +464,8 @@ function fieldsOf(t){
 
 /* ---------- 그리기 ---------- */
 const loaded=new Set();
-async function useFont(spec){if(loaded.has(spec))return;try{await document.fonts.load(spec,'가A1')}catch(e){}loaded.add(spec)}
+// 구글 폰트는 한글을 여러 조각으로 나눠 받으므로, 실제로 그릴 글자를 넘겨서 그 조각까지 받아 둔다
+async function useFont(spec,text){const t=String(text||'가A1'),key=spec+'|'+t;if(loaded.has(key))return;try{await document.fonts.load(spec,t)}catch(e){}loaded.add(key)}
 function getImg(url){if(!url)return Promise.resolve(null);if(imgCache.has(url))return imgCache.get(url);
  const p=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url});imgCache.set(url,p);return p}
 const radii=r=>{const a=String(r||'0').split(/[ ,]+/).map(Number).filter(n=>!isNaN(n));return a.length?(a.length===1?a[0]:a):0};
@@ -474,7 +493,7 @@ function suggestImgs(model,n=3){
 async function drawText(ctx,e,str,suf){
  const fam=`"${e.font}", Pretendard, sans-serif`,it=e.italic?'italic ':'';
  const setF=s=>ctx.font=`${it}${e.weight} ${s}px ${fam}`;
- await useFont(`${it}${e.weight} 40px ${fam}`);
+ await useFont(`${it}${e.weight} 40px ${fam}`,String(str)+String(suf||''));
  ctx.fillStyle=e.color;try{ctx.letterSpacing=(e.ls||0)+'px'}catch(_){}
  if(e.wrap){
   setF(e.size);ctx.textBaseline='top';const lines=[];
@@ -552,9 +571,9 @@ async function render(cvs,t,row,editor){
      const sw=Math.round(e.w*.16);ctx.fillStyle=e.accent;ctx.fillRect(e.x+e.w-sw,y,sw,e.h);
      const cw=e.w-sw;
      await drawText(ctx,{x:e.x,y:y+e.h*.1,w:cw,h:e.h*.5,size:e.vsize,weight:e.vweight,color:e.vcolor,font:e.vfont,align:'center'},it.v,'');
-     await drawText(ctx,{x:e.x,y:y+e.h*.58,w:cw-12,h:e.h*.3,size:e.lsize,weight:e.lweight,color:e.lcolor,font:'Pretendard',align:'center'},it.l,'');
+     await drawText(ctx,{x:e.x,y:y+e.h*.58,w:cw-12,h:e.h*.3,size:e.lsize,weight:e.lweight,color:e.lcolor,font:e.lfont||'Pretendard',align:'center'},it.l,'');
     }else{
-     await drawText(ctx,{x:e.x,y,w:e.w*.55,h:e.h,size:e.lsize,weight:e.lweight,color:e.lcolor,font:'Pretendard',align:'left'},it.l,'');
+     await drawText(ctx,{x:e.x,y,w:e.w*.55,h:e.h,size:e.lsize,weight:e.lweight,color:e.lcolor,font:e.lfont||'Pretendard',align:'left'},it.l,'');
      await drawText(ctx,{x:e.x+e.w*.35,y,w:e.w*.65,h:e.h,size:e.vsize,weight:e.vweight,color:e.vcolor,font:e.vfont,align:'right',suffixSize:e.ssize},it.v,e.suffix||'');
     }
    }
@@ -945,7 +964,7 @@ async function dlMissing(t){
 }
 let fontTarget=null;
 $('fileF').onchange=async ev=>{
- for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name))FONTS.push(name);const e=selEl();if(e&&fontTarget){snap();e[fontTarget]=name;persist()}toast(`폰트 추가: ${name} (이 창에서만 유지돼요)`)}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
+ for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name)){FONTS.push(name);FONT_DEFS.push({name,label:name+' (내 폰트)',w:[400]})}const e=selEl();if(e&&fontTarget){snap();e[fontTarget]=name;persist()}toast(`폰트 추가: ${name} (이 창에서만 유지돼요)`)}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
  ev.target.value='';loaded.clear();renderProps(true);draw();
 };
 
@@ -988,17 +1007,19 @@ const move=d=>{const t=cur(),i=t.els.findIndex(e=>e.id===sel),j=i+d;if(i<0||j<0|
 $('lyUp').onclick=()=>move(1);$('lyDn').onclick=()=>move(-1);
 $('lyAddText').onclick=()=>{const t=cur();snap();const e=txt({name:'새 글자',text:'새 글자',x:Math.round(t.w/2-150),y:Math.round(t.h/2-35),w:300,h:70,size:40,hide:false});t.els.push(e);sel=e.id;imgMode=false;changed(true)};
 
-const fontOpts=()=>[...FONTS.map(f=>[f,f]),['__add__','+ 내 폰트 파일 추가…']],W=[[400,'400 보통'],[500,'500'],[600,'600'],[700,'700 굵게'],[800,'800'],[900,'900 아주 굵게']];
+const fontOpts=()=>[...FONT_DEFS.map(f=>[f.name,f.label]),['__add__','+ 내 폰트 파일 추가…']];
+const wOpts=fk=>o=>fontW(o[fk]||'Pretendard').map(w=>[w,`${w} ${WNAME[w]}`]);
+const W_KEY={font:'weight',vfont:'vweight',lfont:'lweight'};
 const POS=[['x','X 위치','num'],['y','Y 위치','num'],['w','가로','num'],['h','세로','num']];
 const COND=[['showIf','이 엑셀 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']];
 const SCHEMA={
  tpl:[['bg','배경색','color'],['w','가로(px)','num'],['h','세로(px)','num'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#adv'],['name','탭 이름','text'],['sheet','엑셀 시트 이름','text'],['#fields','']],
- text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','sel',0,fontOpts],['weight','굵기','sel',0,()=>W],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
+ text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','sel',0,fontOpts],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
  image:[['#mode'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#adv'],['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['boxBg','칸 바탕색','color'],['boxStroke','칸 테두리 색','color'],['boxSw','칸 테두리 두께','num'],['pad','칸 안쪽 여백','num'],['plus','왼쪽 위 + 표시','chk'],...COND],
  imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','캔버스에서 이미지를 끌면 칸 안에서 움직이고, 파란 모서리 점을 끌거나 마우스 휠로 크기를 바꿔요. 칸 밖으로 나간 부분은 잘려요.']],
  rect:[['fill','채우기','color'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['r','모서리 (예: 12 / 0 34 0 0)','text'],...POS,['#adv'],['name','레이어 이름','text',1],...COND],
  line:[['color','색','color'],['sw','두께','num'],['dash','점선 패턴 (빈칸=실선)','text'],['x','X 위치','num'],['y','Y 위치','num'],['w','길이','num'],['#adv'],['name','레이어 이름','text',1],...COND],
- list:[['#s','이름 글자'],['lsize','크기','num'],['lweight','굵기','sel',0,()=>W],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','sel',0,fontOpts],['vweight','굵기','sel',0,()=>W],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
+ list:[['#s','이름 글자'],['lfont','폰트','sel',0,fontOpts],['lweight','굵기','sel',0,wOpts('lfont')],['lsize','크기','num'],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','sel',0,fontOpts],['vweight','굵기','sel',0,wOpts('vfont')],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
 };
 let advOpen=false;
 function renderProps(full){
@@ -1014,7 +1035,7 @@ function renderProps(full){
   const v=o[k]??'',cls=`f${full?' full':''}`;
   if(kind==='chk')return `<label class="${cls} chk"><input type="checkbox" data-k="${k}" ${v?'checked':''}>${esc(l)}</label>`;
   let inp=kind==='area'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
-   kind==='sel'?`<select data-k="${k}">${opts().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
+   kind==='sel'?`<select data-k="${k}">${opts(o).map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
    kind==='color'?`<input type="color" data-k="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v)?v:'#000000')}">`:
    kind==='pct'?`<input type="number" data-k="${k}" data-kind="pct" step="5" value="${Math.round((+v||1)*100)}">`:
    `<input type="${kind==='num'?'number':'text'}" data-k="${k}" value="${esc(v)}">`;
@@ -1036,6 +1057,7 @@ $('props').addEventListener('input',ev=>{
  o[k]=v;persist();
  if(['name','sheet'].includes(k)){renderLayers();renderTpls();renderTable()}
  if(k==='src'||k==='style')renderProps(true);
+ if(W_KEY[k]){const wk=W_KEY[k],nw=nearestW(v,+o[wk]||400);if(nw!==+o[wk])o[wk]=nw;renderProps(true)}
  if(k==='slot')renderSlots();
  draw();
 });
