@@ -136,9 +136,22 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
 .bar .sp{flex:1}
 .pager{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
 .pager b{color:var(--ink);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cv{display:grid;place-items:center;background:repeating-conic-gradient(light-dark(#EEF0F3,#23272F) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:8px;padding:16px;min-height:340px}
+.cv{position:relative;display:grid;place-items:center;background:repeating-conic-gradient(light-dark(#EEF0F3,#23272F) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:8px;padding:16px;min-height:340px}
 #cv{max-width:100%;max-height:72vh;height:auto;box-shadow:0 2px 14px rgba(0,0,0,.12);background:#fff;touch-action:none;cursor:default}
 .hint{font-size:11.5px;color:var(--sub);margin-top:8px}
+.hint b{color:var(--ink)}
+/* 선택한 이미지 옆에 뜨는 도구 막대 */
+.imgbar{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.16);padding:5px;white-space:nowrap;transition:opacity .12s}
+.imgbar[hidden]{display:none!important}
+.imgbar.dragging{opacity:0;pointer-events:none}
+.imgbar .sg{display:flex;background:var(--soft);border-radius:7px;padding:2px}
+.imgbar .sg button{border:0;background:none;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600;color:var(--sub)}
+.imgbar .sg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.imgbar .zm{display:flex;align-items:center;gap:4px;padding-left:2px}
+.imgbar .zm button{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-width:26px;height:26px;padding:0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.imgbar .zm button.txt{font-size:11.5px;font-weight:600;color:var(--sub)}
+.imgbar .zm input[type=range]{width:96px;accent-color:#2F6BFF}
+.imgbar .zm b{font-size:12px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
 .exp{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .exp label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 .exp input[type=checkbox],.exp input[type=radio]{width:16px;height:16px;accent-color:var(--acc)}
@@ -168,8 +181,13 @@ tbody tr{cursor:pointer}
         <button class="btn sm" id="next" aria-label="다음 행">▶</button>
       </div>
     </div>
-    <div class="cv"><canvas id="cv" width="1000" height="1000"></canvas></div>
-    <p class="hint">요소를 클릭해 선택 · 드래그로 이동 · 방향키로 1px(Shift 10px) · Delete로 삭제</p>
+    <div class="cv" id="cvBox"><canvas id="cv" width="1000" height="1000"></canvas>
+      <div class="imgbar" id="imgBar" hidden>
+        <div class="sg" role="group" aria-label="움직일 대상"><button type="button" data-im="frame">칸 이동·크기</button><button type="button" data-im="img">이미지 이동·확대</button></div>
+        <div class="zm"><button type="button" data-z="out" title="축소" aria-label="축소">−</button><input type="range" id="imZoom" min="10" max="400" step="1" aria-label="이미지 확대 비율"><button type="button" data-z="in" title="확대" aria-label="확대">+</button><b id="imZoomV">100%</b><button type="button" class="txt" data-z="reset" title="칸에 맞춘 처음 상태로">원래대로</button></div>
+      </div>
+    </div>
+    <p class="hint" id="cvHint"></p>
   </section>
 
   <section class="card" style="margin-top:12px">
@@ -420,8 +438,8 @@ const PRESETS0=()=>[
  ]},
  {id:uid(),preset:'intro',name:'인트로',sheet:'상품',w:851,h:1418,bg:'#FF7A93',file:'{모델명}_인트로',els:[
   T('rect',{name:'흰 바탕',deco:true,x:18,y:18,w:815,h:1382,fill:'#FFFFFF',r:'0',stroke:'#000000',sw:0}),
-  T('rect',{name:'배너 바탕',deco:true,x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
-  T('image',{name:'행사 배너',x:38,y:42,w:775,h:545,src:'slot',slot:'행사 배너',fit:'cover',r:'22'}),
+  T('rect',{name:'배너 바탕',deco:true,group:'banner',x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
+  T('image',{name:'행사 배너',group:'banner',x:38,y:42,w:775,h:545,src:'slot',slot:'행사 배너',fit:'cover',r:'22'}),
   txt({name:'판매가 라벨',text:'판매가',x:110,y:652,w:200,h:50,size:27,weight:700,color:'#222222'}),
   txt({name:'판매가',text:'{판매가}',x:380,y:640,w:355,h:72,size:46,weight:800,font:'Pretendard',color:'#222222',align:'right',suffix:' 원',suffixSize:22}),
   T('line',{name:'점선 1',deco:true,x:92,y:716,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
@@ -466,6 +484,9 @@ if(!S.maps)S.maps={};if(!S.slots)S.slots={};
 if((S.layoutVer||0)<LAYOUT_VER){const P=PRESETS(),old=S.templates;S.templates=P;const c=old.find(t=>t.id===S.cur);S.cur=(P.find(t=>c&&t.preset===c.preset)||P[0]).id;S.layoutVer=LAYOUT_VER;S.n4=1;S.logoBack=1;S.benefitFix=1}
 if(!S.slotMeta)S.slotMeta={};if(!S.imgMap)S.imgMap={};
 // 가격·숫자 폰트를 프리텐다드로 통일 (예전 기본값 몬세라트였던 템플릿 한 번만 바꿈)
+// 인트로: 배너 바탕이 배너와 따로 놀지 않게 한 묶음으로 (배너를 옮겨 둔 경우 바탕을 배너 자리로)
+if(!S.bannerGrp){S.bannerGrp=1;S.templates.forEach(t=>{const bg=t.els.find(e=>e.name==='배너 바탕'&&e.type==='rect'),bn=t.els.find(e=>e.name==='행사 배너'&&e.type==='image');
+ if(bg&&bn&&!bg.group&&!bn.group){bg.group=bn.group='banner';Object.assign(bg,{x:bn.x,y:bn.y,w:bn.w,h:bn.h})}})}
 if(!S.numFont){S.numFont=1;S.templates.forEach(t=>{if(t.preset)t.els.forEach(e=>['font','vfont','lfont'].forEach(k=>{if(e[k]==='Montserrat')e[k]='Pretendard'}))})}
 if(!S.n4){S.templates.forEach(t=>t.els.filter(isDiscList).forEach(L=>{if(L.n<4)addSlot(t,L)}));S.n4=1}
 if(!S.logoBack){S.logoBack=1;const P=PRESETS();S.templates.forEach(t=>{const p=P.find(x=>x.preset===t.preset);if(!p||t.els.some(e=>/^브랜드 로고/.test(e.slot||'')))return;
@@ -604,6 +625,7 @@ async function phLabel(ctx,e,row){
  ctx.strokeStyle='#9AA3AE';ctx.lineWidth=Math.max(1.5,r*.2);ctx.beginPath();
  ctx.moveTo(cx0-r,cy0);ctx.lineTo(cx0+r,cy0);ctx.moveTo(cx0,cy0-r);ctx.lineTo(cx0,cy0+r);ctx.stroke();
 }
+const imgUrl=(e,row)=>e.src==='slot'?S.slots[e.slot]:e.src==='asset'?e.asset:findImg(row,e);
 async function render(cvs,t,row,editor){
  const out=[],L=layout(t,row);cvs.width=t.w;cvs.height=L.h;const ctx=cvs.getContext('2d');
  ctx.save();ctx.fillStyle=t.bg||'#fff';ctx.fillRect(0,0,t.w,L.h);ctx.restore();
@@ -618,14 +640,14 @@ async function render(cvs,t,row,editor){
    ctx.strokeStyle=e.color;ctx.lineWidth=+e.sw||1;ctx.setLineDash(String(e.dash||'').split(/[ ,]+/).map(Number).filter(n=>n>0));
    ctx.beginPath();ctx.moveTo(e.x,e.y+.5);ctx.lineTo(e.x+e.w,e.y+.5);ctx.stroke();box.y-=6;box.h=12;
   }else if(e.type==='image'){
-   const url=e.src==='slot'?S.slots[e.slot]:e.src==='asset'?e.asset:findImg(row,e),im=await getImg(url);
+   const im=await getImg(imgUrl(e,row));
    const bw=+e.boxSw||0,ins=bw+(+e.pad||0),R=radii(e.r),iw=Math.max(1,e.w-2*ins),ih=Math.max(1,e.h-2*ins);
    if(e.boxBg){ctx.save();rr(ctx,e.x,e.y,e.w,e.h,R);ctx.fillStyle=e.boxBg;ctx.fill();ctx.restore()}
    if(im){
     const base=e.fit==='cover'?Math.max(iw/im.width,ih/im.height):Math.min(iw/im.width,ih/im.height),k=base*(+e.iscale||1);
     const w=im.width*k,h=im.height*k,x=e.x+ins+(iw-w)/2+(+e.ix||0),y=e.y+ins+(ih-h)/2+(+e.iy||0);
     ctx.save();rr(ctx,e.x+ins,e.y+ins,iw,ih,typeof R==='number'?Math.max(0,R-ins):R);ctx.clip();ctx.drawImage(im,x,y,w,h);ctx.restore();
-    box.img={x,y,w,h};
+    box.img={x,y,w,h,base,nw:im.width,nh:im.height,ins,iw,ih};
    }else if(editor){
     ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(e.x+1,e.y+1,e.w-2,e.h-2);ctx.setLineDash([]);
     await phLabel(ctx,e,row);
@@ -669,12 +691,43 @@ async function draw(){
  cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(off,0,0);boxes=b;
  $('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`+(off.height!==+t.h?` · 이 행은 ${off.height}px (빈 줄 ${t.h-off.height}px 줄어듦)`:'');
  const s=b.find(x=>x.id===sel);
+ if(s&&imgMode&&s.img){const im=await getImg(imgUrl(selEl()||{},row));if(my!==tok)return;
+  if(im){cx.save();cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.rect(s.x,s.y,s.w,s.h);cx.clip('evenodd');cx.globalAlpha=.3;cx.drawImage(im,s.img.x,s.img.y,s.img.w,s.img.h);cx.restore()}}
  if(s){const k=pxk(),hs=16*k;cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;
   if(imgMode&&s.img){cx.strokeStyle='rgba(120,120,120,.8)';cx.strokeRect(s.x,s.y,s.w,s.h);cx.strokeStyle='#2F6BFF';cx.strokeRect(s.img.x,s.img.y,s.img.w,s.img.h)}
   else{cx.strokeStyle='#F0583D';cx.strokeRect(s.x,s.y,s.w,s.h)}
   const h=handleOf(s);cx.setLineDash([]);cx.fillStyle='#fff';cx.strokeStyle=imgMode&&s.img?'#2F6BFF':'#F0583D';cx.lineWidth=2.5*k;cx.fillRect(h.x,h.y,hs,hs);cx.strokeRect(h.x,h.y,hs,hs);cx.restore()}
  $('rowLbl').textContent=rows.length?`${ri+1} / ${rows.length} · ${row['모델명']||row['제목']||''}`:'데이터 없음';
+ placeImgBar(s);
 }
+/* 선택한 이미지 옆 도구 막대: 칸/이미지 바꾸기 + 확대 */
+function placeImgBar(s){
+ const bar=$('imgBar'),e=selEl(),isImg=!!(e&&e.type==='image'&&s&&s.img);
+ $('cvHint').innerHTML=!e?'요소를 클릭해 선택 · 드래그로 이동 · 방향키로 1px(Shift 10px) · Delete로 삭제'
+  :e.type!=='image'?'드래그로 이동 · 오른쪽 아래 점으로 크기 · 방향키로 1px(Shift 10px) · Delete로 삭제'
+  :!(s&&s.img)?'아직 이미지가 없어요 · 이미지를 넣으면 칸 안에서 움직이고 확대할 수 있어요 · 칸은 끌어서 이동, 오른쪽 아래 점으로 크기'
+  :imgMode?'<b>이미지 이동·확대 중</b> · 이미지를 끌어서 위치 · 휠·슬라이더로 확대 · <b>Esc</b>나 두 번 클릭으로 칸 이동으로'
+  :'<b>칸 이동·크기</b> · 이미지를 <b>두 번 클릭</b>하면 칸 안에서 이미지를 움직이고 확대해요 (Alt+끌기도 돼요) · 크기는 오른쪽 아래 점, Shift를 누르면 비율 유지';
+ if(!isImg){bar.hidden=true;return}
+ bar.hidden=false;
+ bar.querySelectorAll('[data-im]').forEach(b=>b.classList.toggle('on',(b.dataset.im==='img')===imgMode));
+ const pct=Math.round((+e.iscale||1)*100);$('imZoomV').textContent=pct+'%';if(document.activeElement!==$('imZoom'))$('imZoom').value=Math.min(400,Math.max(10,pct));
+ const box=$('cvBox'),cr=cv.getBoundingClientRect(),br=box.getBoundingClientRect(),k=pxk();
+ const L=cr.left-br.left+s.x/k,T=cr.top-br.top+s.y/k,W=s.w/k,H=s.h/k,bw=bar.offsetWidth,bh=bar.offsetHeight,g=8;
+ let top=T-bh-g;if(top<4)top=T+H+g;if(top+bh>box.clientHeight-4)top=Math.max(4,T+g);
+ const left=Math.min(Math.max(4,L+W/2-bw/2),box.clientWidth-bw-4);
+ bar.style.left=left+'px';bar.style.top=top+'px';
+}
+/* 확대: 기준점(마우스 위치나 칸 가운데)이 제자리에 있도록 위치도 같이 맞춰요 */
+function zoomImg(f,p){
+ const e=selEl(),b=boxes.find(x=>x.id===sel);if(!e||e.type!=='image'||!b||!b.img)return;
+ const bi=b.img,s0=+e.iscale||1,s1=Math.min(20,Math.max(.05,s0*f));
+ if(!p)p={x:e.x+e.w/2,y:e.y+e.h/2};
+ const k0=bi.base*s0,w0=bi.nw*k0,h0=bi.nh*k0,x0=e.x+bi.ins+(bi.iw-w0)/2+(+e.ix||0),y0=e.y+bi.ins+(bi.ih-h0)/2+(+e.iy||0);
+ const u=(p.x-x0)/w0,v=(p.y-y0)/h0,k1=bi.base*s1,w1=bi.nw*k1,h1=bi.nh*k1;
+ e.iscale=Math.round(s1*1000)/1000;e.ix=Math.round(p.x-u*w1-(e.x+bi.ins+(bi.iw-w1)/2));e.iy=Math.round(p.y-v*h1-(e.y+bi.ins+(bi.ih-h1)/2));
+}
+function setImgMode(on){imgMode=!!on;renderProps(true);draw()}
 const pt=ev=>{const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*cv.width/r.width,y:(ev.clientY-r.top)*cv.height/r.height}};
 const inR=(p,x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
 let drag=null,imgMode=false,showDeco=false;
@@ -685,33 +738,48 @@ cv.addEventListener('pointerdown',ev=>{
  const p=pt(ev),cb=boxes.find(b=>b.id===sel),e0=selEl();
  if(cb&&e0){
   const h=handleOf(cb);
-  if(inR(p,h.x,h.y,h.s,h.s)){snap();drag={mode:imgMode&&cb.img?'iscale':'resize',p,s:{...e0},img:cb.img};cv.setPointerCapture(ev.pointerId);return}
-  if(imgMode&&e0.type==='image'&&inR(p,cb.x,cb.y,cb.w,cb.h)){snap();drag={mode:'pan',p,s:{...e0}};cv.setPointerCapture(ev.pointerId);return}
+  if(inR(p,h.x,h.y,h.s,h.s)){snap();const tw=groupOf(e0).filter(g=>g!==e0&&g.x===e0.x&&g.y===e0.y&&g.w===e0.w&&g.h===e0.h);drag={mode:imgMode&&cb.img?'iscale':'resize',p,s:{...e0},img:cb.img,tw};startDrag(ev);return}
+  const inImg=cb.img&&inR(p,cb.img.x,cb.img.y,cb.img.w,cb.img.h);
+  if(e0.type==='image'&&cb.img&&((imgMode&&(inR(p,cb.x,cb.y,cb.w,cb.h)||inImg))||(ev.altKey&&inR(p,cb.x,cb.y,cb.w,cb.h)))){snap();drag={mode:'pan',p,s:{...e0}};startDrag(ev);return}
  }
  const hit=[...boxes].reverse().find(b=>(showDeco||!b.deco)&&inR(p,b.x,b.y,b.w,b.h));
  if((hit?hit.id:null)!==sel){sel=hit?hit.id:null;imgMode=false;renderLayers();renderProps(true)}
  draw();
- const e=selEl();if(e){snap();drag={mode:'move',p,grp:groupOf(e).map(g=>({g,x:g.x,y:g.y}))};cv.setPointerCapture(ev.pointerId)}
+ const e=selEl();if(e){snap();drag={mode:'move',p,grp:groupOf(e).map(g=>({g,x:g.x,y:g.y}))};startDrag(ev)}
 });
+function startDrag(ev){cv.setPointerCapture(ev.pointerId);$('imgBar').classList.add('dragging')}
 cv.addEventListener('pointermove',ev=>{
  const p=pt(ev),e=selEl();
- if(!drag){const cb=boxes.find(b=>b.id===sel);let c='default';if(cb){const h=handleOf(cb);if(inR(p,h.x,h.y,h.s,h.s))c='nwse-resize';else if(inR(p,cb.x,cb.y,cb.w,cb.h))c=imgMode?'grab':'move'}cv.style.cursor=c;return}
+ if(!drag){const cb=boxes.find(b=>b.id===sel);let c='default';if(cb){const h=handleOf(cb);if(inR(p,h.x,h.y,h.s,h.s))c='nwse-resize';else if(imgMode&&cb.img&&(inR(p,cb.x,cb.y,cb.w,cb.h)||inR(p,cb.img.x,cb.img.y,cb.img.w,cb.img.h)))c='grab';else if(inR(p,cb.x,cb.y,cb.w,cb.h))c=ev.altKey&&cb.img?'grab':'move'}cv.style.cursor=c;return}
  if(!e)return;const dx=p.x-drag.p.x,dy=p.y-drag.p.y,s=drag.s;
  if(drag.mode==='move')drag.grp.forEach(o=>{o.g.x=Math.round(o.x+dx);o.g.y=Math.round(o.y+dy)});
- else if(drag.mode==='resize'){e.w=Math.max(10,Math.round(s.w+dx));if(e.type!=='line')e.h=Math.max(6,Math.round(s.h+dy))}
+ else if(drag.mode==='resize'){e.w=Math.max(10,Math.round(s.w+dx));if(e.type!=='line')e.h=ev.shiftKey&&s.w&&s.h?Math.max(6,Math.round(e.w*s.h/s.w)):Math.max(6,Math.round(s.h+dy));(drag.tw||[]).forEach(t=>{t.w=e.w;t.h=e.h})}
  else if(drag.mode==='pan'){e.ix=Math.round((+s.ix||0)+dx);e.iy=Math.round((+s.iy||0)+dy)}
  else if(drag.mode==='iscale'){const im=drag.img,r=Math.max((im.w+dx)/im.w,(im.h+dy)/im.h);e.iscale=Math.min(20,Math.max(.05,Math.round((+s.iscale||1)*r*100)/100))}
  cv.style.cursor=drag.mode==='pan'?'grabbing':drag.mode==='move'?'move':'nwse-resize';
  renderProps(false);draw();
 });
-cv.addEventListener('wheel',ev=>{const e=selEl();if(!imgMode||!e||e.type!=='image')return;ev.preventDefault();snap.t||(snap(),snap.t=setTimeout(()=>snap.t=0,600));e.iscale=Math.min(20,Math.max(.05,Math.round((+e.iscale||1)*(ev.deltaY<0?1.05:1/1.05)*100)/100));renderProps(false);draw();persist()},{passive:false});
-cv.addEventListener('pointerup',()=>{if(drag){drag=null;persist();renderSlots()}});
+cv.addEventListener('wheel',ev=>{const e=selEl();if(!imgMode||!e||e.type!=='image')return;ev.preventDefault();snap.t||(snap(),snap.t=setTimeout(()=>snap.t=0,600));zoomImg(ev.deltaY<0?1.06:1/1.06,pt(ev));renderProps(false);draw();persist()},{passive:false});
+cv.addEventListener('dblclick',ev=>{const e=selEl();if(!e||e.type!=='image')return;const cb=boxes.find(b=>b.id===sel);if(!cb||!cb.img){toast('이미지가 들어간 뒤에 칸 안에서 움직일 수 있어요');return}setImgMode(!imgMode)});
+cv.addEventListener('pointerup',()=>{$('imgBar').classList.remove('dragging');if(drag){drag=null;persist();renderSlots();draw()}});
+/* 도구 막대 버튼 */
+$('imgBar').addEventListener('click',ev=>{
+ const m=ev.target.closest('[data-im]');if(m){setImgMode(m.dataset.im==='img');return}
+ const z=ev.target.closest('[data-z]');if(!z)return;const e=selEl();if(!e)return;snap();
+ if(z.dataset.z==='reset'){e.ix=0;e.iy=0;e.iscale=1}else zoomImg(z.dataset.z==='in'?1.1:1/1.1);
+ if(!imgMode)imgMode=true;persist();renderProps(true);draw();
+});
+$('imZoom').addEventListener('pointerdown',()=>snap());
+$('imZoom').addEventListener('input',ev=>{const e=selEl();if(!e)return;zoomImg((+ev.target.value/100)/(+e.iscale||1));if(!imgMode){imgMode=true;renderProps(true)}else renderProps(false);draw();persist()});
+addEventListener('resize',()=>{const s=boxes.find(x=>x.id===sel);placeImgBar(s)});
 document.addEventListener('keydown',ev=>{
  if(!$('gate').hidden)return;
  if(!$('modal').hidden){if(ev.key==='Escape')closeModal();return}
  const tag=document.activeElement?.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undo();return}
  const e=selEl();if(!e)return;
+ if(ev.key==='Escape'){if(imgMode)setImgMode(false);else{sel=null;renderLayers();renderProps(true);draw()}return}
+ if(e.type==='image'&&(ev.key==='+'||ev.key==='='||ev.key==='-'||ev.key==='_')){ev.preventDefault();snap();zoomImg(ev.key==='-'||ev.key==='_'?1/1.1:1.1);if(!imgMode)imgMode=true;changed(false);renderProps(true);return}
  const d=ev.shiftKey?10:1,mv={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[ev.key];
  if(mv){ev.preventDefault();snap();if(imgMode&&e.type==='image'){e.ix=(+e.ix||0)+mv[0];e.iy=(+e.iy||0)+mv[1]}else groupOf(e).forEach(g=>{g.x+=mv[0];g.y+=mv[1]});changed(false)}
  if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();delEl()}
@@ -1089,7 +1157,7 @@ const SCHEMA={
  tpl:[['bg','배경색','color'],['w','가로(px)','num'],['h','세로(px)','num'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#adv'],['name','탭 이름','text'],['sheet','엑셀 시트 이름','text'],['#fields','']],
  text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','font'],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
  image:[['#mode'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#adv'],['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['boxBg','칸 바탕색','color'],['boxStroke','칸 테두리 색','color'],['boxSw','칸 테두리 두께','num'],['pad','칸 안쪽 여백','num'],['plus','왼쪽 위 + 표시','chk'],...COND],
- imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','캔버스에서 이미지를 끌면 칸 안에서 움직이고, 파란 모서리 점을 끌거나 마우스 휠로 크기를 바꿔요. 칸 밖으로 나간 부분은 잘려요.']],
+ imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','미리보기에서 이미지를 끌면 칸 안에서 움직여요. 마우스 휠, 이미지 옆 막대의 슬라이더, 파란 모서리 점으로 확대·축소해요. 칸 밖으로 나간 부분(흐리게 보이는 곳)은 잘려요. Esc나 두 번 클릭으로 칸 이동으로 돌아가요. 상품 이미지처럼 행마다 바뀌는 이미지는 모든 상품에 같은 확대·위치가 적용돼요.']],
  rect:[['fill','채우기','color'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['r','모서리 (예: 12 / 0 34 0 0)','text'],...POS,['#adv'],['name','레이어 이름','text',1],...COND],
  line:[['color','색','color'],['sw','두께','num'],['dash','점선 패턴 (빈칸=실선)','text'],['x','X 위치','num'],['y','Y 위치','num'],['w','길이','num'],['#adv'],['name','레이어 이름','text',1],...COND],
  list:[['#s','이름 글자'],['lfont','폰트','font'],['lweight','굵기','sel',0,wOpts('lfont')],['lsize','크기','num'],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','font'],['vweight','굵기','sel',0,wOpts('vfont')],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
@@ -1102,8 +1170,8 @@ function renderProps(full){
  const field=([k,l,kind,full,opts])=>{
   if(k==='#')return `<div class="tip">${esc(l)}</div>`;
   if(k==='#s')return `<div class="sep">${esc(l)}</div>`;
-  if(k==='#mode')return `<div class="seg"><button data-mode="frame" class="${imgMode?'':'on'}">칸 이동·크기</button><button data-mode="img" class="${imgMode?'on':''}">칸 안 이미지 이동·크기</button></div>`;
-  if(k==='#resetimg')return `<div class="f full"><button class="btn sm" data-act="resetimg">이미지 맞춤 초기화</button></div>`;
+  if(k==='#mode')return `<div class="seg"><button data-mode="frame" class="${imgMode?'':'on'}">칸 이동·크기</button><button data-mode="img" class="${imgMode?'on':''}">이미지 이동·확대</button></div>`;
+  if(k==='#resetimg')return `<div class="f full"><button class="btn sm" data-act="resetimg">원래대로 (칸에 맞춤)</button></div>`;
   if(k==='#fields')return `<div class="tip">이 탭이 쓰는 엑셀 열: <b>${esc(fieldsOf(t).join(', ')||'없음')}</b></div>`;
   const v=o[k]??'',cls=`f${full?' full':''}`;
   if(kind==='font'){const d=FONT_DEFS.find(x=>x.name===(v||'Pretendard'));return `<div class="${cls}"><span>${esc(l)}</span><button type="button" class="fontbtn" data-font="${k}"><span>${esc(d?d.label:(v||'Pretendard')+' (없음)')}</span><b>▾</b></button></div>`}
@@ -1169,6 +1237,11 @@ $('props').addEventListener('input',ev=>{
  const o=selEl()||cur(),i=ev.target;let v=i.type==='checkbox'?i.checked:i.value;
  if(i.type==='number'){v=parseFloat(v);if(isNaN(v))return;if(i.dataset.kind==='pct')v=Math.max(.05,v/100)}
  if(v==='__add__'){fontTarget=k;i.value=o[k]||'Pretendard';$('fileF').click();return}
+ if(o!==cur()&&!imgMode&&['x','y','w','h'].includes(k)&&typeof v==='number'){
+  const mates=groupOf(o).filter(g=>g!==o);
+  if(k==='x'||k==='y'){const d=v-(+o[k]||0);mates.forEach(g=>g[k]=(+g[k]||0)+d)}
+  else mates.filter(g=>g.x===o.x&&g.y===o.y&&g.w===o.w&&g.h===o.h).forEach(g=>g[k]=v);
+ }
  o[k]=v;persist();
  if(['name','sheet'].includes(k)){renderLayers();renderTpls();renderTable()}
  if(k==='src'||k==='style')renderProps(true);
