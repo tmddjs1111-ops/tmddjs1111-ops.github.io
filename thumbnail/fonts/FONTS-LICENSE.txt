@@ -1,0 +1,26 @@
+이 폴더의 폰트와 사이트에서 불러오는 폰트의 라이선스 안내
+(모두 상업적 이용 가능, 웹사이트 탑재(임베딩) 허용. 폰트 파일 자체를 판매하는 것은 금지)
+
+[이 폴더에 직접 올린 파일]
+- G마켓 산스 (Gmarket Sans) — © Gmarket, SIL Open Font License 1.1 (OFL.txt)
+  GmarketSansLight.woff, GmarketSansMedium.woff, GmarketSansBold.woff
+- 페이퍼로지 (Paperlogy) — © 이주임·김도균 / 피티앤, SIL Open Font License 1.1 (OFL.txt)
+  Paperlogy-1Thin ~ 9Black.woff2
+- 나눔스퀘어 네오 (NanumSquare Neo) — © NAVER Corporation, SIL Open Font License 1.1 (OFL.txt)
+  NanumSquareNeo-Variable.woff2
+- SUIT — Copyright (c) 2022, SUNN (http://sun.fo/suit), with Reserved Font Name SUIT. SIL Open Font License 1.1 (OFL.txt)
+  SUIT-Variable.woff2
+- 카페24 써라운드 (Cafe24 Ssurround) — © 카페24(주), SIL Open Font License 1.1 (OFL.txt)
+  Cafe24Ssurround.woff
+- SB 어그로 (SB Aggro) — © 샌드박스네트워크. 개인·기업 상업적 이용 및 웹 임베딩 허용, 폰트 판매 금지
+  SBAggroL.woff, SBAggroM.woff, SBAggroB.woff
+- font-preview.png — 위 폰트와 아래 구글 폰트로 폰트 이름을 그려 만든 미리보기 그림
+
+[처음 고를 때 Google Fonts에서 불러오는 폰트 — 모두 SIL Open Font License 1.1]
+노토 산스(Noto Sans KR), 노토 세리프(Noto Serif KR), 나눔고딕, 나눔명조, 나눔손글씨 펜, 나눔손글씨 붓,
+고운돋움, 고운바탕, 주아, 도현, 검은고딕(Black Han Sans), 베이글(Bagel Fat One), 동글(Dongle), 개구(Gaegu), 몬세라트(Montserrat)
+
+[항상 불러오는 기본 폰트]
+프리텐다드 (Pretendard) — © Kil Hyung-jin, SIL Open Font License 1.1 (jsDelivr CDN)
+
+SIL Open Font License 1.1 전문: OFL.txt 또는 https://openfontlicense.org

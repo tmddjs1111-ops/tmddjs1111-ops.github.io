@@ -12,14 +12,8 @@
 <meta property="og:url" content="https://tmddjs1111-ops.github.io/thumbnail/">
 <meta name="theme-color" content="#F0583D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F0583D'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M14 40l11-10 9 8 6-5 10 9' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&family=Jua&family=Black+Han+Sans&family=Montserrat:wght@100..900&display=swap">
-<style>
-/* SB 어그로 (샌드박스네트워크, 상업적 이용·웹 임베딩 허용) — 사이트에 직접 올린 파일 */
-@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroL.woff') format('woff');font-weight:300;font-display:swap}
-@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
-@font-face{font-family:'SB 어그로';src:url('fonts/SBAggroB.woff') format('woff');font-weight:700;font-display:swap}
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<!-- 다른 폰트는 고를 때만 불러와요 (FONT_DEFS · ensureFont) -->
 <style>
 /* VOICE: 실무 도구, 차분하고 정확하게. 말은 짧게.
    IDEA: 인쇄소의 판(版) — 고정된 판 위에 엑셀 값만 갈아 끼워 찍어낸다.
@@ -230,6 +224,26 @@ details.adv>.props{margin-top:8px}
 .props .chk input{width:16px;height:16px;accent-color:var(--acc)}
 .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0 0;padding-top:8px;font-size:12px;font-weight:700}
 .tip{grid-column:1/-1;font-size:11.5px;color:var(--sub);background:var(--soft);border-radius:7px;padding:7px 9px;line-height:1.55}
+.fontbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);font-size:13px;min-height:32px;text-align:left}
+.fontbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fontbtn b{color:var(--sub);font-weight:400;font-size:11px}
+.fontbtn:hover{border-color:var(--sub)}
+.fpop{position:fixed;z-index:8;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 36px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px;max-height:min(460px,80vh)}
+.fpop[hidden]{display:none!important}
+.fpop input[type=search]{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);font-size:13px;min-height:32px}
+.fpcats{display:flex;flex-wrap:wrap;gap:4px}
+.fpcats button{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:3px 9px;font-size:11.5px;color:var(--sub)}
+.fpcats button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.fplist{overflow:auto;flex:1;min-height:120px;margin:0 -4px;padding:0 4px}
+.fph{font-size:11px;color:var(--sub);font-weight:700;margin:8px 2px 2px}
+.fprow{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;border-radius:7px;padding:3px 6px;height:36px;text-align:left}
+.fprow:hover{background:var(--soft)}.fprow.on{background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.fprow em{font-style:normal;font-size:10.5px;color:var(--sub);flex:none;margin-left:6px}
+.fsp{display:block;width:214px;height:30px;background:url('fonts/font-preview.png') no-repeat;background-size:250px auto;flex:none}
+@media (prefers-color-scheme:dark){.fsp{filter:invert(1) hue-rotate(180deg)}}
+.fmine{font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fpfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.fpfoot span{font-size:11px;color:var(--sub)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191F28;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.25);display:none;max-width:90vw}
 </style>
 <aside class="right">
@@ -251,6 +265,12 @@ details.adv>.props{margin-top:8px}
     </details>
   </section>
 </aside>
+</div>
+<div class="fpop" id="fontPop" hidden>
+ <input type="search" id="fpQ" placeholder="폰트 이름 검색" autocomplete="off">
+ <div class="fpcats" id="fpCats"></div>
+ <div class="fplist" id="fpList"></div>
+ <div class="fpfoot"><button class="btn sm" id="fpAdd">+ 내 폰트 파일 추가</button><span>처음 쓸 때 한 번만 내려받아요</span></div>
 </div>
 <footer class="foot">
   <p><b>파일은 서버로 올라가지 않아요.</b> 엑셀과 이미지는 이 브라우저 안에서만 읽고 처리돼요.</p>
@@ -336,14 +356,42 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)};
 const ALLW=[100,200,300,400,500,600,700,800,900];
+// 폰트 목록 — 상업적 이용·웹 탑재가 허용된 폰트만 (OFL 또는 제작사 허용). sp = fonts/font-preview.png 미리보기 줄 번호
+// 구글 폰트(g)는 처음 고를 때 CSS를 불러오고, 직접 올린 폰트(files/vf)는 @font-face만 선언해 두어 실제로 쓸 때만 내려받아요
 const FONT_DEFS=[
- {name:'Pretendard',label:'프리텐다드 (기본)',w:ALLW},
- {name:'Noto Sans KR',label:'노토 산스',w:ALLW},
- {name:'Jua',label:'주아',w:[400]},
- {name:'SB 어그로',label:'어그로',w:[300,500,700]},
- {name:'Black Han Sans',label:'검은고딕',w:[400]},
- {name:'Montserrat',label:'몬세라트 (숫자·영문)',w:ALLW},
+ {"name": "Pretendard", "label": "프리텐다드", "cat": "고딕", "w": [100, 200, 300, 400, 500, 600, 700, 800, 900], "sp": 0},
+ {"name": "Noto Sans KR", "label": "노토 산스", "cat": "고딕", "w": [100, 200, 300, 400, 500, 600, 700, 800, 900], "sp": 1, "g": "Noto+Sans+KR:wght@100..900"},
+ {"name": "Gmarket Sans", "label": "G마켓 산스", "cat": "고딕", "w": [300, 500, 700], "sp": 2, "files": {"300": "GmarketSansLight.woff", "500": "GmarketSansMedium.woff", "700": "GmarketSansBold.woff"}},
+ {"name": "NanumSquareNeo", "label": "나눔스퀘어 네오", "cat": "고딕", "w": [300, 400, 500, 600, 700, 800, 900], "sp": 3, "vf": ["NanumSquareNeo-Variable.woff2", 100, 900]},
+ {"name": "SUIT", "label": "수트 (SUIT)", "cat": "고딕", "w": [100, 200, 300, 400, 500, 600, 700, 800, 900], "sp": 4, "vf": ["SUIT-Variable.woff2", 100, 900]},
+ {"name": "Paperlogy", "label": "페이퍼로지", "cat": "고딕", "w": [100, 200, 300, 400, 500, 600, 700, 800, 900], "sp": 5, "files": {"100": "Paperlogy-1Thin.woff2", "200": "Paperlogy-2ExtraLight.woff2", "300": "Paperlogy-3Light.woff2", "400": "Paperlogy-4Regular.woff2", "500": "Paperlogy-5Medium.woff2", "600": "Paperlogy-6SemiBold.woff2", "700": "Paperlogy-7Bold.woff2", "800": "Paperlogy-8ExtraBold.woff2", "900": "Paperlogy-9Black.woff2"}},
+ {"name": "Nanum Gothic", "label": "나눔고딕", "cat": "고딕", "w": [400, 700, 800], "sp": 6, "g": "Nanum+Gothic:wght@400;700;800"},
+ {"name": "Gowun Dodum", "label": "고운돋움", "cat": "고딕", "w": [400], "sp": 7, "g": "Gowun+Dodum"},
+ {"name": "SB 어그로", "label": "어그로", "cat": "제목·강조", "w": [300, 500, 700], "sp": 8, "files": {"300": "SBAggroL.woff", "500": "SBAggroM.woff", "700": "SBAggroB.woff"}},
+ {"name": "Black Han Sans", "label": "검은고딕", "cat": "제목·강조", "w": [400], "sp": 9, "g": "Black+Han+Sans"},
+ {"name": "Do Hyeon", "label": "도현", "cat": "제목·강조", "w": [400], "sp": 10, "g": "Do+Hyeon"},
+ {"name": "Cafe24 Ssurround", "label": "카페24 써라운드", "cat": "제목·강조", "w": [400], "sp": 11, "files": {"400": "Cafe24Ssurround.woff"}},
+ {"name": "Bagel Fat One", "label": "베이글", "cat": "제목·강조", "w": [400], "sp": 12, "g": "Bagel+Fat+One"},
+ {"name": "Jua", "label": "주아", "cat": "둥근·귀여운", "w": [400], "sp": 13, "g": "Jua"},
+ {"name": "Dongle", "label": "동글", "cat": "둥근·귀여운", "w": [300, 400, 700], "sp": 14, "g": "Dongle:wght@300;400;700"},
+ {"name": "Gaegu", "label": "개구", "cat": "손글씨", "w": [300, 400, 700], "sp": 15, "g": "Gaegu:wght@300;400;700"},
+ {"name": "Nanum Pen Script", "label": "나눔손글씨 펜", "cat": "손글씨", "w": [400], "sp": 16, "g": "Nanum+Pen+Script"},
+ {"name": "Nanum Brush Script", "label": "나눔손글씨 붓", "cat": "손글씨", "w": [400], "sp": 17, "g": "Nanum+Brush+Script"},
+ {"name": "Noto Serif KR", "label": "노토 세리프", "cat": "명조", "w": [200, 300, 400, 500, 600, 700, 800, 900], "sp": 18, "g": "Noto+Serif+KR:wght@200..900"},
+ {"name": "Nanum Myeongjo", "label": "나눔명조", "cat": "명조", "w": [400, 700, 800], "sp": 19, "g": "Nanum+Myeongjo:wght@400;700;800"},
+ {"name": "Gowun Batang", "label": "고운바탕", "cat": "명조", "w": [400, 700], "sp": 20, "g": "Gowun+Batang:wght@400;700"},
+ {"name": "Montserrat", "label": "몬세라트", "cat": "영문·숫자", "w": [100, 200, 300, 400, 500, 600, 700, 800, 900], "sp": 21, "g": "Montserrat:wght@100..900"}
 ];
+const FONT_CATS=['고딕','제목·강조','둥근·귀여운','손글씨','명조','영문·숫자'];
+const SP_H=30;
+(()=>{const css=[];for(const d of FONT_DEFS){
+ if(d.vf)css.push(`@font-face{font-family:'${d.name}';src:url('fonts/${d.vf[0]}') format('woff2');font-weight:${d.vf[1]} ${d.vf[2]};font-display:swap}`);
+ if(d.files)for(const [w,f] of Object.entries(d.files))css.push(`@font-face{font-family:'${d.name}';src:url('fonts/${f}') format('${/2$/.test(f)?'woff2':'woff'}');font-weight:${w};font-display:swap}`)}
+ const st=document.createElement('style');st.textContent=css.join('\n');document.head.appendChild(st)})();
+const fontCss=new Map();
+function ensureFont(name){const d=FONT_DEFS.find(x=>x.name===name);if(!d||!d.g)return Promise.resolve();if(fontCss.has(name))return fontCss.get(name);
+ const pr=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${d.g}&display=swap`;l.onload=l.onerror=()=>r();document.head.appendChild(l);setTimeout(r,8000)});
+ fontCss.set(name,pr);return pr}
 const FONTS=FONT_DEFS.map(f=>f.name);
 const WNAME={100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
 const fontW=f=>(FONT_DEFS.find(d=>d.name===f)||{w:[400]}).w;
@@ -363,25 +411,25 @@ const PRESETS0=()=>[
   T('image',{name:'브랜드 로고 (심볼)',x:48,y:42,w:80,h:60,src:'slot',slot:'브랜드 로고 (심볼)',minor:true,fit:'contain',r:'0'}),
   T('image',{name:'브랜드 로고 (글자)',x:735,y:48,w:220,h:44,src:'slot',slot:'브랜드 로고 (글자)',minor:true,fit:'contain',r:'0'}),
   T('image',{name:'사은품',x:770,y:630,w:190,h:190,src:'field',field:'사은품이미지',fallbackModel:false,fit:'contain',r:'12',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:8,pad:6,plus:true,plusColor:'#4F46E5',showIf:'사은품이미지'}),
-  T('list',{name:'할인 칩 (아래부터 쌓기)',x:18,y:480,w:206,h:110,gap:16,style:'chip',anchor:'bottom',n:3,value:'{할인#_율}',alt:'{할인#_금액}',altSuffix:'원',label:'{할인#_이름}',vsize:42,vweight:800,vcolor:'#111111',vfont:'Montserrat',lsize:19,lweight:500,lcolor:'#3D2FD9',suffix:'',ssize:0,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('list',{name:'할인 칩 (아래부터 쌓기)',x:18,y:480,w:206,h:110,gap:16,style:'chip',anchor:'bottom',n:3,value:'{할인#_율}',alt:'{할인#_금액}',altSuffix:'원',label:'{할인#_이름}',vsize:42,vweight:800,vcolor:'#111111',vfont:'Pretendard',lsize:19,lweight:500,lcolor:'#3D2FD9',suffix:'',ssize:0,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
   T('rect',{name:'하단 바',deco:true,x:0,y:858,w:1000,h:142,fill:'#F8A2B6',r:'0',stroke:'#000000',sw:0}),
   T('rect',{name:'하단 바 (왼쪽)',deco:true,x:0,y:858,w:232,h:142,fill:'#F37C99',r:'0 34 0 0',stroke:'#000000',sw:0}),
   T('image',{name:'행사 로고',x:16,y:872,w:200,h:114,src:'slot',slot:'행사 로고',fit:'contain',r:'0'}),
   txt({name:'최종혜택가 라벨',text:'최종혜택가',x:262,y:893,w:240,h:70,size:38,weight:600,color:'#FFFFFF'}),
-  txt({name:'최종가',text:'{최종가}',x:500,y:875,w:455,h:105,size:84,weight:800,font:'Montserrat',color:'#FFFFFF',align:'right',suffix:' 원',suffixSize:40}),
+  txt({name:'최종가',text:'{최종가}',x:500,y:875,w:455,h:105,size:84,weight:800,font:'Pretendard',color:'#FFFFFF',align:'right',suffix:' 원',suffixSize:40}),
  ]},
  {id:uid(),preset:'intro',name:'인트로',sheet:'상품',w:851,h:1418,bg:'#FF7A93',file:'{모델명}_인트로',els:[
   T('rect',{name:'흰 바탕',deco:true,x:18,y:18,w:815,h:1382,fill:'#FFFFFF',r:'0',stroke:'#000000',sw:0}),
   T('rect',{name:'배너 바탕',deco:true,x:38,y:42,w:775,h:545,fill:'#F9B5C3',r:'22',stroke:'#000000',sw:0}),
   T('image',{name:'행사 배너',x:38,y:42,w:775,h:545,src:'slot',slot:'행사 배너',fit:'cover',r:'22'}),
   txt({name:'판매가 라벨',text:'판매가',x:110,y:652,w:200,h:50,size:27,weight:700,color:'#222222'}),
-  txt({name:'판매가',text:'{판매가}',x:380,y:640,w:355,h:72,size:46,weight:800,font:'Montserrat',color:'#222222',align:'right',suffix:' 원',suffixSize:22}),
+  txt({name:'판매가',text:'{판매가}',x:380,y:640,w:355,h:72,size:46,weight:800,font:'Pretendard',color:'#222222',align:'right',suffix:' 원',suffixSize:22}),
   T('line',{name:'점선 1',deco:true,x:92,y:716,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
-  T('list',{name:'할인 목록',x:108,y:738,w:627,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:28,lweight:500,lcolor:'#F0708C',vsize:39,vweight:500,vcolor:'#333333',vfont:'Montserrat',suffix:' 원',ssize:20,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('list',{name:'할인 목록',x:108,y:738,w:627,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:28,lweight:500,lcolor:'#F0708C',vsize:39,vweight:500,vcolor:'#333333',vfont:'Pretendard',suffix:' 원',ssize:20,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
   T('line',{name:'점선 2',deco:true,x:92,y:906,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
-  T('list',{name:'별도 혜택 (가격 미포함)',x:108,y:922,w:627,h:56,gap:8,style:'row',n:2,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:28,lweight:700,lcolor:'#17B814',vsize:50,vweight:800,vcolor:'#17B814',vfont:'Montserrat',suffix:' 원',ssize:22,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('list',{name:'별도 혜택 (가격 미포함)',x:108,y:922,w:627,h:56,gap:8,style:'row',n:2,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:28,lweight:700,lcolor:'#17B814',vsize:50,vweight:800,vcolor:'#17B814',vfont:'Pretendard',suffix:' 원',ssize:22,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
   txt({name:'최종 결제가 라벨',text:'최종 결제가',x:64,y:1068,w:330,h:80,size:43,weight:800,color:'#FF6F8E'}),
-  txt({name:'최종가',text:'{최종가}',x:380,y:1053,w:385,h:110,size:84,weight:800,font:'Montserrat',color:'#FF6F8E',align:'right',suffix:'원',suffixSize:48}),
+  txt({name:'최종가',text:'{최종가}',x:380,y:1053,w:385,h:110,size:84,weight:800,font:'Pretendard',color:'#FF6F8E',align:'right',suffix:'원',suffixSize:48}),
   T('rect',{name:'사은품 바탕 (없으면 접힘)',deco:true,group:'사은품',x:64,y:1178,w:723,h:178,fill:'#F4F3FF',r:'18',stroke:'#C8C7E6',sw:3,showIf:'사은품명',collapse:204}),
   txt({name:'사은품 라벨',group:'사은품',text:'+ 사은품 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
   txt({name:'사은품명',group:'사은품',text:'{사은품명}',x:100,y:1256,w:440,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
@@ -389,7 +437,7 @@ const PRESETS0=()=>[
  ]},
  {id:uid(),preset:'notice',name:'공지',sheet:'공지',w:860,h:1100,bg:'#FFF4F6',file:'공지_{제목}',els:[
   T('rect',{name:'상단 띠',deco:true,x:0,y:0,w:860,h:320,fill:'#FF7A93',r:'0',stroke:'#000000',sw:0}),
-  txt({name:'NOTICE',deco:true,text:'NOTICE',x:60,y:62,w:740,h:44,size:28,weight:800,font:'Montserrat',color:'#FFE3EA',ls:4,hide:false}),
+  txt({name:'NOTICE',deco:true,text:'NOTICE',x:60,y:62,w:740,h:44,size:28,weight:800,font:'Pretendard',color:'#FFE3EA',ls:4,hide:false}),
   txt({name:'제목',text:'{제목}',x:60,y:112,w:740,h:100,size:64,weight:800,color:'#FFFFFF'}),
   txt({name:'부제',text:'{부제}',x:60,y:220,w:740,h:50,size:28,weight:500,color:'#FFFFFF'}),
   T('rect',{name:'본문 카드',deco:true,x:50,y:370,w:760,h:560,fill:'#FFFFFF',r:'24',stroke:'#F3D3DA',sw:2}),
@@ -417,6 +465,8 @@ if(!S.templates.find(t=>t.id===S.cur))S.cur=S.templates[0].id;
 if(!S.maps)S.maps={};if(!S.slots)S.slots={};
 if((S.layoutVer||0)<LAYOUT_VER){const P=PRESETS(),old=S.templates;S.templates=P;const c=old.find(t=>t.id===S.cur);S.cur=(P.find(t=>c&&t.preset===c.preset)||P[0]).id;S.layoutVer=LAYOUT_VER;S.n4=1;S.logoBack=1;S.benefitFix=1}
 if(!S.slotMeta)S.slotMeta={};if(!S.imgMap)S.imgMap={};
+// 가격·숫자 폰트를 프리텐다드로 통일 (예전 기본값 몬세라트였던 템플릿 한 번만 바꿈)
+if(!S.numFont){S.numFont=1;S.templates.forEach(t=>{if(t.preset)t.els.forEach(e=>['font','vfont','lfont'].forEach(k=>{if(e[k]==='Montserrat')e[k]='Pretendard'}))})}
 if(!S.n4){S.templates.forEach(t=>t.els.filter(isDiscList).forEach(L=>{if(L.n<4)addSlot(t,L)}));S.n4=1}
 if(!S.logoBack){S.logoBack=1;const P=PRESETS();S.templates.forEach(t=>{const p=P.find(x=>x.preset===t.preset);if(!p||t.els.some(e=>/^브랜드 로고/.test(e.slot||'')))return;
  p.els.forEach((e,i)=>{if(e.minor){const at=t.preset==='thumb'?Math.min(1+i-1,t.els.length):t.els.length;t.els.splice(at,0,e)}})})}
@@ -493,6 +543,7 @@ function suggestImgs(model,n=3){
 async function drawText(ctx,e,str,suf){
  const fam=`"${e.font}", Pretendard, sans-serif`,it=e.italic?'italic ':'';
  const setF=s=>ctx.font=`${it}${e.weight} ${s}px ${fam}`;
+ await ensureFont(e.font);
  await useFont(`${it}${e.weight} 40px ${fam}`,String(str)+String(suf||''));
  ctx.fillStyle=e.color;try{ctx.letterSpacing=(e.ls||0)+'px'}catch(_){}
  if(e.wrap){
@@ -964,7 +1015,7 @@ async function dlMissing(t){
 }
 let fontTarget=null;
 $('fileF').onchange=async ev=>{
- for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name)){FONTS.push(name);FONT_DEFS.push({name,label:name+' (내 폰트)',w:[400]})}const e=selEl();if(e&&fontTarget){snap();e[fontTarget]=name;persist()}toast(`폰트 추가: ${name} (이 창에서만 유지돼요)`)}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
+ for(const f of ev.target.files){try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.includes(name)){FONTS.push(name);FONT_DEFS.push({name,label:name,cat:'내 폰트',w:[400],mine:1})}const e=selEl();if(e&&fontTarget){snap();e[fontTarget]=name;persist()}toast(`폰트 추가: ${name} (이 창에서만 유지돼요)`)}catch(e){toast(`${f.name}: 폰트를 읽지 못했어요`)}}
  ev.target.value='';loaded.clear();renderProps(true);draw();
 };
 
@@ -1014,12 +1065,12 @@ const POS=[['x','X 위치','num'],['y','Y 위치','num'],['w','가로','num'],['
 const COND=[['showIf','이 엑셀 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num']];
 const SCHEMA={
  tpl:[['bg','배경색','color'],['w','가로(px)','num'],['h','세로(px)','num'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#adv'],['name','탭 이름','text'],['sheet','엑셀 시트 이름','text'],['#fields','']],
- text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','sel',0,fontOpts],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
+ text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','font'],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
  image:[['#mode'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['#adv'],['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['boxBg','칸 바탕색','color'],['boxStroke','칸 테두리 색','color'],['boxSw','칸 테두리 두께','num'],['pad','칸 안쪽 여백','num'],['plus','왼쪽 위 + 표시','chk'],...COND],
  imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','캔버스에서 이미지를 끌면 칸 안에서 움직이고, 파란 모서리 점을 끌거나 마우스 휠로 크기를 바꿔요. 칸 밖으로 나간 부분은 잘려요.']],
  rect:[['fill','채우기','color'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['r','모서리 (예: 12 / 0 34 0 0)','text'],...POS,['#adv'],['name','레이어 이름','text',1],...COND],
  line:[['color','색','color'],['sw','두께','num'],['dash','점선 패턴 (빈칸=실선)','text'],['x','X 위치','num'],['y','Y 위치','num'],['w','길이','num'],['#adv'],['name','레이어 이름','text',1],...COND],
- list:[['#s','이름 글자'],['lfont','폰트','sel',0,fontOpts],['lweight','굵기','sel',0,wOpts('lfont')],['lsize','크기','num'],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','sel',0,fontOpts],['vweight','굵기','sel',0,wOpts('vfont')],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
+ list:[['#s','이름 글자'],['lfont','폰트','font'],['lweight','굵기','sel',0,wOpts('lfont')],['lsize','크기','num'],['lcolor','색','color'],['#s','값 글자'],['vfont','폰트','font'],['vweight','굵기','sel',0,wOpts('vfont')],['vsize','크기','num'],['vcolor','색','color'],['suffix','뒤에 붙는 글자','text'],['ssize','붙는 글자 크기','num'],['chipBg','칩 바탕','color'],['accent','칩 오른쪽 띠','color'],['#s','위치·크기'],['x','X 위치','num'],['y','Y 위치','num'],['w','한 줄 가로','num'],['h','한 줄 세로','num'],['gap','줄 간격','num'],['#adv'],['name','레이어 이름','text',1],['style','모양','sel',1,()=>[['row','가격표 줄 (이름 … 금액)'],['chip','쿠폰 칩 (%, 이름)']]],['anchor','쌓는 방향','sel',1,()=>[['top','위에서부터'],['bottom','아래에서부터']]],['label','이름 ( # = 1,2,3… )','text',1],['value','값 ( 비거나 0이면 그 줄은 빠짐 )','text',1],['alt','값이 비었을 때 대신 쓸 값','text'],['altSuffix','대신 쓸 값 뒤 글자','text'],['n','최대 개수','num'],['shrink','빠진 줄만큼 아래를 당기고 이미지 세로 줄이기','chk']],
 };
 let advOpen=false;
 function renderProps(full){
@@ -1033,6 +1084,7 @@ function renderProps(full){
   if(k==='#resetimg')return `<div class="f full"><button class="btn sm" data-act="resetimg">이미지 맞춤 초기화</button></div>`;
   if(k==='#fields')return `<div class="tip">이 탭이 쓰는 엑셀 열: <b>${esc(fieldsOf(t).join(', ')||'없음')}</b></div>`;
   const v=o[k]??'',cls=`f${full?' full':''}`;
+  if(kind==='font'){const d=FONT_DEFS.find(x=>x.name===(v||'Pretendard'));return `<div class="${cls}"><span>${esc(l)}</span><button type="button" class="fontbtn" data-font="${k}"><span>${esc(d?d.label:(v||'Pretendard')+' (없음)')}</span><b>▾</b></button></div>`}
   if(kind==='chk')return `<label class="${cls} chk"><input type="checkbox" data-k="${k}" ${v?'checked':''}>${esc(l)}</label>`;
   let inp=kind==='area'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
    kind==='sel'?`<select data-k="${k}">${opts(o).map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:
@@ -1047,6 +1099,47 @@ function renderProps(full){
  $('propActs').innerHTML=e?`<button class="btn sm" data-act="desel">선택 해제</button><button class="btn sm" data-act="del">이 레이어 삭제</button>`:(t.preset?`<button class="btn sm" data-act="reset">↺ 이 탭 기본값으로</button>`:'');
  if(!e)$('propActs').insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 0 6px;width:100%">미리보기에서 글자나 이미지를 클릭하면 여기서 바로 고칠 수 있어요.</p>');
 }
+/* ---------- 폰트 고르기 창 ---------- */
+let fpKey=null,fpCat='전체';
+const fpRow=(d,on)=>`<button type="button" class="fprow${on?' on':''}" data-name="${esc(d.name)}" title="${esc(d.label)}">${d.sp!=null?`<i class="fsp" style="background-position:0 -${d.sp*SP_H}px"></i><span class="vh">${esc(d.label)}</span>`:`<span class="fmine" style="font-family:'${esc(d.name)}',Pretendard">${esc(d.label)}</span>`}<em>${d.w.length>1?`굵기 ${d.w.length}`:'굵기 1'}</em></button>`;
+function renderFontPop(){
+ const o=selEl()||cur(),now=o[fpKey]||'Pretendard',q=nrm($('fpQ').value||'');
+ const cats=['전체',...FONT_CATS,...(FONT_DEFS.some(d=>d.mine)?['내 폰트']:[])];
+ $('fpCats').innerHTML=cats.map(c=>`<button type="button" data-cat="${c}" class="${c===fpCat?'on':''}">${c}</button>`).join('');
+ const hit=d=>(!q||nrm(d.label+d.name).includes(q))&&(fpCat==='전체'||d.cat===fpCat);
+ let h='';
+ if(fpCat==='전체'&&!q){const rec=(S.recentFonts||[]).map(n=>FONT_DEFS.find(d=>d.name===n)).filter(Boolean);if(rec.length)h+=`<div class="fph">최근 쓴 폰트</div>`+rec.map(d=>fpRow(d,d.name===now)).join('')}
+ for(const c of [...FONT_CATS,'내 폰트']){const L=FONT_DEFS.filter(d=>d.cat===c&&hit(d));if(!L.length)continue;if(fpCat==='전체')h+=`<div class="fph">${c}</div>`;h+=L.map(d=>fpRow(d,d.name===now)).join('')}
+ $('fpList').innerHTML=h||'<p class="muted" style="padding:10px">맞는 폰트가 없어요</p>';
+}
+function openFontPop(btn){
+ fpKey=btn.dataset.font;fpCat='전체';$('fpQ').value='';const P=$('fontPop');P.hidden=false;renderFontPop();
+ const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-16),H=P.offsetHeight;
+ P.style.width=W+'px';P.style.left=Math.max(8,Math.min(r.right-W,innerWidth-W-8))+'px';
+ P.style.top=(r.bottom+6+H>innerHeight&&r.top-6-H>0?r.top-6-H:Math.min(r.bottom+6,innerHeight-H-8))+'px';
+ $('fpList').querySelector('.on')?.scrollIntoView({block:'center'});
+ if(matchMedia('(pointer:fine)').matches)$('fpQ').focus();
+}
+const closeFontPop=()=>{$('fontPop').hidden=true;fpKey=null};
+function pickFont(name){
+ const o=selEl()||cur(),k=fpKey;if(!k)return;closeFontPop();if(o[k]===name)return;
+ snap();o[k]=name;const wk=W_KEY[k];if(wk)o[wk]=nearestW(name,+o[wk]||400);
+ S.recentFonts=[name,...(S.recentFonts||[]).filter(x=>x!==name)].slice(0,4);persist();
+ const tm=setTimeout(()=>toast('폰트 내려받는 중… (처음 한 번만)'),300);
+ ensureFont(name).then(()=>document.fonts.load(`${o[wk]||400} 40px "${name}"`,'가A1')).catch(()=>{}).finally(()=>clearTimeout(tm));
+ renderProps(true);draw();
+}
+$('props').addEventListener('click',ev=>{const b=ev.target.closest('.fontbtn');if(!b)return;if(!$('fontPop').hidden&&fpKey===b.dataset.font){closeFontPop();return}openFontPop(b)});
+$('fontPop').addEventListener('click',ev=>{
+ const c=ev.target.closest('[data-cat]');if(c){fpCat=c.dataset.cat;renderFontPop();$('fpList').scrollTop=0;return}
+ const r=ev.target.closest('.fprow');if(r)pickFont(r.dataset.name);
+});
+$('fpQ').addEventListener('input',()=>{fpCat='전체';renderFontPop()});
+$('fpQ').addEventListener('keydown',ev=>{if(ev.key==='Enter'){const r=$('fpList').querySelector('.fprow');if(r)pickFont(r.dataset.name)}});
+$('fpAdd').onclick=()=>{fontTarget=fpKey;closeFontPop();$('fileF').click()};
+document.addEventListener('mousedown',ev=>{if(!$('fontPop').hidden&&!ev.target.closest('#fontPop,.fontbtn'))closeFontPop()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('fontPop').hidden){ev.stopPropagation();closeFontPop()}},true);
+addEventListener('resize',()=>{if(!$('fontPop').hidden)closeFontPop()});
 $('props').addEventListener('focusin',()=>{snap.pending=true});
 $('props').addEventListener('input',ev=>{
  const k=ev.target.dataset.k;if(!k||ev.target.type==='file')return;
