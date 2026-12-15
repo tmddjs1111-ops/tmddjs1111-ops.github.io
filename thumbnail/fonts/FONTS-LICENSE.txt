@@ -7,7 +7,7 @@
 - 페이퍼로지 (Paperlogy) — © 이주임·김도균 / 피티앤, SIL Open Font License 1.1 (OFL.txt)
   Paperlogy-1Thin ~ 9Black.woff2
 - 나눔스퀘어 네오 (NanumSquare Neo) — © NAVER Corporation, SIL Open Font License 1.1 (OFL.txt)
-  NanumSquareNeo-Variable.woff2
+  NanumSquareNeo-Variable-fix.woff2 (브라우저가 거부하던 STAT 메타데이터 표만 제거, 글자 모양은 원본과 같음)
 - SUIT — Copyright (c) 2022, SUNN (http://sun.fo/suit), with Reserved Font Name SUIT. SIL Open Font License 1.1 (OFL.txt)
   SUIT-Variable.woff2
 - 카페24 써라운드 (Cafe24 Ssurround) — © 카페24(주), SIL Open Font License 1.1 (OFL.txt)
