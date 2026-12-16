@@ -136,10 +136,12 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
 .bar .sp{flex:1}
 .pager{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
 .pager b{color:var(--ink);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cv{position:relative;display:grid;place-items:center;background:repeating-conic-gradient(light-dark(#EEF0F3,#23272F) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:8px;padding:16px;min-height:340px}
+.cv{position:relative;display:grid;place-items:center;touch-action:manipulation;background:repeating-conic-gradient(light-dark(#EEF0F3,#23272F) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:8px;padding:28px 24px;min-height:340px}
 #cv{max-width:100%;max-height:72vh;height:auto;box-shadow:0 2px 14px rgba(0,0,0,.12);background:#fff;touch-action:none;cursor:default}
 .hint{font-size:11.5px;color:var(--sub);margin-top:8px}
 .hint b{color:var(--ink)}
+/* 편집 표시(선택 테두리·모서리 점·칸 밖으로 나간 이미지)는 미리보기 위 투명 캔버스에 그려서, 미리보기 가장자리 밖까지 보이게 */
+#ovl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:8px}
 /* 선택한 이미지 옆에 뜨는 도구 막대 */
 .imgbar{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.16);padding:5px;white-space:nowrap;transition:opacity .12s}
 .imgbar[hidden]{display:none!important}
@@ -181,7 +183,7 @@ tbody tr{cursor:pointer}
         <button class="btn sm" id="next" aria-label="다음 행">▶</button>
       </div>
     </div>
-    <div class="cv" id="cvBox"><canvas id="cv" width="1000" height="1000"></canvas>
+    <div class="cv" id="cvBox"><canvas id="cv" width="1000" height="1000"></canvas><canvas id="ovl" aria-hidden="true"></canvas>
       <div class="imgbar" id="imgBar" hidden>
         <div class="sg" role="group" aria-label="움직일 대상"><button type="button" data-im="frame">칸 이동·크기</button><button type="button" data-im="img">이미지 이동·확대</button></div>
         <div class="zm"><button type="button" data-z="out" title="축소" aria-label="축소">−</button><input type="range" id="imZoom" min="10" max="400" step="1" aria-label="이미지 확대 비율"><button type="button" data-z="in" title="확대" aria-label="확대">+</button><b id="imZoomV">100%</b><button type="button" class="txt" data-z="reset" title="칸에 맞춘 처음 상태로">원래대로</button></div>
@@ -691,14 +693,26 @@ async function draw(){
  cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(off,0,0);boxes=b;
  $('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`+(off.height!==+t.h?` · 이 행은 ${off.height}px (빈 줄 ${t.h-off.height}px 줄어듦)`:'');
  const s=b.find(x=>x.id===sel);
- if(s&&imgMode&&s.img){const im=await getImg(imgUrl(selEl()||{},row));if(my!==tok)return;
-  if(im){cx.save();cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.rect(s.x,s.y,s.w,s.h);cx.clip('evenodd');cx.globalAlpha=.3;cx.drawImage(im,s.img.x,s.img.y,s.img.w,s.img.h);cx.restore()}}
- if(s){const k=pxk(),hs=16*k;cx.save();cx.setLineDash([6*k,4*k]);cx.lineWidth=2*k;
-  if(imgMode&&s.img){cx.strokeStyle='rgba(120,120,120,.8)';cx.strokeRect(s.x,s.y,s.w,s.h);cx.strokeStyle='#2F6BFF';cx.strokeRect(s.img.x,s.img.y,s.img.w,s.img.h)}
-  else{cx.strokeStyle='#F0583D';cx.strokeRect(s.x,s.y,s.w,s.h)}
-  const h=handleOf(s);cx.setLineDash([]);cx.fillStyle='#fff';cx.strokeStyle=imgMode&&s.img?'#2F6BFF':'#F0583D';cx.lineWidth=2.5*k;cx.fillRect(h.x,h.y,hs,hs);cx.strokeRect(h.x,h.y,hs,hs);cx.restore()}
+ let gim=null;if(s&&imgMode&&s.img){gim=await getImg(imgUrl(selEl()||{},row));if(my!==tok)return}
+ lastOv={s,gim};drawOverlay(s,gim);
  $('rowLbl').textContent=rows.length?`${ri+1} / ${rows.length} · ${row['모델명']||row['제목']||''}`:'데이터 없음';
  placeImgBar(s);
+}
+/* 편집 표시: 미리보기 캔버스 밖(체크무늬 여백)까지 그려요. 저장 이미지와는 상관없어요. */
+let lastOv={s:null,gim:null};
+function drawOverlay(s,gim){
+ const o=$('ovl'),box=$('cvBox'),dpr=window.devicePixelRatio||1,pw=Math.round(box.clientWidth*dpr),ph=Math.round(box.clientHeight*dpr);
+ if(o.width!==pw||o.height!==ph){o.width=pw;o.height=ph}
+ const c=o.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pw,ph);
+ if(!s)return;
+ const cr=cv.getBoundingClientRect(),br=box.getBoundingClientRect(),k=pxk(),f=dpr/k;
+ c.setTransform(f,0,0,f,(cr.left-br.left-box.clientLeft)*dpr,(cr.top-br.top-box.clientTop)*dpr);  // 이제부터 템플릿 좌표(px)로 그림
+ if(gim&&s.img){c.save();c.beginPath();c.rect(-1e5,-1e5,2e5,2e5);c.rect(s.x,s.y,s.w,s.h);c.clip('evenodd');c.globalAlpha=.32;c.drawImage(gim,s.img.x,s.img.y,s.img.w,s.img.h);c.restore()}
+ const hs=16*k;c.save();c.setLineDash([6*k,4*k]);c.lineWidth=2*k;
+ if(imgMode&&s.img){c.strokeStyle='rgba(110,110,110,.9)';c.strokeRect(s.x,s.y,s.w,s.h);c.strokeStyle='#2F6BFF';c.strokeRect(s.img.x,s.img.y,s.img.w,s.img.h)}
+ else{c.strokeStyle='#F0583D';c.strokeRect(s.x,s.y,s.w,s.h)}
+ c.setLineDash([]);c.fillStyle='#fff';c.strokeStyle=imgMode&&s.img?'#2F6BFF':'#F0583D';c.lineWidth=2.5*k;
+ handlesOf(s).forEach(h=>{c.fillRect(h.x,h.y,hs,hs);c.strokeRect(h.x,h.y,hs,hs)});c.restore();
 }
 /* 선택한 이미지 옆 도구 막대: 칸/이미지 바꾸기 + 확대 */
 function placeImgBar(s){
@@ -706,17 +720,29 @@ function placeImgBar(s){
  $('cvHint').innerHTML=!e?'요소를 클릭해 선택 · 드래그로 이동 · 방향키로 1px(Shift 10px) · Delete로 삭제'
   :e.type!=='image'?'드래그로 이동 · 오른쪽 아래 점으로 크기 · 방향키로 1px(Shift 10px) · Delete로 삭제'
   :!(s&&s.img)?'아직 이미지가 없어요 · 이미지를 넣으면 칸 안에서 움직이고 확대할 수 있어요 · 칸은 끌어서 이동, 오른쪽 아래 점으로 크기'
-  :imgMode?'<b>이미지 이동·확대 중</b> · 이미지를 끌어서 위치 · 휠·슬라이더로 확대 · <b>Esc</b>나 두 번 클릭으로 칸 이동으로'
+  :imgMode?'<b>이미지 이동·확대 중</b> · 이미지를 끌어서 위치 · 파란 모서리 점·휠·슬라이더로 확대 · 흐린 부분은 잘려요 · <b>Esc</b>나 두 번 클릭으로 칸 이동으로'
   :'<b>칸 이동·크기</b> · 이미지를 <b>두 번 클릭</b>하면 칸 안에서 이미지를 움직이고 확대해요 (Alt+끌기도 돼요) · 크기는 오른쪽 아래 점, Shift를 누르면 비율 유지';
  if(!isImg){bar.hidden=true;return}
  bar.hidden=false;
  bar.querySelectorAll('[data-im]').forEach(b=>b.classList.toggle('on',(b.dataset.im==='img')===imgMode));
  const pct=Math.round((+e.iscale||1)*100);$('imZoomV').textContent=pct+'%';if(document.activeElement!==$('imZoom'))$('imZoom').value=Math.min(400,Math.max(10,pct));
- const box=$('cvBox'),cr=cv.getBoundingClientRect(),br=box.getBoundingClientRect(),k=pxk();
- const L=cr.left-br.left+s.x/k,T=cr.top-br.top+s.y/k,W=s.w/k,H=s.h/k,bw=bar.offsetWidth,bh=bar.offsetHeight,g=8;
- let top=T-bh-g;if(top<4)top=T+H+g;if(top+bh>box.clientHeight-4)top=Math.max(4,T+g);
- const left=Math.min(Math.max(4,L+W/2-bw/2),box.clientWidth-bw-4);
- bar.style.left=left+'px';bar.style.top=top+'px';
+ // 막대가 모서리 점을 가리지 않는 자리를 찾아요: 칸·이미지 바깥 위/아래 → 칸 바깥 위/아래 → 칸 안 위/아래 → 작업 영역 위/아래
+ const box=$('cvBox'),cr=cv.getBoundingClientRect(),br=box.getBoundingClientRect(),k=pxk(),ox=cr.left-br.left-box.clientLeft,oy=cr.top-br.top-box.clientTop;
+ const css=r=>({x:ox+r.x/k,y:oy+r.y/k,w:r.w/k,h:r.h/k});
+ // 두 모드의 모서리 점(칸 오른쪽 아래 + 이미지 네 모서리)을 모두 피해서, 모드를 바꿔도 막대가 움직이지 않게
+ const q=16*k,hr=[{x:s.x+s.w-q/2,y:s.y+s.h-q/2}];if(s.img){const r=s.img;[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(([x,y])=>hr.push({x:x-q/2,y:y-q/2}))}
+ const F=css(s),hs=hr.map(h=>css({x:h.x,y:h.y,w:q,h:q})),parts=[F,...hs];if(s.img)parts.push(css(s.img));
+ const U={x:Math.min(...parts.map(r=>r.x)),y:Math.min(...parts.map(r=>r.y))};U.w=Math.max(...parts.map(r=>r.x+r.w))-U.x;U.h=Math.max(...parts.map(r=>r.y+r.h))-U.y;
+ const bw=bar.offsetWidth,bh=bar.offsetHeight,g=8,CW=box.clientWidth,CH=box.clientHeight;
+ const cx0=c=>Math.min(Math.max(4,c-bw/2),CW-bw-4),mid=cx0(F.x+F.w/2);
+ const cands=[[mid,U.y-bh-g],[mid,U.y+U.h+g],[mid,F.y-bh-g],[mid,F.y+F.h+g],[mid,F.y+g],[mid,F.y+F.h-bh-g],[cx0(CW/2),4],[cx0(CW/2),CH-bh-4]];
+ const fits=([,t])=>t>=4&&t+bh<=CH-4,covers=([l,t])=>hs.filter(h=>h.x<l+bw&&h.x+h.w>l&&h.y<t+bh&&h.y+h.h>t).length;
+ // 같은 칸이 그대로면 막대도 제자리에 (연달아 누를 때 막대가 움직이지 않게). 모서리 점을 가리게 되면 그때만 옮겨요
+ const fk=[sel,Math.round(F.x),Math.round(F.y),Math.round(F.w),Math.round(F.h),CW,CH].join(),prev=placeImgBar.last;
+ const keep=prev&&prev.fk===fk&&fits([prev.l,prev.t])&&!covers([prev.l,prev.t])&&prev.l>=4&&prev.l+bw<=CW-4;
+ const best=keep?[prev.l,prev.t]:cands.find(c=>fits(c)&&!covers(c))||cands.filter(fits).sort((x,y)=>covers(x)-covers(y))[0]||[cx0(CW/2),4];
+ placeImgBar.last={fk,l:best[0],t:best[1]};
+ bar.style.left=best[0]+'px';bar.style.top=best[1]+'px';
 }
 /* 확대: 기준점(마우스 위치나 칸 가운데)이 제자리에 있도록 위치도 같이 맞춰요 */
 function zoomImg(f,p){
@@ -733,12 +759,24 @@ const inR=(p,x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
 let drag=null,imgMode=false,showDeco=false;
 const pxk=()=>cv.width/(cv.clientWidth||cv.width);
 function handleOf(b){const r=imgMode&&b.img?b.img:b,s=16*pxk();return{x:r.x+r.w-s/2,y:r.y+r.h-s/2,s}}
+/* 칸 안 이미지는 네 모서리 모두 잡을 수 있어요 (한쪽 모서리가 화면 밖으로 나가도 다른 모서리로 크기 조절).
+   끄는 모서리의 반대쪽 모서리는 제자리에 고정돼요. */
+function handlesOf(b){
+ if(!(imgMode&&b.img))return[{...handleOf(b),c:'se'}];
+ const r=b.img,s=16*pxk();
+ return[['nw',r.x,r.y,r.x+r.w,r.y+r.h],['ne',r.x+r.w,r.y,r.x,r.y+r.h],['sw',r.x,r.y+r.h,r.x+r.w,r.y],['se',r.x+r.w,r.y+r.h,r.x,r.y]]
+  .map(([c,x,y,ax,ay])=>({c,x:x-s/2,y:y-s/2,s,ax,ay}))}
+const hitHandle=(b,p)=>handlesOf(b).find(h=>inR(p,h.x,h.y,h.s,h.s));
+const hCursor=c=>c==='ne'||c==='sw'?'nesw-resize':'nwse-resize';
 const groupOf=e=>e.group?cur().els.filter(x=>x.group===e.group):[e];
-cv.addEventListener('pointerdown',ev=>{
+const cvBox=$('cvBox'),onBar=ev=>!!ev.target.closest('#imgBar');
+function setCursor(c){cv.style.cursor=c;cvBox.style.cursor=c}
+cvBox.addEventListener('pointerdown',ev=>{
+ if(onBar(ev)||ev.button>0)return;
  const p=pt(ev),cb=boxes.find(b=>b.id===sel),e0=selEl();
  if(cb&&e0){
-  const h=handleOf(cb);
-  if(inR(p,h.x,h.y,h.s,h.s)){snap();const tw=groupOf(e0).filter(g=>g!==e0&&g.x===e0.x&&g.y===e0.y&&g.w===e0.w&&g.h===e0.h);drag={mode:imgMode&&cb.img?'iscale':'resize',p,s:{...e0},img:cb.img,tw};startDrag(ev);return}
+  const h=hitHandle(cb,p);
+  if(h){snap();const tw=groupOf(e0).filter(g=>g!==e0&&g.x===e0.x&&g.y===e0.y&&g.w===e0.w&&g.h===e0.h);drag={mode:imgMode&&cb.img?'iscale':'resize',p,s:{...e0},img:{...cb.img},h,tw};startDrag(ev);return}
   const inImg=cb.img&&inR(p,cb.img.x,cb.img.y,cb.img.w,cb.img.h);
   if(e0.type==='image'&&cb.img&&((imgMode&&(inR(p,cb.x,cb.y,cb.w,cb.h)||inImg))||(ev.altKey&&inR(p,cb.x,cb.y,cb.w,cb.h)))){snap();drag={mode:'pan',p,s:{...e0}};startDrag(ev);return}
  }
@@ -747,21 +785,27 @@ cv.addEventListener('pointerdown',ev=>{
  draw();
  const e=selEl();if(e){snap();drag={mode:'move',p,grp:groupOf(e).map(g=>({g,x:g.x,y:g.y}))};startDrag(ev)}
 });
-function startDrag(ev){cv.setPointerCapture(ev.pointerId);$('imgBar').classList.add('dragging')}
-cv.addEventListener('pointermove',ev=>{
+function startDrag(ev){cvBox.setPointerCapture(ev.pointerId);$('imgBar').classList.add('dragging')}
+cvBox.addEventListener('pointermove',ev=>{
+ if(!drag&&onBar(ev))return;
  const p=pt(ev),e=selEl();
- if(!drag){const cb=boxes.find(b=>b.id===sel);let c='default';if(cb){const h=handleOf(cb);if(inR(p,h.x,h.y,h.s,h.s))c='nwse-resize';else if(imgMode&&cb.img&&(inR(p,cb.x,cb.y,cb.w,cb.h)||inR(p,cb.img.x,cb.img.y,cb.img.w,cb.img.h)))c='grab';else if(inR(p,cb.x,cb.y,cb.w,cb.h))c=ev.altKey&&cb.img?'grab':'move'}cv.style.cursor=c;return}
+ if(!drag){const cb=boxes.find(b=>b.id===sel);let c='default';if(cb){const h=hitHandle(cb,p);if(h)c=hCursor(h.c);else if(imgMode&&cb.img&&(inR(p,cb.x,cb.y,cb.w,cb.h)||inR(p,cb.img.x,cb.img.y,cb.img.w,cb.img.h)))c='grab';else if(inR(p,cb.x,cb.y,cb.w,cb.h))c=ev.altKey&&cb.img?'grab':'move'}setCursor(c);return}
  if(!e)return;const dx=p.x-drag.p.x,dy=p.y-drag.p.y,s=drag.s;
  if(drag.mode==='move')drag.grp.forEach(o=>{o.g.x=Math.round(o.x+dx);o.g.y=Math.round(o.y+dy)});
  else if(drag.mode==='resize'){e.w=Math.max(10,Math.round(s.w+dx));if(e.type!=='line')e.h=ev.shiftKey&&s.w&&s.h?Math.max(6,Math.round(e.w*s.h/s.w)):Math.max(6,Math.round(s.h+dy));(drag.tw||[]).forEach(t=>{t.w=e.w;t.h=e.h})}
  else if(drag.mode==='pan'){e.ix=Math.round((+s.ix||0)+dx);e.iy=Math.round((+s.iy||0)+dy)}
- else if(drag.mode==='iscale'){const im=drag.img,r=Math.max((im.w+dx)/im.w,(im.h+dy)/im.h);e.iscale=Math.min(20,Math.max(.05,Math.round((+s.iscale||1)*r*100)/100))}
- cv.style.cursor=drag.mode==='pan'?'grabbing':drag.mode==='move'?'move':'nwse-resize';
+ else if(drag.mode==='iscale'){
+  const bi=drag.img,h=drag.h,r=Math.max(Math.abs(p.x-h.ax)/bi.w,Math.abs(p.y-h.ay)/bi.h);
+  const s1=Math.min(20,Math.max(.05,(+s.iscale||1)*r)),w1=bi.nw*bi.base*s1,h1=bi.nh*bi.base*s1;
+  const left=h.c==='ne'||h.c==='se'?h.ax:h.ax-w1,top=h.c==='sw'||h.c==='se'?h.ay:h.ay-h1;
+  e.iscale=Math.round(s1*1000)/1000;e.ix=Math.round(left-(e.x+bi.ins+(bi.iw-w1)/2));e.iy=Math.round(top-(e.y+bi.ins+(bi.ih-h1)/2))}
+ setCursor(drag.mode==='pan'?'grabbing':drag.mode==='move'?'move':hCursor(drag.h?drag.h.c:'se'));
  renderProps(false);draw();
 });
-cv.addEventListener('wheel',ev=>{const e=selEl();if(!imgMode||!e||e.type!=='image')return;ev.preventDefault();snap.t||(snap(),snap.t=setTimeout(()=>snap.t=0,600));zoomImg(ev.deltaY<0?1.06:1/1.06,pt(ev));renderProps(false);draw();persist()},{passive:false});
-cv.addEventListener('dblclick',ev=>{const e=selEl();if(!e||e.type!=='image')return;const cb=boxes.find(b=>b.id===sel);if(!cb||!cb.img){toast('이미지가 들어간 뒤에 칸 안에서 움직일 수 있어요');return}setImgMode(!imgMode)});
-cv.addEventListener('pointerup',()=>{$('imgBar').classList.remove('dragging');if(drag){drag=null;persist();renderSlots();draw()}});
+cvBox.addEventListener('wheel',ev=>{const e=selEl();if(onBar(ev)||!imgMode||!e||e.type!=='image')return;ev.preventDefault();snap.t||(snap(),snap.t=setTimeout(()=>snap.t=0,600));zoomImg(ev.deltaY<0?1.06:1/1.06,pt(ev));renderProps(false);draw();persist()},{passive:false});
+cvBox.addEventListener('dblclick',ev=>{const e=selEl();if(onBar(ev)||!e||e.type!=='image')return;const cb=boxes.find(b=>b.id===sel);if(!cb||!cb.img){toast('이미지가 들어간 뒤에 칸 안에서 움직일 수 있어요');return}setImgMode(!imgMode)});
+cvBox.addEventListener('pointerup',()=>{$('imgBar').classList.remove('dragging');if(drag){drag=null;persist();renderSlots();draw()}});
+cvBox.addEventListener('pointercancel',()=>{$('imgBar').classList.remove('dragging');if(drag){drag=null;persist();draw()}});
 /* 도구 막대 버튼 */
 $('imgBar').addEventListener('click',ev=>{
  const m=ev.target.closest('[data-im]');if(m){setImgMode(m.dataset.im==='img');return}
@@ -771,7 +815,7 @@ $('imgBar').addEventListener('click',ev=>{
 });
 $('imZoom').addEventListener('pointerdown',()=>snap());
 $('imZoom').addEventListener('input',ev=>{const e=selEl();if(!e)return;zoomImg((+ev.target.value/100)/(+e.iscale||1));if(!imgMode){imgMode=true;renderProps(true)}else renderProps(false);draw();persist()});
-addEventListener('resize',()=>{const s=boxes.find(x=>x.id===sel);placeImgBar(s)});
+new ResizeObserver(()=>{drawOverlay(lastOv.s,lastOv.gim);placeImgBar(lastOv.s)}).observe(cvBox);
 document.addEventListener('keydown',ev=>{
  if(!$('gate').hidden)return;
  if(!$('modal').hidden){if(ev.key==='Escape')closeModal();return}
