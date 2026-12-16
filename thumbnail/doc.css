@@ -24,3 +24,5 @@ code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.9em;ove
 ol.steps{padding-left:22px}ol.steps li{margin-bottom:10px}
 .foot{padding:24px max(2vw,16px) 36px;color:var(--sub);font-size:12.5px;text-align:center}
 .foot nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margin:6px 0}.foot a{color:var(--sub)}
+
+.req{color:#C92A2A;background:#FFE3E3;padding:1px 6px;border-radius:4px;font-weight:700}

@@ -24,19 +24,22 @@
 </ol>
 
 <h2>엑셀 열 규칙</h2>
-<p>1행은 열 이름, 2행부터 한 줄이 이미지 한 세트예요. 쓰던 엑셀처럼 위에 제목 줄이 있어도 열 이름이 있는 줄을 알아서 찾아요.</p>
+<p>사이트에서 받은 양식은 <b>1행이 열 이름, 2행이 필수/비필수 표시</b>예요. 두 줄은 그대로 두고 <b>3행부터</b> 한 줄에 이미지 한 세트씩 적어요. 노란 예시 줄은 지우고 쓰면 돼요. 깜빡하고 남겨도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요. 쓰던 엑셀을 올릴 때는 위에 제목 줄이 있어도 열 이름이 있는 줄을 알아서 찾아요.</p>
+<p>열 이름 칸은 종류별로 색이 달라요. 진회색은 기본 정보, 분홍은 할인, 초록은 별도혜택, 주황은 최종가, 보라는 사은품, 파랑은 이미지 파일명이에요. 엑셀에서 열 이름에 마우스를 올리면 설명이 뜨고, 자세한 설명은 양식의 <b>사용법</b> 시트에 있어요.</p>
 <div class="scroll"><table>
-<thead><tr><th>열 이름</th><th>뜻</th><th>비워도 되나요</th></tr></thead>
+<thead><tr><th>열 이름</th><th>뜻</th><th>필수</th></tr></thead>
 <tbody>
-<tr><td><code>모델명</code></td><td>파일명과 상품 이미지 짝짓기에 쓰여요.</td><td>아니요</td></tr>
-<tr><td><code>판매가</code></td><td>정상 판매 가격.</td><td>아니요</td></tr>
-<tr><td><code>할인1_이름</code> ~ <code>할인3_이름</code></td><td>즉시할인, 쿠폰, 카드할인 같은 할인 이름.</td><td>예</td></tr>
-<tr><td><code>할인1_금액</code> ~ <code>할인3_금액</code></td><td>할인 금액. <b>0이거나 비면 그 줄이 이미지에서 빠져요.</b></td><td>예</td></tr>
-<tr><td><code>할인1_율</code> ~ <code>할인3_율</code></td><td>썸네일 쿠폰 칩에 보이는 % 값. 비면 금액이 대신 보여요.</td><td>예</td></tr>
-<tr><td><code>별도혜택1_이름</code>, <code>별도혜택1_금액</code></td><td>포토리뷰 적립, 포인트처럼 <b>보여주기만 하고 가격에서 빼지 않는</b> 혜택.</td><td>예</td></tr>
-<tr><td><code>최종가</code></td><td>최종 혜택가. 비우면 판매가 − 할인 금액 합계로 계산해요.</td><td>예</td></tr>
-<tr><td><code>사은품명</code>, <code>사은품이미지</code></td><td>사은품 이름과 이미지 파일명. 있을 때만 사은품 칸이 생겨요.</td><td>예</td></tr>
-<tr><td><code>상품이미지</code></td><td>상품 이미지 파일명. 비우면 모델명과 같은 이름의 파일을 찾아요.</td><td>예</td></tr>
+<tr><td><code>모델명</code></td><td>상품 이름. 파일명과 상품 이미지 짝짓기에도 쓰여요.</td><td><b class="req">필수</b></td></tr>
+<tr><td><code>판매가</code></td><td>정상 판매 가격(원). 쉼표는 있어도 돼요.</td><td><b class="req">필수</b></td></tr>
+<tr><td><code>할인1_이름</code> ~ <code>할인4_이름</code></td><td>즉시할인, 쿠폰, 카드할인 같은 할인 이름.</td><td>비필수</td></tr>
+<tr><td><code>할인1_금액</code> ~ <code>할인4_금액</code></td><td>할인 금액. <b>0이거나 비면 그 줄이 이미지에서 빠지고 아래 줄이 올라가요.</b></td><td>비필수</td></tr>
+<tr><td><code>할인1_율</code> ~ <code>할인4_율</code></td><td>썸네일 쿠폰 칩에 보이는 % 값. <code>8</code>이나 <code>8%</code> 어느 쪽으로 적어도 8%로 보여요. 비면 금액이 대신 보여요.</td><td>비필수</td></tr>
+<tr><td><code>별도혜택1_이름</code> ~ <code>별도혜택2_금액</code></td><td>포토리뷰 적립, 포인트처럼 <b>보여주기만 하고 가격에서 빼지 않는</b> 혜택.</td><td>비필수</td></tr>
+<tr><td><code>최종가</code></td><td>최종 혜택가. 비우면 판매가 − 할인 금액 합계로 계산해요.</td><td>비필수</td></tr>
+<tr><td><code>사은품명</code>, <code>사은품이미지</code></td><td>사은품 이름과 이미지 파일명. 있을 때만 사은품 칸이 생겨요.</td><td>비필수</td></tr>
+<tr><td><code>상품이미지</code></td><td>상품 이미지 파일명. 비우면 모델명과 같은 이름의 파일을 찾아요.</td><td>비필수</td></tr>
+<tr><td><code>제목</code>, <code>본문</code> <small>(공지 시트)</small></td><td>공지 이미지에 들어가는 제목과 본문. 본문은 칸 안에서 줄을 바꿔도 돼요(Alt+Enter).</td><td><b class="req">필수</b></td></tr>
+<tr><td><code>부제</code>, <code>기간</code> <small>(공지 시트)</small></td><td>공지 부제와 기간. 비우면 그 줄이 빠져요.</td><td>비필수</td></tr>
 </tbody></table></div>
 <p class="note">0으로 보는 값: 빈칸, <code>0</code>, <code>-</code>, <code>0원</code>, <code>0%</code>, <code>₩0</code></p>
 

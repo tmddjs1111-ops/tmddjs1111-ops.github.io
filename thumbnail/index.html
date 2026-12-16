@@ -336,6 +336,17 @@ details.adv>.props{margin-top:8px}
 .rules{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--sub);line-height:1.8}
 .rules b{color:var(--ink)}
 .opt{font-size:10.5px;color:var(--sub);font-weight:500}
+/* 엑셀 양식 미리보기 (엑셀 파일과 같은 색) */
+.formtbl{border-collapse:collapse;font-size:12px;background:#fff;color:#212529}
+.formtbl th,.formtbl td{border:1px solid #DEE2E6;padding:6px 9px;white-space:nowrap}
+.formtbl thead th{color:#fff;font-weight:700;text-align:center}
+.formtbl .rn{background:#F1F3F5!important;color:#868E96!important;font-weight:500!important;text-align:center;min-width:26px;padding:6px 4px;position:sticky;left:0}
+.formtbl td.must{background:#FFE3E3;color:#C92A2A;font-weight:700;text-align:center}
+.formtbl td.opt2{background:#F1F3F5;color:#868E96;text-align:center}
+.formtbl tbody tr.ex td{background:#FFF9DB;color:#495057}
+.formtbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub);margin:2px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .msec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .msec h3{margin:0 0 10px;font-size:14px}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -518,10 +529,12 @@ function val(row,k){
  if((v==null||v==='')&&k==='최종가'&&row['판매가'])return fmtNum(computedFinal(row));
  if(v==null)v='';
  v=String(v).trim();
+ if(/율$/.test(k)&&/^\d+(\.\d+)?$/.test(v)&&+v>0){let n=+v;if(n<1)n=Math.round(n*10000)/100;return n+'%'}   // 율: 8 → 8%, 0.08 → 8%
+ if(/(_금액|판매가|최종가)$/.test(k)){const m=v.match(/^(-?[\d,]+(?:\.\d+)?)\s*원$/);if(m)v=m[1].replace(/,/g,'')}   // 금액: 389,000원 → 389,000 (뒤 '원'은 템플릿이 붙임)
  if(/^-?\d{4,}(\.\d+)?$/.test(v))v=fmtNum(+v);
  return v;
 }
-const fill=(s,row)=>String(s??'').replace(/\{([^{}]+)\}/g,(_,k)=>val(row,k));
+const fill=(s,row)=>String(s??'').replace(/\{([^{}]+)\}/g,(m,k,off,str)=>{const v=val(row,k);return str[off+m.length]==='%'?v.replace(/%$/,''):v});
 const hasPh=s=>/\{[^{}]+\}/.test(s||'');
 function fieldsOf(t){
  const set=new Set(),add=s=>{for(const m of String(s||'').matchAll(/\{([^{}]+)\}/g))set.add(m[1].trim())};
@@ -910,7 +923,7 @@ $('mClose').onclick=closeModal;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!=null)closeModal()});
 
 /* ---------- 엑셀: 필요한 열 ---------- */
-const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|최종가|상품이미지|부제|사은품.*)$/;
+const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|최종가|상품이미지|부제|기간|사은품.*)$/;
 function neededBySheet(){
  const by={},g=globalsObj();
  for(const t of S.templates){const s=(by[t.sheet]=by[t.sheet]||new Set());fieldsOf(t).filter(f=>!(f in g)).forEach(f=>s.add(f))}
@@ -920,37 +933,134 @@ function neededBySheet(){
 const tplsOfSheet=sh=>S.templates.filter(t=>t.sheet===sh).map(t=>t.name).join(', ');
 
 /* ---------- 엑셀 양식 팝업 ---------- */
+// 열 묶음 색 (팝업 미리보기와 엑셀 파일에 똑같이 써요)
+const GCOL={기본:'343A40',할인:['E64980','C2255C'],별도혜택:['2F9E44','2B8A3E'],최종가:'E8590C',사은품:'7048E8',이미지:'1C7ED6',공지:'1864AB',기타:'495057'};
+const GNAME={기본:'기본 정보',할인:'할인 (1~4)',별도혜택:'별도혜택',최종가:'최종가',사은품:'사은품',이미지:'이미지 파일명',공지:'공지 내용',기타:'직접 추가한 열'};
+function fgroup(f,sh){
+ let m=f.match(/^할인(\d+)_/);if(m)return['할인',+m[1]];m=f.match(/^별도혜택(\d+)_/);if(m)return['별도혜택',+m[1]];
+ if(f==='최종가')return['최종가'];if(/^사은품명$/.test(f))return['사은품'];if(/이미지$/.test(f))return['이미지'];
+ if(['모델명','상품명','판매가'].includes(f))return['기본'];if(['제목','부제','본문','기간'].includes(f))return['공지'];return['기타']}
+const gcolor=f=>{const [g,n]=fgroup(f),c=GCOL[g];return Array.isArray(c)?c[(n-1)%2]:c};
+const isReq=f=>!OPTRE.test(f);
+const FKIND=f=>/_율$/.test(f)?'pct':/(_금액|판매가|최종가)$/.test(f)?'money':/이미지$/.test(f)?'file':f==='본문'?'long':'text';
+const DISC_EX=['즉시할인','빡세일 쿠폰','카드할인','첫구매 쿠폰'];
+function fdoc(f){
+ let m=f.match(/^할인(\d+)_(이름|금액|율)$/);
+ if(m)return({이름:['이미지에 보이는 할인 이름이에요.',DISC_EX[(+m[1]-1)%4]],금액:['할인 금액(원)이에요. 비우거나 0이면 이 할인 줄이 이미지에서 빠지고 아래 줄이 올라가요.','9,260'],율:['할인율(%)을 숫자만 적어요. 8이라고 쓰면 8%로 보여요. 비우면 썸네일 칩에 금액이 나와요.','8']})[m[2]];
+ m=f.match(/^별도혜택(\d+)_(이름|금액)$/);
+ if(m)return({이름:['가격에서 빼지 않고 보여주기만 하는 혜택 이름이에요 (포토리뷰 적립, 포인트 등).','포토리뷰 적립'],금액:['혜택 금액(원)이에요. 비우거나 0이면 줄이 빠져요.','10,000']})[m[2]];
+ return({모델명:['상품 이름이에요. 이미지에 크게 나오고, 상품 이미지 파일을 찾을 때도 써요.','HD600'],상품명:['상품의 긴 이름이에요.','젠하이저 HD 600'],
+  판매가:['정가(원)예요. 숫자만, 쉼표는 있어도 돼요.','389,000'],최종가:['최종 혜택가(원)예요. 비우면 판매가 − 할인 금액 합계로 자동 계산해요.','307,160'],
+  사은품명:['사은품 이름이에요. 비우면 사은품 칸이 안 나와요.','전용 헤드폰 거치대'],사은품이미지:['사은품 이미지 파일명이에요. 이미지 올릴 때 같이 넣어 주세요.','거치대.png'],
+  상품이미지:['상품 이미지 파일명이에요. 비우면 모델명과 같은 이름의 파일을 찾아요.','HD600.png'],
+  제목:['공지 제목이에요.','연말연시 배송 안내'],부제:['제목 아래 작은 글씨예요.','택배사 휴무로 출고가 잠시 멈춰요'],본문:['공지 내용이에요. 칸 안에서 줄을 바꾸려면 Alt+Enter를 누르세요.','12월 31일은 택배사 휴무로…'],기간:['기간이나 날짜예요.','2026.12.31 ~ 2027.01.01']})[f]||['템플릿에 {'+f+'}로 직접 추가한 열이에요.','']}
+const GUIDE_A2='· 3행부터 입력 ↓';
 function openForm(){
  const by=neededBySheet(),names=Object.keys(by);let tab=names[0];
- const body=()=>`<p class="muted" style="margin:0">지금 템플릿에 쓰이는 열로 만든 양식이에요. 템플릿에 <b>{열이름}</b>을 추가하면 여기에도 자동으로 생겨요.</p>
+ const body=()=>{const cols=by[tab],ex=SAMPLE[tab]||[],groups=[...new Set(cols.map(c=>fgroup(c)[0]))];
+  return `<p class="muted" style="margin:0">지금 템플릿에 쓰이는 열로 만든 양식이에요. 템플릿에 <b>{열이름}</b>을 추가하면 여기에도 자동으로 생겨요.</p>
   <div class="tabs">${names.map(s=>`<button class="btn sm ${s===tab?'pri':''}" data-tab="${esc(s)}">${esc(s)} 시트 · ${by[s].length}열</button>`).join('')}</div>
   <p class="muted" style="margin:0 0 6px">쓰는 템플릿: <b style="color:var(--ink)">${esc(tplsOfSheet(tab))}</b></p>
-  <div class="tbl"><table><thead><tr>${by[tab].map(c=>`<th>${esc(c)}${OPTRE.test(c)?' <span class="opt">선택</span>':''}</th>`).join('')}</tr></thead>
-  <tbody>${(SAMPLE[tab]||[{}]).map(r=>`<tr>${by[tab].map(c=>`<td>${esc(String(r[c]??'').replace(/\n/g,' ⏎ ')).slice(0,40)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="legend">${groups.map(g=>{const c=GCOL[g];return `<span><i style="background:#${Array.isArray(c)?c[0]:c}"></i>${GNAME[g]}</span>`}).join('')}<span><i style="background:#FFE3E3;border:1px solid #C92A2A"></i>필수</span><span><i style="background:#F1F3F5;border:1px solid #ADB5BD"></i>비필수 (비워도 돼요)</span><span><i style="background:#FFF9DB;border:1px solid #E9D98B"></i>예시 줄</span></div>
+  <div class="tbl"><table class="formtbl"><thead>
+   <tr><th class="rn">1</th>${cols.map(c=>`<th style="background:#${gcolor(c)}" title="${esc(fdoc(c)[0])}">${esc(c)}</th>`).join('')}</tr>
+   <tr><td class="rn">2</td>${cols.map((c,i)=>`<td class="${isReq(c)?'must':'opt2'}">${isReq(c)?'필수':'비필수'}${i===0?' '+GUIDE_A2:''}</td>`).join('')}</tr></thead>
+  <tbody>${ex.map((r,ri)=>`<tr class="ex"><td class="rn">${ri+3}</td>${cols.map(c=>`<td${/^(money|pct)$/.test(FKIND(c))?' class="num"':''}>${esc(String((FKIND(c)==='pct'?exVal(c,r[c]):r[c])??'').replace(/\n/g,' ⏎ ')).slice(0,40)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <ul class="rules">
-   <li>1행은 <b>열 이름</b>, 2행부터 <b>한 줄 = 이미지 한 세트</b>예요.</li>
-   <li><b>선택</b> 열은 비워도 돼요. 할인 금액이 빈 줄은 이미지에서 빠지고 아래 줄이 올라가요.</li>
-   <li><b>최종가</b>를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.</li>
-   <li><b>별도혜택</b>(포토리뷰 적립, 포인트 등)은 이미지에 보여주기만 하고 <b>최종가 계산에서는 빠져요.</b> 0이거나 비면 그 줄이 사라져요.</li>
-   <li><b>상품이미지</b>에는 같이 올릴 이미지 파일명을 적어요. 비우면 모델명과 같은 이름의 파일을 찾아요.</li>
-   <li>쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요. 열 연결 화면이 떠요.</li>
-  </ul>`;
- modal('엑셀 양식 받기',body(),`<label class="chk"><input type="checkbox" id="withEx" checked>예시 행 넣기</label><span class="sp"></span><button class="btn" data-close>닫기</button><button class="btn pri" id="dlForm">양식 다운로드 (.xlsx)</button>`);
+   <li><b>1행</b>은 열 이름, <b>2행</b>은 필수/비필수 표시예요. 두 줄은 그대로 두고 <b>3행부터 한 줄에 상품 하나</b>씩 적어요.</li>
+   <li><b style="color:#C92A2A">필수</b> 칸은 꼭 채우고, <b>비필수</b> 칸은 비워도 돼요. 할인 금액이 빈 줄은 이미지에서 빠지고 아래 줄이 올라가요.</li>
+   <li>노란 <b>예시 줄</b>은 지우거나 덮어쓰세요. 깜빡하고 남겨도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.</li>
+   <li>율은 <b>8</b>이나 <b>8%</b> 어느 쪽으로 적어도 8%로 보여요. <b>최종가</b>를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.</li>
+   <li><b>별도혜택</b>(포토리뷰 적립 등)은 이미지에 보여주기만 하고 자동 계산에서는 빠져요.</li>
+   <li>엑셀에서 열 이름에 마우스를 올리면 설명이 떠요. 자세한 설명은 <b>사용법</b> 시트에 있어요. 쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요.</li>
+  </ul>`};
+ modal('엑셀 양식 받기',body(),`<label class="chk"><input type="checkbox" id="withEx" checked>예시 줄 넣기</label><span class="sp"></span><button class="btn" data-close>닫기</button><button class="btn pri" id="dlForm">양식 다운로드 (.xlsx)</button>`);
  $('mBody').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;$('mBody').innerHTML=body()}};
- $('dlForm').onclick=()=>downloadForm($('withEx').checked);
+ $('dlForm').onclick=async()=>{const b=$('dlForm'),t0=b.textContent;b.disabled=true;b.textContent='양식 만드는 중…';try{await downloadForm($('withEx').checked)}finally{b.disabled=false;b.textContent=t0}};
 }
-async function downloadForm(withEx){
- if(!window.XLSX){toast('엑셀 라이브러리를 불러오지 못했어요');return}
- const wb=XLSX.utils.book_new(),by=neededBySheet();
- const guide=[['이미지 일괄 생성기 엑셀 양식'],[''],['· 시트 이름은 템플릿의 "엑셀 시트 이름"과 같아야 해요.'],['· 1행은 열 이름, 2행부터 한 줄 = 이미지 한 세트예요.'],['· 할인#_금액이 비어 있는 줄은 이미지에서 자동으로 빠져요.'],['· 최종가를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.'],['· 별도혜택(포토리뷰 적립 등)은 이미지에만 보이고 최종가 계산에서는 빠져요.'],['· 상품이미지 칸에는 같이 올릴 이미지 파일명을 적어요 (예: HD600.png).']];
+// 꾸민 양식은 ExcelJS로 만들어요 (양식 받을 때만 불러와요). 못 불러오면 색 없는 기본 양식으로.
+let excelJsP=null;
+const loadExcelJS=()=>excelJsP||(excelJsP=new Promise(r=>{if(window.ExcelJS)return r(true);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';sc.onload=()=>r(!!window.ExcelJS);sc.onerror=()=>{excelJsP=null;r(false)};document.head.appendChild(sc)}));
+function exVal(f,v){v=String(v??'').trim();if(!v)return null;const k=FKIND(f);if(k==='money'||k==='pct'){const n=parseFloat(v.replace(/[^\d.-]/g,''));return isNaN(n)?v:n}return v}
+const FORM_FILE='썸네일생성기_엑셀양식.xlsx';
+async function makeFormBlob(withEx){
+ const by=neededBySheet();
+ if(await loadExcelJS()){try{return new Blob([await buildStyledForm(by,withEx)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}catch(err){console.warn(err)}}
+ if(!window.XLSX){toast('엑셀 라이브러리를 불러오지 못했어요');return null}
+ const wb=XLSX.utils.book_new();
  for(const [sh,cols] of Object.entries(by)){
-  const ex=withEx?(SAMPLE[sh]||[]).map(r=>cols.map(c=>r[c]??'')):[];
-  const ws=XLSX.utils.aoa_to_sheet([cols,...ex]);ws['!cols']=cols.map(c=>({wch:Math.max(10,c.length*2+4)}));
+  const ex=withEx?(SAMPLE[sh]||[]).map(r=>cols.map(c=>exVal(c,r[c])??'')):[];
+  const ws=XLSX.utils.aoa_to_sheet([cols,cols.map((c,i)=>(isReq(c)?'필수':'비필수')+(i===0?' '+GUIDE_A2:'')),...ex]);ws['!cols']=cols.map(c=>({wch:Math.max(10,c.length*2+4)}));
   XLSX.utils.book_append_sheet(wb,ws,sh.slice(0,31));
  }
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),'사용법');
- const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
- closeModal();await gate('엑셀 양식 다운로드',async()=>({name:'썸네일생성기_엑셀양식.xlsx',blob:new Blob([out])}));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['이미지 일괄 생성기 엑셀 양식'],[''],['· 1행 = 열 이름, 2행 = 필수/비필수 표시예요. 두 줄은 그대로 두고 3행부터 한 줄에 상품 하나씩 적어요.'],['· 할인#_금액이 비어 있는 줄은 이미지에서 자동으로 빠져요.'],['· 율은 8이나 8% 어느 쪽으로 적어도 돼요. 최종가를 비우면 판매가 − 할인 금액 합계로 자동 계산해요.'],['· 노란 예시 줄은 지우고 쓰세요. 남겨 둬도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.'],['· 별도혜택(포토리뷰 적립 등)은 이미지에만 보이고 자동 계산에서는 빠져요.'],['· 상품이미지 칸에는 같이 올릴 이미지 파일명을 적어요 (예: HD600.png).']]),'사용법');
+ return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]);
+}
+async function downloadForm(withEx){
+ const blob=await makeFormBlob(withEx);if(!blob)return;
+ closeModal();await gate('엑셀 양식 다운로드',async()=>({name:FORM_FILE,blob}));
+}
+async function buildStyledForm(by,withEx){
+ const X=window.ExcelJS,wb=new X.Workbook();wb.creator='썸네일 일괄 생성기';wb.created=new Date();
+ const F='맑은 고딕',argb=h=>({argb:'FF'+h}),solid=h=>({type:'pattern',pattern:'solid',fgColor:argb(h)});
+ const line={style:'thin',color:argb('DEE2E6')},box={top:line,left:line,bottom:line,right:line};
+ const HW=t=>Math.ceil([...t].reduce((a,ch)=>a+(/[가-힣ㄱ-ㅎ]/.test(ch)?1.9:1.05),0)+2.4);
+ const W=f=>Math.max(HW(f),({모델명:24,상품명:30,판매가:12,최종가:12,사은품명:20,사은품이미지:18,상품이미지:22,제목:26,부제:32,본문:60,기간:24})[f]||(/_이름$/.test(f)?15:/_율$/.test(f)?10:/_금액$/.test(f)?12:12));
+ const sheets=Object.entries(by);
+ for(const [sh,cols] of sheets){
+  const ws=wb.addWorksheet(sh.slice(0,31),{properties:{tabColor:argb(sh==='공지'?GCOL.공지:'E64980'),defaultRowHeight:20},views:[{state:'frozen',xSplit:1,ySplit:2,topLeftCell:'B3',activeCell:'A3'}]});
+  ws.columns=cols.map(c=>({key:c,width:W(c)}));
+  ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:2',margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}};
+  const r1=ws.getRow(1),r2=ws.getRow(2);r1.height=30;r2.height=22;
+  const VA=cols.some(c=>FKIND(c)==='long')?'top':'middle';
+  cols.forEach((c,i)=>{
+   const req=isReq(c),[d,e]=fdoc(c),kind=FKIND(c),col=ws.getColumn(i+1);
+   if(kind==='money')col.numFmt='#,##0';
+   col.alignment={horizontal:(kind==='money'||kind==='pct')?'right':'left',indent:1,vertical:VA,wrapText:kind==='long'};
+   const h=r1.getCell(i+1);h.value=c;h.font={name:F,bold:true,size:11,color:argb('FFFFFF')};h.fill=solid(gcolor(c));h.alignment={horizontal:'center',vertical:'middle',wrapText:true};h.border=box;
+   h.note={texts:[{font:{bold:true,size:10,name:F},text:`${c} (${req?'필수':'비필수'})\n`},{font:{size:10,name:F},text:d+(e?`\n예: ${e}`:'')}]};
+   const m=r2.getCell(i+1);m.value=(req?'필수':'비필수')+(i===0?' '+GUIDE_A2:'');m.font={name:F,bold:req,size:10,color:argb(req?'C92A2A':'868E96')};m.fill=solid(req?'FFE3E3':'F1F3F5');m.alignment={horizontal:'center',vertical:'middle'};m.border=box;
+   if(kind==='pct')ws.dataValidations.add(`${ws.getColumn(i+1).letter}3:${ws.getColumn(i+1).letter}1000`,{type:'decimal',operator:'between',formulae:[0,100],allowBlank:true,showErrorMessage:true,errorStyle:'warning',errorTitle:'할인율 확인',error:'할인율은 숫자로 적어 주세요. 8 또는 8% 둘 다 돼요.'});
+  });
+  const ex=withEx?(SAMPLE[sh]||[]):[],last=2+Math.max(ex.length,0)+12;
+  ex.forEach((r,ri)=>{const row=ws.getRow(3+ri);let lines=1;cols.forEach((c,i)=>{const v=exVal(c,r[c]);const cell=row.getCell(i+1);cell.value=v;if(typeof v==='string')lines=Math.max(lines,v.split('\n').length)});
+   row.eachCell({includeEmpty:true},cell=>{cell.fill=solid('FFF9DB');cell.font={name:F,size:10,color:argb('495057')};cell.alignment={...(cell.alignment||{}),vertical:VA,wrapText:true}});if(lines>1)row.height=Math.min(180,16*lines+6)});
+  if(ex.length)ws.getCell('A3').note={texts:[{font:{bold:true,size:10,name:F},text:'예시 줄이에요\n'},{font:{size:10,name:F},text:'노란 줄은 지우거나 덮어쓰세요. 남겨 둬도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.'}]};
+  for(let r=3;r<=last;r++){const row=ws.getRow(r);for(let i=1;i<=cols.length;i++){const cell=row.getCell(i);cell.border=box;if(!cell.font)cell.font={name:F,size:10}}}
+ }
+ // 사용법 시트
+ const g=wb.addWorksheet('사용법',{properties:{tabColor:argb('868E96')},views:[{showGridLines:false}]});
+ g.columns=[{width:3},{width:22},{width:10},{width:62},{width:26}];
+ g.pageSetup={orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}};
+ let r=2;const put=(c,v,st)=>{const cell=g.getCell(c+r);cell.value=v;if(st)Object.assign(cell,st);return cell};
+ put('B','썸네일 일괄 생성기 · 엑셀 양식 사용법',{font:{name:F,bold:true,size:16,color:argb('191F28')}});g.mergeCells(`B${r}:E${r}`);g.getRow(r).height=28;r++;
+ put('B','엑셀 한 장으로 썸네일·인트로·공지 이미지를 한 번에 만들어요. 파일은 서버로 올라가지 않아요.',{font:{name:F,size:10,color:argb('868E96')}});g.mergeCells(`B${r}:E${r}`);r+=2;
+ const head=t=>{put('B',t,{font:{name:F,bold:true,size:12,color:argb('191F28')}});g.getRow(r).height=22;r++};
+ head('입력 순서');
+ [`1. "${sheets.map(x=>x[0]).join('", "')}" 시트의 3행부터 한 줄에 하나씩 적어요. 1~2행(열 이름·필수 표시)은 지우지 마세요.`,'2. 빨간 "필수" 칸은 꼭 채우고, 회색 "비필수" 칸은 비워도 돼요.','3. 노란 예시 줄은 지우거나 덮어쓰세요. 깜빡하고 남겨도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.','4. 저장한 뒤 사이트의 "엑셀 올리기"에 끌어다 놓으면 끝이에요.']
+  .forEach(t=>{put('B',t,{font:{name:F,size:10.5,color:argb('333D4B')}});g.mergeCells(`B${r}:E${r}`);r++});r++;
+ head('색 안내');
+ const chip=(color,label,desc,fc)=>{const c=g.getCell('B'+r);c.value=label;c.fill=solid(color);c.font={name:F,bold:true,size:10,color:argb(fc||'FFFFFF')};c.alignment={horizontal:'center',vertical:'middle'};c.border=box;
+  const dd=g.getCell('D'+r);dd.value=desc;dd.font={name:F,size:10,color:argb('333D4B')};dd.alignment={vertical:'middle',wrapText:true};r++};
+ chip('FFE3E3','필수','꼭 채워야 하는 칸이에요.','C92A2A');chip('F1F3F5','비필수','비워도 되는 칸이에요. 할인 칸을 비우면 그 줄이 이미지에서 빠지고 이미지 높이가 줄어요.','868E96');chip('FFF9DB','예시 줄','보기용 줄이에요. 지우고 쓰세요. (남겨 둬도 내 상품이 있으면 알아서 빠져요)','495057');
+ const used=[...new Set(sheets.flatMap(([,cols])=>cols.map(c=>fgroup(c)[0])))];
+ used.forEach(k=>{const c=GCOL[k];chip(Array.isArray(c)?c[0]:c,GNAME[k],({기본:'상품 이름과 가격',할인:'할인 이름·금액·율. 1~4번까지 넣을 수 있고, 쓰지 않는 번호는 비워 두세요. (번호마다 색이 번갈아 나와요)',별도혜택:'가격에서 빼지 않고 보여주기만 하는 혜택 (포토리뷰 적립 등)',최종가:'비우면 자동 계산',사은품:'사은품 이름',이미지:'같이 올릴 이미지 파일명',공지:'공지 이미지에 들어가는 글',기타:'템플릿에 직접 추가한 열'})[k])});r++;
+ head('규칙');
+ ['· 금액은 원 단위 숫자로 적어요. 쉼표나 "원"이 붙어 있어도 읽어요.','· 율은 8이나 8% 어느 쪽으로 적어도 돼요. 이미지에는 8%로 보여요.','· 최종가를 비우면 판매가 − 할인 금액 합계로 자동 계산해요. 엑셀의 최종가가 있으면 그대로 써요.','· 별도혜택은 이미지에 보여주기만 하고 자동 계산에서는 빠져요.','· 이미지 파일명은 같이 올리는 파일 이름과 같아야 해요 (예: HD600.png). 상품이미지를 비우면 모델명과 같은 이름의 파일을 찾아요.','· 시트 이름은 바꾸지 마세요. 사이트의 템플릿이 이 이름으로 시트를 찾아요.']
+  .forEach(t=>{put('B',t,{font:{name:F,size:10.5,color:argb('333D4B')}});g.mergeCells(`B${r}:E${r}`);r++});r++;
+ head('열 설명');
+ const th=['열 이름','필수','설명','예시'];['B','C','D','E'].forEach((c,i)=>{const cell=g.getCell(c+r);cell.value=th[i];cell.font={name:F,bold:true,size:10,color:argb('FFFFFF')};cell.fill=solid('191F28');cell.alignment={horizontal:'center',vertical:'middle'};cell.border=box});g.getRow(r).height=22;r++;
+ for(const [sh,cols] of sheets){
+  const sc=g.getCell('B'+r);sc.value=`"${sh}" 시트`;sc.font={name:F,bold:true,size:10,color:argb('191F28')};g.mergeCells(`B${r}:E${r}`);sc.fill=solid('F8F9FA');r++;
+  cols.forEach(c=>{const [d,e]=fdoc(c),req=isReq(c);
+   const a=g.getCell('B'+r);a.value=c;a.font={name:F,bold:true,size:10,color:argb('FFFFFF')};a.fill=solid(gcolor(c));a.alignment={vertical:'middle'};a.border=box;
+   const b2=g.getCell('C'+r);b2.value=req?'필수':'비필수';b2.font={name:F,bold:req,size:10,color:argb(req?'C92A2A':'868E96')};b2.fill=solid(req?'FFE3E3':'F1F3F5');b2.alignment={horizontal:'center',vertical:'middle'};b2.border=box;
+   const c3=g.getCell('D'+r);c3.value=d;c3.font={name:F,size:10,color:argb('333D4B')};c3.alignment={vertical:'middle',wrapText:true};c3.border=box;
+   const d4=g.getCell('E'+r);d4.value=e;d4.font={name:F,size:10,color:argb('495057')};d4.alignment={vertical:'middle',wrapText:true};d4.border=box;
+   g.getRow(r).height=d.length>40?32:20;r++});
+ }
+ wb.views=[{activeTab:0,firstSheet:0,visibility:'visible'}];
+ return wb.xlsx.writeBuffer();
 }
 $('openForm').onclick=openForm;
 
@@ -983,16 +1093,19 @@ function detectHeader(aoa,need,merges){
  return best;
 }
 const isTxt=v=>{v=String(v??'').trim();return !!v&&!/^[-\d,.%₩\s]+$/.test(v)};
+// 양식 2행처럼 '필수 / 비필수(선택)'만 적힌 안내 줄
+const GUIDE_RE=/^[\s(\[]*(필수|비필수|선택|required|optional)(항목|사항|입력)?(?![가-힣A-Za-z])/i;
+const isGuideRow=r=>{const f=(r||[]).map(v=>String(v??'').trim()).filter(Boolean);return f.length>0&&f.every(v=>GUIDE_RE.test(v))};
 function headerInfo(aoa,hr,merges,width){
  const top=aoa[hr]||[],sub=aoa[hr+1]||[];
  const parent=[...Array(width)].map((_,i)=>String(top[i]??'').trim());
  for(const m of merges||[])if(m.s.r===hr&&m.e.c>m.s.c){const v=parent[m.s.c];for(let c=m.s.c+1;c<=m.e.c;c++)if(!parent[c])parent[c]=v}
  const subT=sub.filter(isTxt).length,subN=sub.filter(v=>String(v).trim()&&!isTxt(v)).length;
- const two=subT>=2&&subN===0;
+ const guide=isGuideRow(sub),two=!guide&&subT>=2&&subN===0;
  const raw=[...Array(width)].map((_,i)=>{const p=parent[i],c=two?String(sub[i]??'').trim():'';return p&&c&&p!==c?`${p} ${c}`:(c||p||`${XLSX.utils.encode_col(i)}열`)});
  const seen={},headers=raw.map(n=>{seen[n]=(seen[n]||0)+1;return seen[n]>1?`${n} (${seen[n]})`:n});
  const tokens=new Set([...top,...(two?sub:[])].map(v=>String(v).trim()).filter(Boolean));
- return {headers,dataStart:hr+(two?2:1),two,tokens};
+ return {headers,dataStart:hr+(two?2:1)+(guide?1:0),two,guide,tokens};
 }
 const fillFixed=(txt,o)=>String(txt??'').replace(/\{([^{}|]+)(?:\|([^{}]*))?\}/g,(_,a,b)=>{const v=String(o[a.trim()]??'').trim();return v||b||''});
 let upl=null;
@@ -1014,13 +1127,19 @@ function planFor(ts,maps){
  for(let r=H.dataStart;r<aoa.length;r++){
   const a=aoa[r]||[],filled=a.filter(v=>String(v).trim());
   if(!filled.length){continue}
-  if(filled.filter(v=>H.tokens.has(String(v).trim())).length>=3){skipped.header++;continue}   // 중간에 다시 나온 머리행
+  if(filled.filter(v=>H.tokens.has(String(v).trim())).length>=3||isGuideRow(filled)){skipped.header++;continue}   // 중간에 다시 나온 머리행·필수 표시 줄
   if(filled.length===1&&isTxt(filled[0])){section=String(filled[0]).trim();skipped.section++;continue}  // 구간 제목 줄 (예: 슈퍼적립)
   const o={구간:section};headers.forEach((h,i)=>o[h]=a[i]??'');
   if(key&&!String(o[cols[key]]??'').trim()){skipped.nokey++;continue}
   const mp={};for(const f of need)mp[f]=cols[f]==='__fixed__'?fillFixed(fixed[f],o):cols[f]?String(o[cols[f]]??''):'';
   if(real.filter(f=>mp[f].trim()).length<minFill){skipped.empty++;continue}
   rows.push({...o,...mp});
+ }
+ const smp=SAMPLE[ts]||[];
+ if(smp.length&&rows.length){   // 양식의 노란 예시 줄: 내 데이터가 한 줄이라도 있으면 빼기
+  const nz=v=>String(v??'').replace(/[\s,원%]/g,''),isEx=r=>smp.some(x=>need.every(f=>nz(r[f])===nz(x[f])));
+  const keep=rows.filter(r=>!isEx(r));
+  if(keep.length&&keep.length<rows.length){skipped.example=rows.length-keep.length;rows.splice(0,rows.length,...keep)}
  }
  return {ts,sheet,hr,headers,cols,fixed,need,rows,aoa,skipped,two:H.two,dataStart:H.dataStart};
 }
@@ -1037,8 +1156,8 @@ function renderUplStat(plans){
  $('statX').innerHTML=`<span class="ok">✓ ${esc(upl.name)}</span><br>`+plans.map(p=>{
   if(!p.sheet)return `<b>${esc(p.ts)}</b> ← <span class="muted">엑셀에 없음 · 기존 데이터 유지</span>`;
   const miss=p.need.filter(f=>!p.cols[f]&&!OPTRE.test(f));
-  const sk=p.skipped||{},skn=(sk.header||0)+(sk.section||0)+(sk.nokey||0)+(sk.empty||0);
-  return `<b>${esc(p.ts)}</b> ← "${esc(p.sheet||'없음')}" 시트 ${p.dataStart+1}행부터 · <b>${p.rows.length}행</b>`+(skn?` <span class="muted">(머리행·구간 제목·빈 줄 등 ${skn}줄 건너뜀)</span>`:'')+(miss.length?`<br><span class="warn">연결 안 된 열: ${esc(miss.join(', '))}</span>`:'');
+  const sk=p.skipped||{},skn=(sk.header||0)+(sk.section||0)+(sk.nokey||0)+(sk.empty||0),parts=[sk.example?`노란 예시 줄 ${sk.example}줄`:'',skn?`머리행·구간 제목·빈 줄 등 ${skn}줄`:''].filter(Boolean);
+  return `<b>${esc(p.ts)}</b> ← "${esc(p.sheet||'없음')}" 시트 ${p.dataStart+1}행부터 · <b>${p.rows.length}행</b>`+(parts.length?` <span class="muted">(${parts.join(', ')} 건너뜀)</span>`:'')+(miss.length?`<br><span class="warn">연결 안 된 열: ${esc(miss.join(', '))}</span>`:'');
  }).join('<br>');
 }
 async function loadExcel(f){
@@ -1049,7 +1168,7 @@ async function loadExcel(f){
   if(!Object.keys(upl.sheets).length)throw new Error('empty');
   const plans=buildSheets();renderUplStat(plans);renderAll();
   const needFix=plans.some(p=>p.sheet&&(p.need.some(f=>!p.cols[f]&&!OPTRE.test(f))||((S.maps[p.ts]||{}).sheet!==p.sheet&&p.need.some(f=>p.cols[f]&&p.cols[f]!==f))));
-  if(needFix)openMap(true);else toast(`엑셀을 불러왔어요 · ${plans.filter(p=>p.sheet).map(p=>`${p.ts} ${p.rows.length}행`).join(' · ')}`);
+  if(needFix)openMap(true);else toast(`엑셀을 불러왔어요 · ${plans.filter(p=>p.sheet).map(p=>`${p.ts} ${p.rows.length}행`+(p.skipped.example?` (예시 줄 ${p.skipped.example}줄 뺌)`:'')).join(' · ')}`);
  }catch(e){console.error(e);upl=null;toast('엑셀을 읽지 못했어요. 파일을 다시 확인해 주세요.')}
 }
 dropZone($('dropX'),$('fileX'),fs=>{if(fs[0])loadExcel(fs[0])});
@@ -1071,7 +1190,7 @@ function openMap(auto){
     <td><select data-m="col" data-f="${esc(f)}"><option value="">— 비워두기 —</option><option value="__fixed__" ${p.cols[f]==='__fixed__'?'selected':''}>✎ 직접 입력 (모든 행에 같은 값)</option>${p.headers.map((h,i)=>`<option value="${esc(h)}" ${h===p.cols[f]?'selected':''}>${XLSX.utils.encode_col(i)} · ${esc(h)}</option>`).join('')}</select>
      ${p.cols[f]==='__fixed__'?`<input type="text" data-m="fixed" data-f="${esc(f)}" value="${esc(p.fixed[f]||'')}" placeholder="예: 빡세일 쿠폰" style="margin-top:4px">`:''}</td>
     <td title="${esc(prev[f])}">${esc(String(prev[f]??'').replace(/\n/g,' ⏎ '))||'<span class="opt">비어 있음</span>'}</td></tr>`).join('')}
-   </tbody></table><p class="muted" style="margin:8px 0 0">읽은 행: <b style="color:var(--ink)">${p.rows.length}행</b> (${p.dataStart+1}행부터${p.two?' · 위 2줄을 합쳐 열 이름으로 읽음':''} · 중간 머리행 ${p.skipped.header}줄, 구간 제목 ${p.skipped.section}줄, 모델명 없는 줄 ${p.skipped.nokey}줄 건너뜀)</p></div>`}`;
+   </tbody></table><p class="muted" style="margin:8px 0 0">읽은 행: <b style="color:var(--ink)">${p.rows.length}행</b> (${p.dataStart+1}행부터${p.two?' · 위 2줄을 합쳐 열 이름으로 읽음':''} · 중간 머리행 ${p.skipped.header}줄, 구간 제목 ${p.skipped.section}줄, 모델명 없는 줄 ${p.skipped.nokey}줄${p.skipped.example?`, 노란 예시 줄 ${p.skipped.example}줄`:''} 건너뜀)</p></div>`}`;
  };
  const all=()=>Object.keys(neededBySheet()).map(ts=>sec(planFor(ts,tmp))).join('');
  modal('엑셀 열 연결',`<p class="muted" style="margin:0 0 6px">${auto?'올린 엑셀의 열 이름이 템플릿과 달라서 확인이 필요해요. ':''}자동으로 맞춘 결과예요. 틀린 칸만 고쳐 주세요. 한 번 연결하면 다음에 같은 엑셀을 올릴 때 그대로 써요.</p><p class="muted" style="margin:0 0 12px">✎ 직접 입력 칸에 <b>{엑셀 열 이름}</b>을 쓰면 행마다 그 값이 들어가요. 예: <code>{신규쿠폰 쿠폰방식} 할인 쿠폰</code> · 비었을 때 대신 쓸 말은 <code>{구간|포토리뷰 적립}</code>처럼 써요.</p>${all()}`,
