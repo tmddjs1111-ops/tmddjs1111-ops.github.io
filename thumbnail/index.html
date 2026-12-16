@@ -450,8 +450,9 @@ function addSlot(t,L){const d=L.h+L.gap,bottom=L.y+L.n*d-L.gap;L.n++;
  for(const e of t.els){if(e===L)continue;if(e.y>=bottom-1)e.y+=d;else if(e.y<L.y&&e.y+e.h>bottom-1)e.h+=d}t.h=+t.h+d}
 /* 썸네일 사은품 카드: 엑셀에 사은품명이나 사은품 이미지가 있는 상품에만 보여요.
    위 라벨 + 사은품 사진(없으면 선물 아이콘) + 사은품 이름. 사진은 사은품이미지 열, 비어 있으면 사은품명으로 찾아요. */
-const GIFT_CARD={card:true,src:'field',field:'사은품이미지',altField:'사은품명',fallbackModel:false,fit:'contain',r:'16',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:3,pad:12,icon:true,
- badge:'사은품 증정',badgeBg:'#4F46E5',badgeColor:'#FFFFFF',badgeSize:21,cap:'{사은품명}',capFont:'Pretendard',capWeight:700,capSize:24,capColor:'#222222',showIf:'사은품명|사은품이미지'};
+const GIFT_N=3;
+const GIFT_CARD={card:true,src:'field',field:'사은품1_이미지',altField:'사은품1_이름',badgeMulti:'사은품 {n}종 증정',fallbackModel:false,fit:'contain',r:'16',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:3,pad:12,icon:true,
+ badge:'사은품 증정',badgeBg:'#4F46E5',badgeColor:'#FFFFFF',badgeSize:21,cap:'{사은품명}',capFont:'Pretendard',capWeight:700,capSize:24,capColor:'#222222',showIf:''};
 /* 가격·쿠폰 빼기(네이버처럼 대표이미지에 가격·할인을 못 넣는 곳): promo 요소는 숨기고, plain 자리가 있는 요소는 그 자리로 */
 const PLAIN_PROD={x:100,y:110,w:800,h:800,trim:true,avoid:true};
 const GK=['x','y','w','h','iscale','ix','iy','trim','avoid'],GDEF={iscale:1,ix:0,iy:0,trim:false,avoid:false};
@@ -461,8 +462,10 @@ function setNoPrice(t,on){if(!!t.noPrice===!!on)return;
  t.noPrice=!!on}
 const outName=(t,row)=>safe(fill(t.file,row))+(t.noPrice?'_가격없음':'');
 const zipName=t=>{const d=new Date();return `${safe(t.name)}${t.noPrice?'_가격없음':''}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.zip`};
+const BEN_IF='별도혜택1_금액|별도혜택2_금액|별도혜택3_금액';
 const isDiscList=e=>e.type==='list'&&/할인#_/.test(String(e.value||''));
-const PRESETS=()=>{const P=PRESETS0();P.forEach(t=>t.els.filter(isDiscList).forEach(L=>{if(L.n<4)addSlot(t,L)}));return P};
+const isBenList=e=>e.type==='list'&&/별도혜택#_/.test(String(e.value||''));
+const PRESETS=()=>{const P=PRESETS0();P.forEach(t=>{t.els.filter(isDiscList).forEach(L=>{if(L.n<4)addSlot(t,L)});t.els.filter(isBenList).forEach(L=>{if(L.n<3)addSlot(t,L)})});return P};
 const PRESETS0=()=>[
  {id:uid(),preset:'thumb',name:'썸네일',sheet:'상품',w:1000,h:1000,bg:'#FFFFFF',file:'{모델명}_썸네일',els:[
   T('image',{name:'상품 이미지',x:170,y:110,w:740,h:730,src:'field',field:'상품이미지',fallbackModel:true,asset:'',fit:'contain',r:'0',plain:{...PLAIN_PROD}}),
@@ -486,12 +489,12 @@ const PRESETS0=()=>[
   T('list',{name:'할인 목록',x:108,y:738,w:627,h:46,gap:8,style:'row',n:3,shrink:true,label:'{할인#_이름}',value:'{할인#_금액}',lsize:28,lweight:500,lcolor:'#F0708C',vsize:39,vweight:500,vcolor:'#333333',vfont:'Pretendard',suffix:' 원',ssize:20,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
   T('line',{name:'점선 2',deco:true,x:92,y:906,w:662,h:2,color:'#B8B8B8',sw:1.5,dash:'2,3'}),
   T('list',{name:'별도 혜택 (가격 미포함)',x:108,y:922,w:627,h:56,gap:8,style:'row',n:2,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:28,lweight:700,lcolor:'#17B814',vsize:50,vweight:800,vcolor:'#17B814',vfont:'Pretendard',suffix:' 원',ssize:22,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
-  txt({name:'최종 결제가 라벨',text:'최종 결제가',x:64,y:1068,w:330,h:80,size:43,weight:800,color:'#FF6F8E'}),
+  txt({name:'최종 결제가 라벨',text:'최종 결제가',text2:'최종 혜택가',if2:BEN_IF,x:64,y:1068,w:330,h:80,size:43,weight:800,color:'#FF6F8E'}),
   txt({name:'최종가',text:'{최종가}',x:380,y:1053,w:385,h:110,size:84,weight:800,font:'Pretendard',color:'#FF6F8E',align:'right',suffix:'원',suffixSize:48}),
   T('rect',{name:'사은품 바탕 (없으면 접힘)',deco:true,group:'사은품',x:64,y:1178,w:723,h:178,fill:'#F4F3FF',r:'18',stroke:'#C8C7E6',sw:3,showIf:'사은품명',collapse:204}),
-  txt({name:'사은품 라벨',group:'사은품',text:'+ 사은품 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
-  txt({name:'사은품명',group:'사은품',text:'{사은품명}',x:100,y:1256,w:440,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
-  T('image',{name:'사은품 이미지',group:'사은품',x:592,y:1192,w:170,h:150,src:'field',field:'사은품이미지',altField:'사은품명',icon:true,iconColor:'#4F46E5',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
+  txt({name:'사은품 라벨',group:'사은품',text:'+ 사은품{사은품종} 증정',x:100,y:1206,w:440,h:44,size:27,weight:700,color:'#4F46E5',hide:false,showIf:'사은품명'}),
+  txt({name:'사은품명',group:'사은품',text:'{사은품명}',two:true,x:100,y:1256,w:340,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
+  T('image',{name:'사은품 이미지',group:'사은품',x:592,y:1192,w:170,h:150,src:'field',gifts:true,field:'사은품1_이미지',altField:'사은품1_이름',icon:true,iconColor:'#4F46E5',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
  ]},
  {id:uid(),preset:'notice',name:'공지',sheet:'공지',w:860,h:1100,bg:'#FFF4F6',file:'공지_{제목}',els:[
   T('rect',{name:'상단 띠',deco:true,x:0,y:0,w:860,h:320,fill:'#FF7A93',r:'0',stroke:'#000000',sw:0}),
@@ -507,13 +510,15 @@ const PRESETS0=()=>[
 // 예전 양식(2026-12-16 오전판)의 노란 예시 줄도 알아보게
 const EX_OLD={상품:[
  {모델명:'ACCENTUM-OPEN',상품이미지:'ACCENTUM-OPEN.png',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090'},
- {모델명:'HD600',상품이미지:'HD600.png',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',사은품명:'전용 헤드폰 거치대',사은품이미지:'거치대.png'},
- {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4.png',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'43,920','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'35,350','할인3_율/정액':'7'}]};
+ {모델명:'HD600',상품이미지:'HD600.png',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대.png'},
+ {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4.png',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'43,920','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'35,350','할인3_율/정액':'7'},
+ {모델명:'HD600',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',최종가:'307,160',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대'},
+ {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',최종가:'501,270'}]};
 const SAMPLE={
  상품:[
-  {모델명:'ACCENTUM-OPEN',상품이미지:'ACCENTUM-OPEN',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090',사은품명:'',사은품이미지:''},
-  {모델명:'HD600',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',최종가:'307,160',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',별도혜택2_이름:'',별도혜택2_금액:'',사은품명:'전용 헤드폰 거치대',사은품이미지:'거치대'},
-  {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4',판매가:'549,000',할인1_이름:'',할인1_금액:'','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',최종가:'501,270'},
+  {모델명:'ACCENTUM-OPEN',상품이미지:'ACCENTUM-OPEN',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090'},
+  {모델명:'HD600',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',최종가:'297,160',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대'},
+  {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'},
  ],
  공지:[
   {제목:'연말연시 배송 안내',부제:'택배사 휴무로 출고가 잠시 멈춰요',본문:'12월 31일(목) ~ 1월 1일(금)은 택배사 휴무로 출고가 중단됩니다.\n\n연휴 전 마지막 출고: 12월 30일(수) 오후 2시 결제 건까지\n연휴 후 첫 출고: 1월 4일(월)부터 순서대로\n\n이용에 불편을 드려 죄송합니다.',기간:'2026.12.31 ~ 2027.01.01'},
@@ -557,6 +562,20 @@ if(!S.plainTrim){S.plainTrim=1;S.templates.forEach(t=>{if(t.preset!=='thumb')ret
  const old=g=>g&&g.x===130&&g.y===120&&g.w===740&&g.h===740&&(+g.iscale||1)===1&&!+g.ix&&!+g.iy;
  if(t.noPrice&&e.norm){if(old(e))Object.assign(e,{...GDEF,...PLAIN_PROD});else Object.assign(e,{trim:true,avoid:true})}
  else if(e.plain){if(old(e.plain))e.plain={...PLAIN_PROD};else Object.assign(e.plain,{trim:true,avoid:true})}})})}
+// 사은품 1개 → 3개까지 (사은품명·사은품이미지 → 사은품1_이름·사은품1_이미지), 별도혜택 3칸, 적립 있으면 '최종 혜택가'
+if(!S.giftMulti){S.giftMulti=1;
+ const RN={'사은품명':'사은품1_이름','사은품이미지':'사은품1_이미지'};
+ for(const m of Object.values(S.maps||{}))for(const o of [m.cols,m.fixed])if(o)for(const k of Object.keys(o))if(RN[k]){o[RN[k]]=o[k];delete o[k]}
+ S.templates.forEach(t=>{t.els.forEach(e=>{
+  for(const k of ['text','text2','suffix','cap','badge','label','value','alt'])if(typeof e[k]==='string')e[k]=e[k].replace(/\{사은품이미지\}/g,'{사은품1_이미지}');
+  if(e.type==='image'&&e.src==='field'&&(e.field==='사은품이미지'||e.card)){e.field='사은품1_이미지';e.altField='사은품1_이름';
+   if(e.card){if(/사은품(명|이미지)/.test(e.showIf||''))e.showIf='';if(e.badgeMulti===undefined)e.badgeMulti='사은품 {n}종 증정'}
+   else if(e.group==='사은품'||/사은품/.test(e.name))e.gifts=true}
+  if(t.preset==='intro'){
+   if(e.type==='text'&&e.text==='+ 사은품 증정')e.text='+ 사은품{사은품종} 증정';
+   if(e.type==='text'&&e.text==='{사은품명}'){if(e.x===100&&e.w===440)e.w=340;if(e.two===undefined)e.two=true}
+   if(e.type==='text'&&e.text==='최종 결제가'&&e.text2===undefined){e.text2='최종 혜택가';e.if2=BEN_IF}}});
+  t.els.filter(isBenList).forEach(L=>{if(L.n<3)addSlot(t,L)})})}
 let sheets=JSON.parse(JSON.stringify(SAMPLE)),usingSample=true,fromUpl=new Set(),rowIdx={},sel=null,boxes=[];
 const imgs=new Map();       // 업로드한 상품 이미지: 소문자 파일명 → objectURL
 const imgCache=new Map();
@@ -576,7 +595,9 @@ const fmtNum=n=>Math.round(n).toLocaleString('ko-KR');
 function extraSum(row){let s=0;for(let i=1;i<=9;i++)s+=toNum(row[`별도혜택${i}_금액`]);return s}
 function computedFinal(row){let s=toNum(row['판매가']);for(let i=1;i<=9;i++)s-=toNum(row[`할인${i}_금액`]);return s}
 function val(row,k){
- k=k.trim();let v=row[k];
+ k=k.trim();
+ if(/^사은품(명|수|종)$/.test(k)){const g=giftsOf(row),ns=g.map(x=>x.name).filter(Boolean);return k==='사은품명'?ns.join(' + '):k==='사은품수'?(g.length?String(g.length):''):(g.length>1?` ${g.length}종`:'')}
+ let v=row[k];
  if((v==null||v==='')&&k==='최종가'&&row['판매가'])return fmtNum(computedFinal(row));
  if(v==null)v='';
  v=String(v).trim();
@@ -589,14 +610,15 @@ function val(row,k){
 const fill=(s,row)=>String(s??'').replace(/\{([^{}]+)\}/g,(m,k,off,str)=>{const v=val(row,k);return str[off+m.length]==='%'?v.replace(/%$/,''):v});
 const hasPh=s=>/\{[^{}]+\}/.test(s||'');
 function fieldsOf(t){
- const set=new Set(),add=s=>{for(const m of String(s||'').matchAll(/\{([^{}]+)\}/g))set.add(m[1].trim())};
+ const set=new Set(),VIRT=/^사은품(명|수|종)$/,addG=()=>{for(let i=1;i<=GIFT_N;i++){set.add(`사은품${i}_이름`);set.add(`사은품${i}_이미지`)}},
+  one=k=>{k=String(k??'').trim();if(!k)return;if(VIRT.test(k))addG();else set.add(k)},add=s=>{for(const m of String(s||'').matchAll(/\{([^{}]+)\}/g))one(m[1])};
  add(t.file);
  for(const e of t.els){
-  if(e.type==='text'){add(e.text);add(e.suffix)}
-  if(e.type==='image'&&e.src==='field'&&e.field){set.add(e.field);if(e.altField)set.add(e.altField)}
-  if(e.type==='image'&&e.card){add(e.cap);add(e.badge)}
+  if(e.type==='text'){add(e.text);add(e.suffix);add(e.text2);String(e.if2||'').split('|').forEach(one)}
+  if(e.type==='image'&&e.src==='field'){if(isGiftEl(e))addG();else if(e.field){set.add(e.field);if(e.altField)one(e.altField)}}
+  if(e.type==='image'&&e.card){add(e.cap);add(e.badge);add(String(e.badgeMulti||'').replace(/\{n\}/g,''))}
   if(e.type==='list')for(let i=1;i<=e.n;i++){add(String(e.label).replace(/#/g,i));add(String(e.value).replace(/#/g,i));if(e.alt)add(String(e.alt).replace(/#/g,i))}
-  if(e.showIf)String(e.showIf).split('|').map(x=>x.trim()).filter(Boolean).forEach(f=>set.add(f));
+  if(e.showIf)String(e.showIf).split('|').forEach(one);
  }
  return [...set];
 }
@@ -614,6 +636,7 @@ let imgNorm=new Map();
 function rebuildImgNorm(){imgNorm=new Map();for(const k of imgs.keys())imgNorm.set(nrm(baseName(k)),k);
  for(const k of imgs.keys()){const c=nrm(baseName(k).replace(/\s*\(\d+\)$/,''));if(!imgNorm.has(c))imgNorm.set(c,k)}}   // 'HD600 (1).jpg' 같은 복사본도
 function imgKeyFor(row,e){
+ if(isGiftEl(e)){const g=giftsOf(row)[0];return g?giftImgKey(g):null}
  if(e.fallbackModel!==false&&row['모델명']){const m=S.imgMap[nrm(row['모델명'])];if(m&&imgs.has(m))return m}
  const gName=e.altField?String(row[e.altField]??'').trim():'',gOk=gName&&!zeroish(gName);
  if(e.altField&&zeroish(e.field?row[e.field]:''))return gOk?giftKey(gName):null;
@@ -658,6 +681,12 @@ async function drawText(ctx,e,str,suf){
  }
  let s=e.size,ss=e.suffixSize||s*.5;
  setF(s);let mw=ctx.measureText(str).width;setF(ss);let sw=suf?ctx.measureText(suf).width:0;
+ if(e.two&&!suf&&mw>e.w){   // 한 줄로는 글자가 많이 작아지면 두 줄로 (예: 사은품 3개 이름)
+  const sep=str.includes(' + ')?' + ':' ',parts=str.split(sep),s1=e.size*e.w/mw;let best=null;setF(e.size);
+  for(let i=1;i<parts.length;i++){const a=parts.slice(0,i).join(sep)+(sep===' + '?' +':''),b=parts.slice(i).join(sep),w=Math.max(ctx.measureText(a).width,ctx.measureText(b).width),s2=Math.min(e.size,e.size*e.w/w,e.h/2.36);if(!best||s2>best.s)best={s:s2,l:[a,b]}}
+  if(best&&best.s>s1*1.25){setF(best.s);ctx.textBaseline='middle';const lh=best.s*1.18,top=e.y+e.h/2-lh/2;
+   best.l.forEach((l,i)=>{const lw=ctx.measureText(l).width,x=e.align==='right'?e.x+e.w-lw:e.align==='center'?e.x+(e.w-lw)/2:e.x;ctx.fillText(l,x,top+i*lh)});return}
+  setF(s)}
  if(mw+sw>e.w&&mw+sw>0){const k=e.w/(mw+sw);s*=k;ss*=k;mw*=k;sw*=k}
  const tot=mw+sw,x=e.align==='right'?e.x+e.w-tot:e.align==='center'?e.x+(e.w-tot)/2:e.x;
  const base=e.y+e.h/2+s*.36;
@@ -670,7 +699,18 @@ function listItems(e,row){const items=[],ex=String(e.exclude||'').split(/[,，]/
   let v=fill(String(e.value).replace(/#/g,i),row).trim();
   if(zeroish(v)&&e.alt){const a=fill(String(e.alt).replace(/#/g,i),row).trim();if(!zeroish(a))v=a+(e.altSuffix||'')}
   if(!zeroish(v))items.push({v,l})}return items}
-const hiddenBy=(e,row)=>{const k=String(e.showIf||'').trim();return !!k&&k.split('|').every(f=>!f.trim()||zeroish(val(row,f)))};
+const splitGifts=v=>{v=String(v??'').trim();if(!v||zeroish(v))return[];return v.split(/\s*(?:\+|,(?!\d)|(?<!\d),|，|·|&|\n|\s및\s|\s\/\s|\/(?!\d))\s*/).map(x=>x.trim()).filter(x=>x&&!zeroish(x))};
+function giftsOf(row){
+ const out=[],cell=k=>{const v=String(row[k]??'').trim();return zeroish(v)?'':v};
+ for(let i=1;i<=GIFT_N;i++){const n=cell(`사은품${i}_이름`),m=cell(`사은품${i}_이미지`);if(n||m)out.push({name:n,img:m})}
+ if(!out.length){const n=cell('사은품명'),m=cell('사은품이미지');if(n||m)out.push({name:n,img:m})}
+ if(out.length===1){const ns=splitGifts(out[0].name),ms=splitGifts(out[0].img);
+  if(ns.length>1||ms.length>1){const k=Math.min(GIFT_N,Math.max(ns.length,ms.length));return [...Array(k)].map((_,i)=>({name:ns[i]||'',img:ms[i]||''}))}}
+ return out.slice(0,GIFT_N);
+}
+const giftImgKey=g=>(g.img&&giftKey(g.img))||(g.name&&giftKey(g.name))||null;
+const isGiftEl=e=>e.type==='image'&&e.src==='field'&&!!(e.card||e.gifts);
+const hiddenBy=(e,row)=>{if(e.card&&!giftsOf(row).length)return true;const k=String(e.showIf||'').trim();return !!k&&k.split('|').every(f=>!f.trim()||zeroish(val(row,f)))};
 /* 0이거나 빈 줄이 빠진 만큼: 목록 아래 요소는 위로, 목록을 감싼 바탕은 짧게, 이미지 세로도 줄임 */
 function layout(t,row){
  const els=t.els.map(e=>({...e}));let H=+t.h,cut=0;
@@ -723,44 +763,62 @@ function giftIcon(ctx,x,y,w,h,color){
  ctx.restore();
 }
 /* 사은품 카드: 위 라벨 · 사진(없으면 아이콘) · 이름(두 줄까지, 길면 글자를 줄이고 그래도 길면 …) */
-async function drawGiftCard(ctx,e,row,im,editor,box){
- const R=radii(e.r),bw=+e.boxSw||0,pad=+e.pad||0;
- const btxt=fill(e.badge||'',row).trim(),bs=+e.badgeSize||22,bh=btxt?Math.round(bs*1.8):0;
- const ctxt=fill(e.cap||'',row).trim(),cs=+e.capSize||24,cl=Math.max(1,+e.capLines||2),capH=ctxt?Math.round(cs*1.22*cl):0;
- ctx.save();ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=12;ctx.shadowOffsetY=3;rr(ctx,e.x,e.y,e.w,e.h,R);ctx.fillStyle=e.boxBg||'#FFFFFF';ctx.fill();ctx.restore();
- const ax=e.x+pad,aw=Math.max(1,e.w-2*pad),ay=e.y+Math.max(pad,bh?bh/2+6:pad),ah=Math.max(1,e.y+e.h-pad-(capH?capH+4:0)-ay);
- if(im){
-  const tb=e.trim?trimOf(im):{sx:0,sy:0,sw:im.width,sh:im.height};
-  const base=e.fit==='cover'?Math.max(aw/tb.sw,ah/tb.sh):Math.min(aw/tb.sw,ah/tb.sh),k=base*(+e.iscale||1);
-  const w=tb.sw*k,h=tb.sh*k,x=ax+(aw-w)/2+(+e.ix||0),y=ay+(ah-h)/2+(+e.iy||0);
-  ctx.save();rr(ctx,ax,ay,aw,ah,6);ctx.clip();ctx.drawImage(im,tb.sx,tb.sy,tb.sw,tb.sh,x,y,w,h);ctx.restore();
-  box.img={x,y,w,h,base,nw:tb.sw,nh:tb.sh,src:tb,ins:pad,insX:ax-e.x,insY:ay-e.y,iw:aw,ih:ah,clip:{x:ax,y:ay,w:aw,h:ah}};
- }else{
-  if(e.icon!==false)giftIcon(ctx,ax,ay,aw,ah,e.iconColor||e.badgeBg||'#4F46E5');
-  if(editor){ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(ax+1,ay+1,aw-2,ah-2);ctx.restore()}
+const giftGeom=(e,n)=>{const grow=n>=3?Math.round(+e.h*.3):0;return {x:+e.x,y:+e.y-grow,w:+e.w,h:+e.h+grow}};   // 3개면 위로 늘어나요
+async function drawGiftCard(ctx,e,row,editor,box){
+ const gs=giftsOf(row),n=gs.length;if(!n)return;
+ const G=giftGeom(e,n),R=radii(e.r),bw=+e.boxSw||0,pad=+e.pad||0;Object.assign(box,{x:G.x,y:G.y,w:G.w,h:G.h});
+ const btxt=fill(n>1?String(e.badgeMulti||'사은품 {n}종 증정').replace(/\{n\}/g,n):(e.badge||''),row).trim(),bs=+e.badgeSize||22,bh=btxt?Math.round(bs*1.8):0;
+ const cs=+e.capSize||24,font=e.capFont||'Pretendard',wt=+e.capWeight||700,fam=`"${font}", Pretendard, sans-serif`;
+ const names=n>1?gs.map((g,i)=>(i?'+ ':'')+(g.name||'사은품')):[fill(e.cap||'',row).trim()].filter(Boolean);
+ const cl=n>1?n:Math.max(1,+e.capLines||2),csz=n>1?Math.round(cs*.84):cs,capH=names.length?Math.round(csz*1.22*cl):0;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=12;ctx.shadowOffsetY=3;rr(ctx,G.x,G.y,G.w,G.h,R);ctx.fillStyle=e.boxBg||'#FFFFFF';ctx.fill();ctx.restore();
+ const ax=G.x+pad,aw=Math.max(1,G.w-2*pad),ay=G.y+Math.max(pad,bh?bh/2+6:pad),ah=Math.max(1,G.y+G.h-pad-(capH?capH+4:0)-ay);
+ const gx=14,gy=10,cw=(aw-gx)/2,ch=(ah-gy)/2;
+ const cells=n===1?[{x:ax,y:ay,w:aw,h:ah}]:n===2?[{x:ax,y:ay,w:cw,h:ah},{x:ax+cw+gx,y:ay,w:cw,h:ah}]:[{x:ax,y:ay,w:cw,h:ch},{x:ax+cw+gx,y:ay,w:cw,h:ch},{x:ax+(aw-cw)/2,y:ay+ch+gy,w:cw,h:ch}];
+ for(let i=0;i<n;i++){const c=cells[i],k=giftImgKey(gs[i]),im=k?await getImg(imgs.get(k)):null;
+  if(im){const tb=e.trim?trimOf(im):{sx:0,sy:0,sw:im.width,sh:im.height},one=n===1;
+   const base=e.fit==='cover'?Math.max(c.w/tb.sw,c.h/tb.sh):Math.min(c.w/tb.sw,c.h/tb.sh),kk=base*(one?(+e.iscale||1):1);
+   const w=tb.sw*kk,h=tb.sh*kk,x=c.x+(c.w-w)/2+(one?(+e.ix||0):0),y=c.y+(c.h-h)/2+(one?(+e.iy||0):0);
+   ctx.save();rr(ctx,c.x,c.y,c.w,c.h,6);ctx.clip();ctx.drawImage(im,tb.sx,tb.sy,tb.sw,tb.sh,x,y,w,h);ctx.restore();
+   if(one)box.img={x,y,w,h,base,nw:tb.sw,nh:tb.sh,src:tb,ins:pad,insX:c.x-e.x,insY:c.y-e.y,iw:c.w,ih:c.h,clip:{...c}};
+  }else{if(e.icon!==false)giftIcon(ctx,c.x,c.y,c.w,c.h,e.iconColor||e.badgeBg||'#4F46E5');
+   if(editor){ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(c.x+1,c.y+1,c.w-2,c.h-2);ctx.restore()}}
  }
- if(bw>0){ctx.save();rr(ctx,e.x+bw/2,e.y+bw/2,e.w-bw,e.h-bw,typeof R==='number'?Math.max(0,R-bw/2):R);ctx.lineWidth=bw;ctx.strokeStyle=e.boxStroke||'#C8C7E6';ctx.stroke();ctx.restore()}
- if(ctxt){
-  const font=e.capFont||'Pretendard',wt=+e.capWeight||700,fam=`"${font}", Pretendard, sans-serif`,W=t=>ctx.measureText(t).width;
-  await ensureFont(font);await useFont(`${wt} 40px ${fam}`,ctxt);
-  const split=()=>{if(W(ctxt)<=aw)return [ctxt];if(cl<2)return null;const ws=ctxt.split(/\s+/);let best=null;
-   for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' ');if(W(a)<=aw&&W(b)<=aw){const d=Math.abs(W(a)-W(b));if(!best||d<best.d)best={d,l:[a,b]}}}
-   return best&&best.l};
-  let sz=cs,lines=null;for(;sz>=cs*.72;sz-=1){ctx.font=`${wt} ${sz}px ${fam}`;lines=split();if(lines)break}
-  if(!lines){sz=Math.round(cs*.72);ctx.font=`${wt} ${sz}px ${fam}`;lines=[];let cur='';
-   for(const ch of ctxt){if(W(cur+ch)>aw&&cur){lines.push(cur);cur=ch.trimStart()}else cur+=ch}lines.push(cur);
-   if(lines.length>cl){lines=lines.slice(0,cl);let l=lines[cl-1];while(l&&W(l+'…')>aw)l=l.slice(0,-1);lines[cl-1]=l+'…'}}
-  const lh=sz*1.22,ty=e.y+e.h-pad-capH+(capH-lines.length*lh)/2;
+ if(n===2){const r0=Math.min(13,cw*.16),px=ax+cw+gx/2,py=ay+ah/2,t0=r0*.3,l0=r0*.58;
+  ctx.save();ctx.beginPath();ctx.arc(px,py,r0,0,Math.PI*2);ctx.fillStyle=e.badgeBg||'#4F46E5';ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(px-l0,py-t0/2,2*l0,t0);ctx.fillRect(px-t0/2,py-l0,t0,2*l0);ctx.restore()}
+ if(bw>0){ctx.save();rr(ctx,G.x+bw/2,G.y+bw/2,G.w-bw,G.h-bw,typeof R==='number'?Math.max(0,R-bw/2):R);ctx.lineWidth=bw;ctx.strokeStyle=e.boxStroke||'#C8C7E6';ctx.stroke();ctx.restore()}
+ if(names.length){
+  await ensureFont(font);await useFont(`${wt} 40px ${fam}`,names.join(''));const W=t=>ctx.measureText(t).width;let lines=null,sz=csz;
+  if(n===1){const ctxt=names[0];
+   const split=()=>{if(W(ctxt)<=aw)return [ctxt];if(cl<2)return null;const ws=ctxt.split(/\s+/);let best=null;
+    for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' ');if(W(a)<=aw&&W(b)<=aw){const d=Math.abs(W(a)-W(b));if(!best||d<best.d)best={d,l:[a,b]}}}
+    return best&&best.l};
+   for(;sz>=csz*.72;sz-=1){ctx.font=`${wt} ${sz}px ${fam}`;lines=split();if(lines)break}
+   if(!lines){sz=Math.round(csz*.72);ctx.font=`${wt} ${sz}px ${fam}`;lines=[];let cur='';
+    for(const ch of ctxt){if(W(cur+ch)>aw&&cur){lines.push(cur);cur=ch.trimStart()}else cur+=ch}lines.push(cur);
+    if(lines.length>cl){lines=lines.slice(0,cl);let l=lines[cl-1];while(l&&W(l+'…')>aw)l=l.slice(0,-1);lines[cl-1]=l+'…'}}
+  }else{for(;sz>=csz*.6;sz-=1){ctx.font=`${wt} ${sz}px ${fam}`;if(names.every(l=>W(l)<=aw))break}
+   ctx.font=`${wt} ${sz}px ${fam}`;lines=names.map(l=>{if(W(l)<=aw)return l;let t=l;while(t&&W(t+'…')>aw)t=t.slice(0,-1);return t+'…'})}
+  const lh=sz*1.22,ty=G.y+G.h-pad-capH+(capH-lines.length*lh)/2;
   ctx.fillStyle=e.capColor||'#222222';ctx.textAlign='center';ctx.textBaseline='middle';
   lines.forEach((l,i)=>ctx.fillText(l,ax+aw/2,ty+lh*(i+.5)+sz*.04));ctx.textAlign='left';
  }
  if(btxt){
-  const fam='Pretendard, sans-serif';await useFont(`800 40px ${fam}`,btxt);ctx.font=`800 ${bs}px ${fam}`;
-  const tw=ctx.measureText(btxt).width,pw=Math.min(e.w-8,tw+bs*1.6),cx0=e.x+e.w/2,py=e.y-bh/2;
-  if(tw>pw-bs*.9)ctx.font=`800 ${bs*(pw-bs*.9)/tw}px ${fam}`;
+  const bf='Pretendard, sans-serif';await useFont(`800 40px ${bf}`,btxt);ctx.font=`800 ${bs}px ${bf}`;
+  const tw=ctx.measureText(btxt).width,pw=Math.min(G.w-8,tw+bs*1.6),cx0=G.x+G.w/2,py=G.y-bh/2;
+  if(tw>pw-bs*.9)ctx.font=`800 ${bs*(pw-bs*.9)/tw}px ${bf}`;
   ctx.save();ctx.shadowColor='rgba(0,0,0,.14)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;rr(ctx,cx0-pw/2,py,pw,bh,bh/2);ctx.fillStyle=e.badgeBg||'#4F46E5';ctx.fill();ctx.restore();
   ctx.fillStyle=e.badgeColor||'#FFFFFF';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(btxt,cx0,py+bh/2+bs*.05);ctx.textAlign='left';
  }
+}
+/* 인트로처럼 사진 칸 하나에 사은품이 여러 개면: 오른쪽부터 정사각형 칸으로 나란히 (칸 왼쪽으로 조금 넓어져요) */
+async function drawGiftRow(ctx,e,row,editor,box){
+ const gs=giftsOf(row),n=gs.length,gap=12,maxW=+e.w+(e.multiGrow??150),R=radii(e.r);
+ const sz=Math.min(+e.h,(maxW-(n-1)*gap)/n),tw=n*sz+(n-1)*gap,x0=e.x+e.w-tw,y0=e.y+(e.h-sz)/2;Object.assign(box,{x:x0,w:tw});
+ for(let i=0;i<n;i++){const cx=x0+i*(sz+gap),k=giftImgKey(gs[i]),im=k?await getImg(imgs.get(k)):null;
+  if(im){const tb=e.trim?trimOf(im):{sx:0,sy:0,sw:im.width,sh:im.height},kk=Math.min(sz/tb.sw,sz/tb.sh),w=tb.sw*kk,h=tb.sh*kk;
+   ctx.save();rr(ctx,cx,y0,sz,sz,R);ctx.clip();ctx.drawImage(im,tb.sx,tb.sy,tb.sw,tb.sh,cx+(sz-w)/2,y0+(sz-h)/2,w,h);ctx.restore()}
+  else{if(e.icon)giftIcon(ctx,cx,y0,sz,sz,e.iconColor||'#4F46E5');if(editor){ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#9AA3AE';ctx.lineWidth=2;ctx.strokeRect(cx+1,y0+1,sz-2,sz-2);ctx.restore()}}}
 }
 /* 사진의 흰(또는 투명) 여백을 빼고 실제 물건이 있는 부분만 (이미지마다 한 번 계산) */
 const trimCache=new WeakMap();
@@ -809,7 +867,9 @@ async function render(cvs,t,row,editor){
    ctx.strokeStyle=e.color;ctx.lineWidth=+e.sw||1;ctx.setLineDash(String(e.dash||'').split(/[ ,]+/).map(Number).filter(n=>n>0));
    ctx.beginPath();ctx.moveTo(e.x,e.y+.5);ctx.lineTo(e.x+e.w,e.y+.5);ctx.stroke();box.y-=6;box.h=12;
   }else if(e.type==='image'&&e.card){
-   await drawGiftCard(ctx,e,row,await getImg(imgUrl(e,row)),editor,box);
+   await drawGiftCard(ctx,e,row,editor,box);
+  }else if(e.type==='image'&&e.gifts&&giftsOf(row).length>1){
+   await drawGiftRow(ctx,e,row,editor,box);
   }else if(e.type==='image'){
    const im=await getImg(imgUrl(e,row));
    const bw=+e.boxSw||0,ins=bw+(+e.pad||0),R=radii(e.r),iw=Math.max(1,e.w-2*ins),ih=Math.max(1,e.h-2*ins);
@@ -817,7 +877,7 @@ async function render(cvs,t,row,editor){
    if(im){
     const tb=e.trim?trimOf(im):{sx:0,sy:0,sw:im.width,sh:im.height},F={x:e.x+ins,y:e.y+ins,w:iw,h:ih};
     let A=F;if(e.avoid&&e.fit!=='cover'){const c=L.els.find(x=>x.card&&!x.off&&!hiddenBy(x,row)&&!(t.noPrice&&x.promo));
-     if(c){const m=14,ov=fill(c.badge||'',row).trim()?Math.round((+c.badgeSize||22)*.9):0;A=avoidArea(F,tb,{x:c.x-m,y:c.y-ov-m,w:c.w+2*m,h:c.h+ov+2*m})}}
+     if(c){const m=14,G=giftGeom(c,giftsOf(row).length),ov=String(c.badge||c.badgeMulti||'').trim()?Math.round((+c.badgeSize||22)*.9):0;A=avoidArea(F,tb,{x:G.x-m,y:G.y-ov-m,w:G.w+2*m,h:G.h+ov+2*m})}}
     const base=e.fit==='cover'?Math.max(A.w/tb.sw,A.h/tb.sh):Math.min(A.w/tb.sw,A.h/tb.sh),k=base*(+e.iscale||1);
     const w=tb.sw*k,h=tb.sh*k,x=A.x+(A.w-w)/2+(+e.ix||0),y=A.y+(A.h-h)/2+(+e.iy||0);
     ctx.save();rr(ctx,e.x+ins,e.y+ins,iw,ih,typeof R==='number'?Math.max(0,R-ins):R);ctx.clip();ctx.drawImage(im,tb.sx,tb.sy,tb.sw,tb.sh,x,y,w,h);ctx.restore();
@@ -832,7 +892,7 @@ async function render(cvs,t,row,editor){
    if(bw>0){ctx.save();rr(ctx,e.x+bw/2,e.y+bw/2,e.w-bw,e.h-bw,typeof R==='number'?Math.max(0,R-bw/2):R);ctx.lineWidth=bw;ctx.strokeStyle=e.boxStroke||'#C8C7E6';ctx.setLineDash([]);ctx.stroke();ctx.restore()}
    if(e.plus){const S0=48,px=e.x-20,py=e.y-20;ctx.save();ctx.beginPath();ctx.arc(px+S0/2,py+S0/2,S0/2,0,Math.PI*2);ctx.fillStyle=e.plusColor||'#4F46E5';ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(px+9.6,py+20.7,28.8,6.6);ctx.fillRect(px+20.7,py+9.6,6.6,28.8);ctx.restore()}
   }else if(e.type==='text'){
-   const s=fill(e.text,row);
+   const alt=e.text2&&String(e.if2||'').split('|').some(f=>f.trim()&&!zeroish(val(row,f))),s=fill(alt?e.text2:e.text,row);
    if(!(e.hide&&hasPh(e.text)&&zeroish(s)))await drawText(ctx,e,s,s.trim()?fill(e.suffix,row):'');
   }else if(e.type==='list'){
    const items=listItems(e,row);
@@ -1094,18 +1154,18 @@ const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|상품이미지|부제|기간|사
 function neededBySheet(){
  const by={},g=globalsObj();
  for(const t of S.templates){const s=(by[t.sheet]=by[t.sheet]||new Set());fieldsOf(t).filter(f=>!(f in g)).forEach(f=>s.add(f))}
- const rank=f=>{if(f==='모델명')return 0;if(f==='상품명')return 1;if(f==='판매가')return 2;const m=f.match(/^할인(\d+)_(이름|금액|율\/정액|율)$/);if(m)return 3+ +m[1]+({이름:.1,금액:.2,'율/정액':.3,율:.3})[m[2]];{const b=f.match(/^별도혜택(\d+)_(이름|금액)$/);if(b)return 30+ +b[1]+({이름:.1,금액:.2})[b[2]]}if(f==='최종가')return 50;if(f==='사은품명')return 55;if(f==='사은품이미지')return 56;if(f==='상품이미지')return 60;return 100};
+ const rank=f=>{if(f==='모델명')return 0;if(f==='상품명')return 1;if(f==='판매가')return 2;const m=f.match(/^할인(\d+)_(이름|금액|율\/정액|율)$/);if(m)return 3+ +m[1]+({이름:.1,금액:.2,'율/정액':.3,율:.3})[m[2]];{const b=f.match(/^별도혜택(\d+)_(이름|금액)$/);if(b)return 30+ +b[1]+({이름:.1,금액:.2})[b[2]]}if(f==='최종가')return 50;{const g=f.match(/^사은품(\d+)_(이름|이미지)$/);if(g)return 54+ +g[1]+({이름:.1,이미지:.2})[g[2]]}if(f==='상품이미지')return 60;return 100};
  return Object.fromEntries(Object.entries(by).map(([k,s])=>[k,[...s].map((f,i)=>[f,rank(f)+i/1000]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]));
 }
 const tplsOfSheet=sh=>S.templates.filter(t=>t.sheet===sh).map(t=>t.name).join(', ');
 
 /* ---------- 엑셀 양식 팝업 ---------- */
 // 열 묶음 색 (팝업 미리보기와 엑셀 파일에 똑같이 써요)
-const GCOL={기본:'343A40',할인:['E64980','C2255C'],별도혜택:['2F9E44','2B8A3E'],최종가:'E8590C',사은품:'7048E8',이미지:'1C7ED6',공지:'1864AB',기타:'495057'};
-const GNAME={기본:'기본 정보',할인:'할인 (1~4)',별도혜택:'별도혜택',최종가:'최종가',사은품:'사은품',이미지:'이미지 파일명',공지:'공지 내용',기타:'직접 추가한 열'};
+const GCOL={기본:'343A40',할인:['E64980','C2255C'],별도혜택:['2F9E44','2B8A3E'],최종가:'E8590C',사은품:['7048E8','5F3DC4'],이미지:'1C7ED6',공지:'1864AB',기타:'495057'};
+const GNAME={기본:'기본 정보',할인:'할인 (1~4)',별도혜택:'별도혜택',최종가:'최종가',사은품:'사은품 (1~3)',이미지:'이미지 파일명',공지:'공지 내용',기타:'직접 추가한 열'};
 function fgroup(f,sh){
  let m=f.match(/^할인(\d+)_/);if(m)return['할인',+m[1]];m=f.match(/^별도혜택(\d+)_/);if(m)return['별도혜택',+m[1]];
- if(f==='최종가')return['최종가'];if(/^사은품명$/.test(f))return['사은품'];if(/이미지$/.test(f))return['이미지'];
+ if(f==='최종가')return['최종가'];{const g=f.match(/^사은품(\d+)_/);if(g)return['사은품',+g[1]]}if(/이미지$/.test(f))return['이미지'];
  if(['모델명','상품명','판매가'].includes(f))return['기본'];if(['제목','부제','본문','기간'].includes(f))return['공지'];return['기타']}
 const gcolor=f=>{const [g,n]=fgroup(f),c=GCOL[g];return Array.isArray(c)?c[(n-1)%2]:c};
 const isReq=f=>!OPTRE.test(f);
@@ -1115,10 +1175,11 @@ function fdoc(f){
  let m=f.match(/^할인(\d+)_(이름|금액|율\/정액|율)$/);
  if(m)return({이름:['이미지에 보이는 할인 이름이에요.',DISC_EX[(+m[1]-1)%4]],금액:['할인 금액(원)이에요. 비우거나 0이면 이 할인 줄이 이미지에서 빠지고 아래 줄이 올라가요.','9,260'],'율/정액':['썸네일 쿠폰 칩에 크게 나오는 값이에요. 율이든 정액이든 숫자를 그대로 붙여 넣으세요. 100보다 작으면 %(8, 0.08, 8% → 8%), 100 이상이면 원(3000 → 3,000원)으로 보여요. 비우면 할인 금액이 나와요.','8 또는 3000'],율:['할인율이에요. 숫자를 그대로 붙여 넣으세요.','8']})[m[2]];
  m=f.match(/^별도혜택(\d+)_(이름|금액)$/);
- if(m)return({이름:['가격에서 빼지 않고 보여주기만 하는 혜택 이름이에요 (포토리뷰 적립, 포인트 등).','포토리뷰 적립'],금액:['혜택 금액(원)이에요. 비우거나 0이면 줄이 빠져요.','10,000']})[m[2]];
+ if(m)return({이름:['가격에서 빼지 않고 보여주기만 하는 혜택 이름이에요. 포토리뷰 적립, 한달사용 리뷰 적립, 슈퍼적립처럼 자유롭게 적어요. 하나라도 있으면 인트로의 "최종 결제가"가 "최종 혜택가"로 바뀌어요.',['포토리뷰 적립','한달사용 리뷰 적립','슈퍼적립'][(+m[1]-1)%3]],금액:['적립·혜택 금액(원)이에요. 비우거나 0이면 이 줄이 빠지고 아래 줄이 올라가요.',['10,000','5,000','3,000'][(+m[1]-1)%3]]})[m[2]];
+ m=f.match(/^사은품(\d+)_(이름|이미지)$/);
+ if(m)return({이름:['사은품 이름이에요. 3개까지 사은품1·2·3 칸에 적고, 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요. 비우면 사은품 칸이 안 나와요.',['전용 헤드폰 거치대','전용 파우치','USB-C 케이블'][(+m[1]-1)%3]],이미지:['사은품 이미지 파일명이에요. 비우면 사은품 이름과 같은 이름의 이미지를 찾고, 없으면 선물 아이콘이 들어가요. 확장자는 안 적어도 돼요.',['거치대','파우치','케이블'][(+m[1]-1)%3]]})[m[2]];
  return({모델명:['상품 이름이에요. 이미지에 크게 나오고, 상품 이미지 파일을 찾을 때도 써요.','HD600'],상품명:['상품의 긴 이름이에요.','젠하이저 HD 600'],
-  판매가:['정가(원)예요. 숫자만, 쉼표는 있어도 돼요.','389,000'],최종가:['최종 혜택가(원)예요. 비우면 판매가 − 할인 금액 합계로 자동 계산해요.','307,160'],
-  사은품명:['사은품 이름이에요. 적으면 썸네일·인트로에 사은품 칸이 생기고, 비우면 안 나와요.','전용 헤드폰 거치대'],사은품이미지:['사은품 이미지 파일명이에요. 확장자는 안 적어도 돼요. 비우면 사은품명과 같은 이름의 이미지를 찾고, 없으면 선물 아이콘이 들어가요.','거치대'],
+  판매가:['정가(원)예요. 숫자만, 쉼표는 있어도 돼요.','389,000'],최종가:['이미지에 가장 크게 나오는 최종 가격(원)이에요. 적립(별도혜택)까지 뺀 체감가를 적어도 돼요. 비어 있으면 판매가 − 할인 금액으로 계산해요.','297,160'],
   상품이미지:['상품 이미지 파일명이에요. 확장자(jpg·png)는 안 적어도 돼요. 비우면 모델명과 같은 이름의 파일을 찾아요.','HD600'],
   제목:['공지 제목이에요.','연말연시 배송 안내'],부제:['제목 아래 작은 글씨예요.','택배사 휴무로 출고가 잠시 멈춰요'],본문:['공지 내용이에요. 칸 안에서 줄을 바꾸려면 Alt+Enter를 누르세요.','12월 31일은 택배사 휴무로…'],기간:['기간이나 날짜예요.','2026.12.31 ~ 2027.01.01']})[f]||['템플릿에 {'+f+'}로 직접 추가한 열이에요.','']}
 const GUIDE_A2='· 3행부터 입력 ↓';
@@ -1140,7 +1201,8 @@ function openForm(){
    <li><b>율/정액</b>은 숫자를 그대로 붙여 넣으세요. 100보다 작으면 %(8 → 8%), 100 이상이면 원(3000 → 3,000원)으로 보여요. 썸네일 칩에는 즉시할인은 빼고 나와요.</li>
    <li><b>최종가</b>는 이미지에 크게 나오는 가격이라 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산하고, 올릴 때 몇 개가 비었는지 알려 드려요.</li>
    <li>이미지 파일명은 <b>확장자 없이</b> 적어도 돼요(HD600). jpg·png 어느 쪽이든 이름이 같으면 찾아요.</li>
-   <li><b>별도혜택</b>(포토리뷰 적립 등)은 이미지에 보여주기만 하고 자동 계산에서는 빠져요.</li>
+   <li><b>별도혜택</b>은 포토리뷰 적립·한달사용 리뷰 적립·슈퍼적립처럼 이름을 자유롭게 3개까지 적어요. 이미지에 보여주기만 하고 자동 계산에서는 빠져요. 하나라도 있으면 인트로의 "최종 결제가"가 <b>"최종 혜택가"</b>로 바뀌어요.</li>
+   <li><b>사은품</b>은 3개까지 사은품1·2·3 칸에 적어요. 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요. 이미지 칸은 비워도 사은품 이름으로 찾아요.</li>
    <li>엑셀에서 열 이름에 마우스를 올리면 설명이 떠요. 자세한 설명은 <b>사용법</b> 시트에 있어요. 쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요.</li>
   </ul>`};
  modal('엑셀 양식 받기',body(),`<label class="chk"><input type="checkbox" id="withEx" checked>예시 줄 넣기</label><span class="sp"></span><button class="btn" data-close>닫기</button><button class="btn pri" id="dlForm">양식 다운로드 (.xlsx)</button>`);
@@ -1162,7 +1224,7 @@ async function makeFormBlob(withEx){
   const ws=XLSX.utils.aoa_to_sheet([cols,cols.map((c,i)=>(isReq(c)?'필수':'비필수')+(i===0?' '+GUIDE_A2:'')),...ex]);ws['!cols']=cols.map(c=>({wch:Math.max(10,c.length*2+4)}));
   XLSX.utils.book_append_sheet(wb,ws,sh.slice(0,31));
  }
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['이미지 일괄 생성기 엑셀 양식'],[''],['· 1행 = 열 이름, 2행 = 필수/비필수 표시예요. 두 줄은 그대로 두고 3행부터 한 줄에 상품 하나씩 적어요.'],['· 할인#_금액이 비어 있는 줄은 이미지에서 자동으로 빠져요.'],['· 율/정액은 숫자를 그대로 붙여 넣어요 (100보다 작으면 %, 100 이상이면 원). 최종가는 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산해요.'],['· 노란 예시 줄은 지우고 쓰세요. 남겨 둬도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.'],['· 별도혜택(포토리뷰 적립 등)은 이미지에만 보이고 자동 계산에서는 빠져요.'],['· 상품이미지 칸에는 같이 올릴 이미지 파일명을 적어요. 확장자는 안 적어도 돼요 (예: HD600).']]),'사용법');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['이미지 일괄 생성기 엑셀 양식'],[''],['· 1행 = 열 이름, 2행 = 필수/비필수 표시예요. 두 줄은 그대로 두고 3행부터 한 줄에 상품 하나씩 적어요.'],['· 할인#_금액이 비어 있는 줄은 이미지에서 자동으로 빠져요.'],['· 율/정액은 숫자를 그대로 붙여 넣어요 (100보다 작으면 %, 100 이상이면 원). 최종가는 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산해요.'],['· 노란 예시 줄은 지우고 쓰세요. 남겨 둬도 내 상품이 한 줄이라도 있으면 올릴 때 알아서 빠져요.'],['· 별도혜택(포토리뷰·한달사용·슈퍼적립 등)은 이미지에만 보이고 자동 계산에서는 빠져요. 있으면 인트로 라벨이 "최종 혜택가"로 바뀌어요.'],['· 사은품은 3개까지 사은품1·2·3 칸에 적어요.'],['· 상품이미지 칸에는 같이 올릴 이미지 파일명을 적어요. 확장자는 안 적어도 돼요 (예: HD600).']]),'사용법');
  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]);
 }
 async function downloadForm(withEx){
@@ -1174,7 +1236,7 @@ async function buildStyledForm(by,withEx){
  const F='맑은 고딕',argb=h=>({argb:'FF'+h}),solid=h=>({type:'pattern',pattern:'solid',fgColor:argb(h)});
  const line={style:'thin',color:argb('DEE2E6')},box={top:line,left:line,bottom:line,right:line};
  const HW=t=>Math.ceil([...t].reduce((a,ch)=>a+(/[가-힣ㄱ-ㅎ]/.test(ch)?1.9:1.05),0)+2.4);
- const W=f=>Math.max(HW(f),({모델명:24,상품명:30,판매가:12,최종가:12,사은품명:20,사은품이미지:18,상품이미지:22,제목:26,부제:32,본문:60,기간:24})[f]||(/_이름$/.test(f)?15:/_율(\/정액)?$/.test(f)?13:/_금액$/.test(f)?12:12));
+ const W=f=>Math.max(HW(f),({모델명:24,상품명:30,판매가:12,최종가:12,상품이미지:22,제목:26,부제:32,본문:60,기간:24})[f]||(/^사은품\d+_이름$/.test(f)?20:/^사은품\d+_이미지$/.test(f)?16:/_이름$/.test(f)?15:/_율(\/정액)?$/.test(f)?13:/_금액$/.test(f)?12:12));
  const sheets=Object.entries(by);
  for(const [sh,cols] of sheets){
   const ws=wb.addWorksheet(sh.slice(0,31),{properties:{tabColor:argb(sh==='공지'?GCOL.공지:'E64980'),defaultRowHeight:20},views:[{state:'frozen',xSplit:1,ySplit:2,topLeftCell:'B3',activeCell:'A3'}]});
@@ -1213,9 +1275,9 @@ async function buildStyledForm(by,withEx){
   const dd=g.getCell('D'+r);dd.value=desc;dd.font={name:F,size:10,color:argb('333D4B')};dd.alignment={vertical:'middle',wrapText:true};r++};
  chip('FFE3E3','필수','꼭 채워야 하는 칸이에요.','C92A2A');chip('F1F3F5','비필수','비워도 되는 칸이에요. 할인 칸을 비우면 그 줄이 이미지에서 빠지고 이미지 높이가 줄어요.','868E96');chip('FFF9DB','예시 줄','보기용 줄이에요. 지우고 쓰세요. (남겨 둬도 내 상품이 있으면 알아서 빠져요)','495057');
  const used=[...new Set(sheets.flatMap(([,cols])=>cols.map(c=>fgroup(c)[0])))];
- used.forEach(k=>{const c=GCOL[k];chip(Array.isArray(c)?c[0]:c,GNAME[k],({기본:'상품 이름과 가격',할인:'할인 이름·금액·율/정액. 1~4번까지 넣을 수 있고, 쓰지 않는 번호는 비워 두세요. (번호마다 색이 번갈아 나와요)',별도혜택:'가격에서 빼지 않고 보여주기만 하는 혜택 (포토리뷰 적립 등)',최종가:'꼭 적기 (비면 판매가 − 할인으로 계산)',사은품:'사은품 이름',이미지:'같이 올릴 이미지 파일명',공지:'공지 이미지에 들어가는 글',기타:'템플릿에 직접 추가한 열'})[k])});r++;
+ used.forEach(k=>{const c=GCOL[k];chip(Array.isArray(c)?c[0]:c,GNAME[k],({기본:'상품 이름과 가격',할인:'할인 이름·금액·율/정액. 1~4번까지 넣을 수 있고, 쓰지 않는 번호는 비워 두세요. (번호마다 색이 번갈아 나와요)',별도혜택:'가격에서 빼지 않고 보여주기만 하는 혜택 (포토리뷰·한달사용·슈퍼적립 등, 3개까지)',최종가:'꼭 적기 (비면 판매가 − 할인으로 계산)',사은품:'사은품 이름·이미지 (3개까지)',이미지:'같이 올릴 이미지 파일명',공지:'공지 이미지에 들어가는 글',기타:'템플릿에 직접 추가한 열'})[k])});r++;
  head('규칙');
- ['· 금액은 원 단위 숫자로 적어요. 쉼표나 "원"이 붙어 있어도 읽어요.','· 율/정액은 숫자를 그대로 붙여 넣어요. 100보다 작으면 %(8, 0.08, 8% → 8%), 100 이상이면 원(3000 → 3,000원)으로 보여요.','· 썸네일 쿠폰 칩에는 즉시할인은 빼고 쿠폰·카드할인만 나와요. (인트로 가격표에는 모두 나와요)','· 최종가는 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산하지만, 쿠폰 최대 금액·끝자리 처리 때문에 실제와 다를 수 있어요.','· 별도혜택은 이미지에 보여주기만 하고 자동 계산에서는 빠져요.','· 이미지 파일명은 확장자 없이 적어도 돼요 (예: HD600). jpg·png 어느 쪽이든, 띄어쓰기·하이픈이 달라도(ACCENTUM OPEN = ACCENTUM-OPEN) 찾아요. 상품이미지를 비우면 모델명과 같은 이름의 파일을 찾아요.','· 시트 이름은 바꾸지 마세요. 사이트의 템플릿이 이 이름으로 시트를 찾아요.']
+ ['· 금액은 원 단위 숫자로 적어요. 쉼표나 "원"이 붙어 있어도 읽어요.','· 율/정액은 숫자를 그대로 붙여 넣어요. 100보다 작으면 %(8, 0.08, 8% → 8%), 100 이상이면 원(3000 → 3,000원)으로 보여요.','· 썸네일 쿠폰 칩에는 즉시할인은 빼고 쿠폰·카드할인만 나와요. (인트로 가격표에는 모두 나와요)','· 최종가는 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산하지만, 쿠폰 최대 금액·끝자리 처리 때문에 실제와 다를 수 있어요.','· 별도혜택(포토리뷰 적립·한달사용 리뷰 적립·슈퍼적립 등)은 이름을 자유롭게 적어요. 이미지에 보여주기만 하고 자동 계산에서는 빠져요. 하나라도 있으면 인트로의 "최종 결제가"가 "최종 혜택가"로 바뀌어요.','· 사은품은 3개까지 사은품1·2·3 칸에 적어요. 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요.','· 이미지 파일명은 확장자 없이 적어도 돼요 (예: HD600). jpg·png 어느 쪽이든, 띄어쓰기·하이픈이 달라도(ACCENTUM OPEN = ACCENTUM-OPEN) 찾아요. 상품이미지를 비우면 모델명과 같은 이름의 파일을 찾아요.','· 시트 이름은 바꾸지 마세요. 사이트의 템플릿이 이 이름으로 시트를 찾아요.']
   .forEach(t=>{put('B',t,{font:{name:F,size:10.5,color:argb('333D4B')}});g.mergeCells(`B${r}:E${r}`);r++});r++;
  head('열 설명');
  const th=['열 이름','필수','설명','예시'];['B','C','D','E'].forEach((c,i)=>{const cell=g.getCell(c+r);cell.value=th[i];cell.font={name:F,bold:true,size:10,color:argb('FFFFFF')};cell.fill=solid('191F28');cell.alignment={horizontal:'center',vertical:'middle'};cell.border=box});g.getRow(r).height=22;r++;
@@ -1235,13 +1297,16 @@ $('openForm').onclick=openForm;
 
 /* ---------- 엑셀 올리기: 머리행 찾기 + 열 연결 ---------- */
 const nrm=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[\s_\-.()\[\]:/]+/g,'');
-const ALIAS={모델명:['파일명','모델','품번','상품코드','모델코드','model','sku'],상품명:['제품명','상품이름','name'],판매가:['msrp','정상가','판매가격','소비자가','가격','price'],최종가:['체감혜택가','최종혜택가','최종가격','최종결제가','결제가','혜택가','최종'],상품이미지:['이미지','이미지파일','파일명','image'],제목:['공지제목','title'],본문:['내용','공지내용'],사은품명:['사은품','증정품','증정','gift'],사은품이미지:['사은품이미지파일','증정품이미지','사은품사진'],기간:['공지기간','일정']};
+const ALIAS={모델명:['파일명','모델','품번','상품코드','모델코드','model','sku'],상품명:['제품명','상품이름','name'],판매가:['msrp','정상가','판매가격','소비자가','가격','price'],최종가:['체감혜택가','최종혜택가','최종가격','최종결제가','결제가','혜택가','최종'],상품이미지:['이미지','이미지파일','파일명','image'],제목:['공지제목','title'],본문:['내용','공지내용'],기간:['공지기간','일정']};
 const KOR=['일','이','삼','사','오'];
 function aliasesOf(f){
  const a=[f,...(ALIAS[f]||[])],m=f.match(/^할인(\d+)_(.+)$/);
  if(m){const n=m[1],k=m[2],p=[`${n}차`,`${KOR[n-1]||n}차`,`할인${n}`];
   const suf=k==='금액'?['','금액','할인','할인금액']:/^율/.test(k)?['율','%','할인율','퍼센트','율정액','정액','할인율정액']:['명','이름','할인명'];
   p.forEach(x=>suf.forEach(s=>a.push(x+s)))}
+ const gm=f.match(/^사은품(\d+)_(이름|이미지)$/);
+ if(gm){const n=gm[1],one=n==='1';if(gm[2]==='이름')a.push(`사은품${n}`,`사은품명${n}`,`사은품${n}명`,`사은품${n}이름`,`증정품${n}`,...(one?['사은품명','사은품','사은품이름','증정품','증정','gift']:[]));
+  else a.push(`사은품이미지${n}`,`사은품${n}이미지`,`사은품${n}사진`,...(one?['사은품이미지','사은품이미지파일','증정품이미지','사은품사진']:[]))}
  const bm=f.match(/^별도혜택(\d+)_(.+)$/);
  if(bm){const n=bm[1],k=bm[2],base=[`혜택${n}`,`적립${n}`,`별도${n}`].concat(n==='1'?['적립','적립금','포인트','리뷰적립','별도혜택']:[]);
   const suf=k==='금액'?['','금액']:['명','이름'];base.forEach(x=>suf.forEach(s=>a.push(x+s)))}
@@ -1290,6 +1355,9 @@ function planFor(ts,maps){
  const cols={},taken=new Set();
  const fixed=m.sheet===sheet?{...(m.fixed||{})}:{};
  for(const f of need){const sv=m.sheet===sheet?m.cols?.[f]:undefined;cols[f]=sv!==undefined&&(sv===''||sv==='__fixed__'||headers.includes(sv))?sv:guessCol(f,headers,taken);if(cols[f]&&cols[f]!=='__fixed__')taken.add(cols[f])}
+ // 자동으로 맞춘 사은품 이름 열이 숫자뿐이면(예: 사은품 원가 열) 연결하지 않기
+ const numCol=h=>{const i=headers.indexOf(h);let n=0,c=0;for(let r=H.dataStart;r<Math.min(aoa.length,H.dataStart+300);r++){const v=String((aoa[r]||[])[i]??'').trim();if(!v)continue;c++;if(!isTxt(v))n++}return c>0&&n/c>=.6};
+ for(const f of need)if(/^사은품\d+_이름$/.test(f)&&cols[f]&&cols[f]!=='__fixed__'&&!(m.sheet===sheet&&m.cols&&m.cols[f]!==undefined)&&numCol(cols[f])){taken.delete(cols[f]);cols[f]=''}
  const real=need.filter(f=>cols[f]&&cols[f]!=='__fixed__'),minFill=Math.min(2,real.length||1);
  const key=['모델명','제목'].find(f=>cols[f]&&cols[f]!=='__fixed__');
  const rows=[],skipped={header:0,section:0,empty:0,nokey:0};let section='';
@@ -1336,7 +1404,7 @@ async function loadExcel(f){
   for(const n of wb.SheetNames){if(n==='사용법')continue;upl.sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',blankrows:true}).map(r=>r.map(v=>String(v??'').trim()));upl.merges[n]=wb.Sheets[n]['!merges']||[]}
   if(!Object.keys(upl.sheets).length)throw new Error('empty');
   const plans=buildSheets();renderUplStat(plans);renderAll();
-  const needFix=plans.some(p=>p.sheet&&(p.need.some(f=>!p.cols[f]&&!OPTRE.test(f))||((S.maps[p.ts]||{}).sheet!==p.sheet&&p.need.some(f=>p.cols[f]&&p.cols[f]!==f&&p.cols[f]!==f.replace('_율/정액','_율')))));
+  const needFix=plans.some(p=>p.sheet&&(p.need.some(f=>!p.cols[f]&&!OPTRE.test(f))||((S.maps[p.ts]||{}).sheet!==p.sheet&&p.need.some(f=>p.cols[f]&&p.cols[f]!==f&&p.cols[f]!==f.replace('_율/정액','_율')&&!({사은품1_이름:['사은품명'],사은품1_이미지:['사은품이미지']}[f]||[]).includes(p.cols[f])))));
   if(needFix)openMap(true);else toast(`엑셀을 불러왔어요 · ${plans.filter(p=>p.sheet).map(p=>`${p.ts} ${p.rows.length}행`+(p.skipped.example?` (예시 줄 ${p.skipped.example}줄 뺌)`:'')).join(' · ')}`);
  }catch(e){console.error(e);upl=null;toast('엑셀을 읽지 못했어요. 파일을 다시 확인해 주세요.')}
 }
@@ -1395,19 +1463,21 @@ const prodImgEl=t=>t.els.find(e=>e.type==='image'&&e.src==='field'&&e.fallbackMo
 function missingRows(t){const e=prodImgEl(t);if(!e)return[];return rowsFor(t).filter(r=>!findImg(r,e))}
 function missingImgs(){
  const miss=[];for(const t of S.templates){const ie=t.els.filter(e=>e.type==='image'&&e.src==='field'&&e.fallbackModel===false&&!e.off);if(!ie.length)continue;   // 상품 이미지는 따로 세요
-  rowsFor(t).forEach(r=>ie.forEach(e=>{if(hiddenBy(e,r))return;const nm=!zeroish(r[e.field])?r[e.field]:e.altField&&!zeroish(r[e.altField])?r[e.altField]:'';if(e.fallbackModel===false&&!nm)return;if(!findImg(r,e))miss.push(nm||r['모델명']||'?')}))}
+  rowsFor(t).forEach(r=>ie.forEach(e=>{if(hiddenBy(e,r))return;
+   if(isGiftEl(e)){giftsOf(r).forEach(g=>{if(!giftImgKey(g))miss.push(g.img||g.name)});return}
+   const nm=!zeroish(r[e.field])?r[e.field]:e.altField&&!zeroish(r[e.altField])?r[e.altField]:'';if(!nm)return;if(!findImg(r,e))miss.push(nm)}))}
  return [...new Set(miss)];
 }
 function missingGifts(){const out=new Map();
- for(const t of S.templates){const ge=t.els.filter(e=>e.type==='image'&&e.src==='field'&&e.altField&&!e.off);if(!ge.length)continue;
-  rowsFor(t).forEach(r=>ge.forEach(e=>{if(hiddenBy(e,r))return;const g=String(r[e.altField]??'').trim();if(!g||zeroish(g))return;if(!findImg(r,e))out.set(nrm(g),g)}))}
+ for(const t of S.templates){const ge=t.els.filter(e=>isGiftEl(e)&&!e.off);if(!ge.length)continue;
+  rowsFor(t).forEach(r=>{if(ge.every(e=>hiddenBy(e,r)))return;giftsOf(r).forEach(g=>{if(g.name&&!giftImgKey(g))out.set(nrm(g.name),g.name)})})}
  return [...out.values()];
 }
 function openFixGifts(){
  const title=()=>`이미지 못 찾은 사은품 (${missingGifts().length}개)`;
  const body=()=>{const miss=missingGifts();
   if(!miss.length)return '<p class="ok" style="margin:0">✓ 모든 사은품에 이미지가 연결됐어요.</p>';
-  return `<p class="muted" style="margin:0 0 10px">사은품명과 이름이 같은 이미지를 못 찾았어요. 추천 이미지를 누르면 연결되고, <b>한 번 연결하면 다음 엑셀에서도 같은 사은품명이면 자동으로 들어가요.</b> 연결하지 않으면 선물 아이콘이 들어가요.</p>`+
+  return `<p class="muted" style="margin:0 0 10px">사은품 이름과 같은 이름의 이미지를 못 찾았어요. 추천 이미지를 누르면 연결되고, <b>한 번 연결하면 다음 엑셀에서도 같은 사은품 이름이면 자동으로 들어가요.</b> 연결하지 않으면 선물 아이콘이 들어가요.</p>`+
   miss.map(g=>{const sg=suggestImgs(g);return `<div class="fixrow"><div class="fixname"><b>${esc(g)}</b><span class="muted">${sg.length?'추천':'비슷한 이미지 없음'}</span></div><div class="picks">${sg.map(x=>thumbBtn(x.k,`${baseName(x.k)} · ${Math.round(x.s*100)}%`,`data-set="${esc(g)}" data-k="${esc(x.k)}"`)).join('')}<button class="btn sm" data-browse="${esc(g)}">직접 고르기</button></div></div>`}).join('')};
  modal(title(),body(),`<span class="sp"></span><button class="btn pri" data-close>닫기</button>`);
  const refresh=()=>{$('mBody').innerHTML=body();$('mTitle').textContent=title();renderImgStat();draw()};
@@ -1503,12 +1573,12 @@ const POS=[['x','X 위치','num'],['y','Y 위치','num'],['w','가로','num'],['
 const COND=[['showIf','이 엑셀 열이 비거나 0이면 숨김','text'],['collapse','숨겨질 때 줄일 높이(px)','num'],['promo','‘가격·쿠폰 빼기’를 켜면 숨김','chk']];
 const SCHEMA={
  tpl:[['bg','배경색','color'],['w','가로(px)','num'],['h','세로(px)','num'],['file','파일명 규칙','text',1],['#','{열이름}을 쓰면 행마다 바뀌어요. 예: {모델명}_썸네일'],['#adv'],['name','탭 이름','text'],['sheet','엑셀 시트 이름','text'],['#fields','']],
- text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['font','폰트','font'],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
+ text:[['text','내용 ( {열이름} = 엑셀 값 )','area',1],['text2','아래 열에 값이 있으면 대신 쓸 글자','text',1],['if2','이 엑셀 열 중 하나라도 값이 있으면 ( | 로 여러 개)','text',1],['font','폰트','font'],['weight','굵기','sel',0,wOpts('font')],['size','글자 크기','num'],['color','색','color'],['align','정렬','sel',0,()=>[['left','왼쪽'],['center','가운데'],['right','오른쪽']]],['suffix','뒤에 붙는 글자 (예: 원)','text'],['suffixSize','붙는 글자 크기','num'],...POS,['#adv'],['name','레이어 이름','text',1],['ls','자간(px)','num'],['lh','줄 간격 배수','num'],['italic','기울임','chk'],['wrap','여러 줄 (줄바꿈)','chk'],['two','한 줄로는 너무 작아지면 두 줄로','chk'],['hide','값이 비거나 0이면 숨김','chk'],...COND,['#','가로 칸보다 길면 자동으로 글자를 줄여요.']],
  image:[['#mode'],...POS,['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['trim','사진의 흰 여백 잘라서 칸에 꽉 맞추기','chk'],['avoid','사은품 카드에 가리지 않게 피하기','chk'],['r','모서리 둥글기','text'],['#adv'],['name','레이어 이름','text',1],['src','이미지 출처','sel',1,()=>[['field','엑셀 열 (행마다 다른 이미지)'],['slot','공통 이미지 (로고·배너)']]],['field','이미지 파일명 열 (엑셀)','text'],['fallbackModel','비어 있으면 모델명으로 찾기','chk'],['slot','공통 이미지 자리 이름','text'],['boxBg','칸 바탕색','color'],['boxStroke','칸 테두리 색','color'],['boxSw','칸 테두리 두께','num'],['pad','칸 안쪽 여백','num'],['plus','왼쪽 위 + 표시','chk'],['altField','비어 있으면 이 열 값으로 이미지 찾기','text'],['icon','이미지가 없으면 선물 아이콘','chk'],...COND],
  giftCard:[['#mode'],['#s','사은품 이름'],['cap','이름 글자 ( {열이름} = 엑셀 값 )','text',1],['capFont','폰트','font'],['capWeight','굵기','sel',0,wOpts('capFont')],['capSize','크기','num'],['capColor','색','color'],
-  ['#s','위 라벨'],['badge','라벨 글자 (비우면 없음)','text',1],['badgeBg','라벨 바탕','color'],['badgeColor','라벨 글자색','color'],['badgeSize','라벨 글자 크기','num'],
+  ['#s','위 라벨'],['badge','라벨 글자 (비우면 없음)','text',1],['badgeMulti','사은품이 여러 개일 때 라벨 ( {n} = 개수 )','text',1],['badgeBg','라벨 바탕','color'],['badgeColor','라벨 글자색','color'],['badgeSize','라벨 글자 크기','num'],
   ['#s','카드'],['boxBg','카드 바탕','color'],['boxStroke','테두리 색','color'],['boxSw','테두리 두께','num'],...POS,['#adv'],['name','레이어 이름','text',1],['field','사은품 이미지 열 (엑셀)','text'],['altField','비어 있으면 이 열 값으로 이미지 찾기','text'],
-  ['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['pad','안쪽 여백','num'],['icon','사진이 없으면 선물 아이콘','chk'],['trim','사진의 흰 여백 잘라서 꽉 맞추기','chk'],...COND,['#','엑셀에 사은품명이나 사은품 이미지가 있는 상품에만 보여요. 사진은 사은품이미지 열에서, 비어 있으면 사은품명과 같은 이름의 이미지를 찾아요.']],
+  ['fit','맞춤','sel',0,()=>[['contain','전체 보이기'],['cover','꽉 채우기']]],['r','모서리 둥글기','text'],['pad','안쪽 여백','num'],['icon','사진이 없으면 선물 아이콘','chk'],['trim','사진의 흰 여백 잘라서 꽉 맞추기','chk'],...COND,['#','엑셀에 사은품이 있는 상품에만 보여요. 2개면 사진 두 장, 3개면 카드가 위로 커져서 세 장이 들어가요. 사진은 사은품 이미지 칸에서, 비어 있으면 사은품 이름과 같은 이름의 이미지를 찾아요.']],
  imageImg:[['#mode'],['iscale','이미지 확대(%)','pct'],['ix','좌우 위치','num'],['iy','상하 위치','num'],['#resetimg'],['#','미리보기에서 이미지를 끌면 칸 안에서 움직여요. 마우스 휠, 이미지 옆 막대의 슬라이더, 파란 모서리 점으로 확대·축소해요. 칸 밖으로 나간 부분(흐리게 보이는 곳)은 잘려요. Esc나 두 번 클릭으로 칸 이동으로 돌아가요. 상품 이미지처럼 행마다 바뀌는 이미지는 모든 상품에 같은 확대·위치가 적용돼요.']],
  rect:[['fill','채우기','color'],['stroke','테두리 색','color'],['sw','테두리 두께','num'],['r','모서리 (예: 12 / 0 34 0 0)','text'],...POS,['#adv'],['name','레이어 이름','text',1],...COND],
  line:[['color','색','color'],['sw','두께','num'],['dash','점선 패턴 (빈칸=실선)','text'],['x','X 위치','num'],['y','Y 위치','num'],['w','길이','num'],['#adv'],['name','레이어 이름','text',1],...COND],
