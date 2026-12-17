@@ -496,28 +496,27 @@ const PRESETS0=()=>[
   txt({name:'사은품명',group:'사은품',text:'{사은품명}',two:true,x:100,y:1256,w:340,h:70,size:38,weight:800,color:'#222222',showIf:'사은품명'}),
   T('image',{name:'사은품 이미지',group:'사은품',x:592,y:1192,w:170,h:150,src:'field',gifts:true,field:'사은품1_이미지',altField:'사은품1_이름',icon:true,iconColor:'#4F46E5',fallbackModel:false,asset:'',fit:'contain',r:'10',showIf:'사은품명'}),
  ]},
- {id:uid(),preset:'notice',name:'공지',sheet:'상품',w:851,h:456,bg:'#8C7386',file:'{이미지파일명}',els:[
-  T('rect',{name:'상품 칸 (흰색)',deco:true,flow:'stretch',x:36,y:27,w:282,h:429,fill:'#FFFFFF',r:'26',stroke:'#000000',sw:0}),
-  T('rect',{name:'상품 뒤 동그라미',deco:true,flow:'center',x:64,y:128,w:226,h:226,fill:'#EFEFEF',r:'113',stroke:'#000000',sw:0}),
-  T('image',{name:'상품 이미지',flow:'stretch',x:50,y:41,w:254,h:401,src:'field',field:'상품이미지',fallbackModel:true,asset:'',fit:'contain',trim:true,r:'0'}),
-  T('image',{name:'사은품 (있을 때만)',flow:'move',x:201,y:344,w:105,h:100,src:'field',gifts:true,field:'사은품1_이미지',altField:'사은품1_이름',fallbackModel:false,asset:'',fit:'contain',trim:true,r:'12',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:4,pad:6,plus:true,plusSize:32,plusColor:'#4F46E5',icon:true,iconColor:'#4F46E5',multiGrow:118,showIf:'사은품명'}),
+ {id:uid(),preset:'notice',name:'공지',sheet:'상품',w:851,h:438,bg:'#8C7386',file:'{이미지파일명}',els:[
+  T('rect',{name:'상품 칸 (흰색)',deco:true,flow:'stretch',x:36,y:27,w:282,h:411,fill:'#FFFFFF',r:'26',stroke:'#000000',sw:0}),
+  T('rect',{name:'상품 뒤 동그라미',deco:true,flow:'center',x:64,y:119,w:226,h:226,fill:'#EFEFEF',r:'113',stroke:'#000000',sw:0}),
+  T('image',{name:'상품 이미지',flow:'stretch',x:50,y:41,w:254,h:383,src:'field',field:'상품이미지',fallbackModel:true,asset:'',fit:'contain',trim:true,r:'0'}),
+  T('image',{name:'사은품 (있을 때만)',flow:'move',x:201,y:326,w:105,h:100,src:'field',gifts:true,field:'사은품1_이미지',altField:'사은품1_이름',fallbackModel:false,asset:'',fit:'contain',trim:true,r:'12',boxBg:'#FFFFFF',boxStroke:'#C8C7E6',boxSw:4,pad:6,plus:true,plusSize:32,plusColor:'#4F46E5',icon:true,iconColor:'#4F46E5',multiGrow:118,showIf:'사은품명'}),
   T('rect',{name:'할인율 뱃지',group:'할인율 뱃지',x:30,y:4,w:132,h:66,fill:'#CE0000',r:'28 28 28 6',stroke:'#000000',sw:0,showIf:'총할인율'}),
   txt({name:'할인율',group:'할인율 뱃지',text:'{총할인율}',suffix:'%',suffixSize:38,x:30,y:4,w:132,h:66,size:46,weight:800,font:'Pretendard',color:'#FFFFFF',align:'center',showIf:'총할인율'}),
-  T('rect',{name:'가격 판',deco:true,x:327,y:45,w:488,h:411,fill:'#380009',r:'26',stroke:'#000000',sw:0}),
-  txt({name:'혜택 문구',text:'{혜택문구}',showIf:'혜택문구',x:353,y:56,w:436,h:30,size:21,weight:700,color:'#45C04B',align:'right'}),
-  txt({name:'모델명',text:'{모델명}',x:353,y:76,w:436,h:46,size:33,weight:800,font:'Pretendard',color:'#F7D6DB'}),
-  txt({name:'상품명 (없으면 접힘)',text:'{상품명}',x:353,y:120,w:436,h:46,size:31,weight:800,color:'#F7D6DB',showIf:'상품명',collapse:44}),
-  T('line',{name:'구분선',deco:true,x:353,y:175,w:436,h:2,color:'#9C6C75',sw:1.5,dash:''}),
-  txt({name:'정상가 라벨',text:'정상가',strike:true,x:353,y:184,w:150,h:34,size:21,weight:500,color:'#CDAAB0'}),
-  txt({name:'정상가',text:'{판매가}',suffix:'원',suffixSize:21,strike:true,x:503,y:184,w:286,h:34,size:22,weight:600,font:'Pretendard',color:'#CDAAB0',align:'right'}),
-  txt({name:'즉시할인 라벨',group:'즉시할인 줄',text:'즉시할인',x:353,y:218,w:200,h:34,size:21,weight:500,color:'#FFFFFF',showIf:'즉시할인합계',collapse:34}),
-  txt({name:'즉시할인',group:'즉시할인 줄',text:'{즉시할인합계}',suffix:'원',suffixSize:21,x:503,y:218,w:286,h:34,size:23,weight:600,font:'Pretendard',color:'#FFFFFF',align:'right',showIf:'즉시할인합계'}),
-  txt({name:'쿠폰 할인 라벨',group:'쿠폰 줄',text:'쿠폰 할인가',x:353,y:252,w:200,h:34,size:21,weight:500,color:'#FFFFFF',showIf:'쿠폰할인합계',collapse:34}),
-  txt({name:'쿠폰 할인 (즉시할인 뺀 나머지 합계)',group:'쿠폰 줄',text:'{쿠폰할인합계}',suffix:'원',suffixSize:21,x:503,y:252,w:286,h:34,size:23,weight:600,font:'Pretendard',color:'#FFFFFF',align:'right',showIf:'쿠폰할인합계'}),
-  T('list',{name:'적립·상품권 (별도혜택)',x:353,y:286,w:436,h:34,gap:0,style:'row',n:3,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:21,lweight:500,lcolor:'#FFFFFF',vsize:23,vweight:600,vcolor:'#FFFFFF',vfont:'Pretendard',suffix:'원',ssize:21,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
-  T('rect',{name:'최종가 띠',deco:true,x:327,y:404,w:488,h:52,fill:'#CE0000',r:'0 0 26 26',stroke:'#000000',sw:0}),
-  txt({name:'최종 혜택가 라벨',text:'최종 혜택가',x:353,y:404,w:200,h:52,size:24,weight:800,color:'#FFFFFF'}),
-  txt({name:'최종가',text:'{최종가}',suffix:'원',suffixSize:30,x:500,y:400,w:289,h:58,size:40,weight:800,font:'Pretendard',color:'#FFFFFF',align:'right'}),
+  T('rect',{name:'가격 판',deco:true,x:327,y:27,w:488,h:411,fill:'#380009',r:'26',stroke:'#000000',sw:0}),
+  txt({name:'모델명',text:'{모델명}',x:353,y:58,w:436,h:46,size:33,weight:800,font:'Pretendard',color:'#F7D6DB'}),
+  txt({name:'상품명 (없으면 접힘)',text:'{상품명}',x:353,y:102,w:436,h:46,size:31,weight:800,color:'#F7D6DB',showIf:'상품명',collapse:44}),
+  T('line',{name:'구분선',deco:true,x:353,y:157,w:436,h:2,color:'#9C6C75',sw:1.5,dash:''}),
+  txt({name:'정상가 라벨',text:'정상가',strike:true,x:353,y:166,w:150,h:34,size:21,weight:500,color:'#CDAAB0'}),
+  txt({name:'정상가',text:'{판매가}',suffix:'원',suffixSize:21,strike:true,x:503,y:166,w:286,h:34,size:22,weight:600,font:'Pretendard',color:'#CDAAB0',align:'right'}),
+  txt({name:'즉시할인 라벨',group:'즉시할인 줄',text:'즉시할인',x:353,y:200,w:200,h:34,size:21,weight:500,color:'#FFFFFF',showIf:'즉시할인합계',collapse:34}),
+  txt({name:'즉시할인',group:'즉시할인 줄',text:'{즉시할인합계}',suffix:'원',suffixSize:21,x:503,y:200,w:286,h:34,size:23,weight:600,font:'Pretendard',color:'#FFFFFF',align:'right',showIf:'즉시할인합계'}),
+  txt({name:'쿠폰 할인 라벨',group:'쿠폰 줄',text:'쿠폰 할인가',x:353,y:234,w:200,h:34,size:21,weight:500,color:'#FFFFFF',showIf:'쿠폰할인합계',collapse:34}),
+  txt({name:'쿠폰 할인 (즉시할인 뺀 나머지 합계)',group:'쿠폰 줄',text:'{쿠폰할인합계}',suffix:'원',suffixSize:21,x:503,y:234,w:286,h:34,size:23,weight:600,font:'Pretendard',color:'#FFFFFF',align:'right',showIf:'쿠폰할인합계'}),
+  T('list',{name:'적립·상품권 (별도혜택)',x:353,y:268,w:436,h:34,gap:0,style:'row',n:3,shrink:true,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',lsize:21,lweight:500,lcolor:'#FFFFFF',vsize:23,vweight:600,vcolor:'#FFFFFF',vfont:'Pretendard',suffix:'원',ssize:21,chipBg:'#FFFFFF',accent:'#F7A1B3'}),
+  T('rect',{name:'최종가 띠',deco:true,x:327,y:386,w:488,h:52,fill:'#CE0000',r:'0 0 26 26',stroke:'#000000',sw:0}),
+  txt({name:'최종 혜택가 라벨',text:'최종 혜택가',x:353,y:386,w:200,h:52,size:24,weight:800,color:'#FFFFFF'}),
+  txt({name:'최종가',text:'{최종가}',suffix:'원',suffixSize:30,x:500,y:382,w:289,h:58,size:40,weight:800,font:'Pretendard',color:'#FFFFFF',align:'right'}),
  ]},
 ];
 // 예전 양식(2026-12-16 오전판)의 노란 예시 줄도 알아보게
@@ -534,7 +533,7 @@ const SAMPLE={
  상품:[
   {모델명:'ACCENTUM-OPEN',상품명:'엑센텀 오픈 무선 이어폰',상품이미지:'ACCENTUM-OPEN',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090'},
   {모델명:'HD600',상품명:'오픈형 레퍼런스 유선 헤드폰',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',최종가:'297,160',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대'},
-  {모델명:'MOMENTUM4',상품명:'모멘텀4 블루투스 헤드폰',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',혜택문구:'슈퍼적립 10% 적립',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'},
+  {모델명:'MOMENTUM4',상품명:'모멘텀4 블루투스 헤드폰',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'},
  ],
  공지:[
   {제목:'연말연시 배송 안내',부제:'택배사 휴무로 출고가 잠시 멈춰요',본문:'12월 31일(목) ~ 1월 1일(금)은 택배사 휴무로 출고가 중단됩니다.\n\n연휴 전 마지막 출고: 12월 30일(수) 오후 2시 결제 건까지\n연휴 후 첫 출고: 1월 4일(월)부터 순서대로\n\n이용에 불편을 드려 죄송합니다.',기간:'2026.12.31 ~ 2027.01.01'},
@@ -597,6 +596,12 @@ if(!S.avoidOff){S.avoidOff=1;S.templates.forEach(t=>{if(t.preset!=='thumb')retur
 if(!S.noticeCard){S.noticeCard=1;const P=PRESETS().find(p=>p.preset==='notice');S.templates.forEach(t=>{if(t.preset==='notice')Object.assign(t,{name:P.name,sheet:P.sheet,w:P.w,h:P.h,bg:P.bg,file:P.file,els:P.els,noPrice:false})})}
 if(!S.noticeCard2){S.noticeCard2=1;const P=PRESETS().find(p=>p.preset==='notice');S.templates.forEach(t=>{if(t.preset==='notice')Object.assign(t,{h:P.h,els:P.els})})}
 if(!S.fileOrig){S.fileOrig=1;S.templates.forEach(t=>{if(['{모델명}_썸네일','{모델명}_인트로'].includes(t.file))t.file='{이미지파일명}'})}
+// 공지 카드: 초록 혜택문구 기능 빼기 + 가격 판 높이를 상품 칸과 같게 (빈자리만큼 카드도 줄임)
+if(!S.noticeAlign){S.noticeAlign=1;S.templates.forEach(t=>{t.els=t.els.filter(e=>!(e.type==='text'&&/\{혜택문구\}/.test(e.text||'')));
+ const pb=t.els.find(e=>e.type==='rect'&&e.name==='가격 판'),wb=t.els.find(e=>e.type==='rect'&&e.name==='상품 칸 (흰색)');
+ if(t.preset!=='notice'||!pb||!wb||!(pb.y>wb.y))return;const d=pb.y-wb.y;
+ t.els.forEach(e=>{if(e===pb||e.x>=pb.x-1)e.y-=d;else if(e.flow==='stretch')e.h-=d;else if(e.flow==='center')e.y-=d/2;else if(e.flow==='move')e.y-=d});
+ t.h=+t.h-d})}
 let sheets=JSON.parse(JSON.stringify(SAMPLE)),usingSample=true,fromUpl=new Set(),rowIdx={},sel=null,boxes=[];
 const imgs=new Map(),imgOrig=new Map();   // imgOrig: 소문자 파일명 → 올린 그대로의 파일명       // 업로드한 상품 이미지: 소문자 파일명 → objectURL
 const imgCache=new Map();
@@ -1176,11 +1181,11 @@ $('mClose').onclick=closeModal;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!=null)closeModal()});
 
 /* ---------- 엑셀: 필요한 열 ---------- */
-const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|상품이미지|상품명|혜택문구|부제|기간|사은품.*)$/;
+const OPTRE=/^(할인\d+_.+|별도혜택\d+_.+|상품이미지|상품명|부제|기간|사은품.*)$/;
 function neededBySheet(){
  const by={},g=globalsObj();
  for(const t of S.templates){const s=(by[t.sheet]=by[t.sheet]||new Set());fieldsOf(t).filter(f=>!(f in g)).forEach(f=>s.add(f))}
- const rank=f=>{if(f==='모델명')return 0;if(f==='상품명')return 1;if(f==='판매가')return 2;const m=f.match(/^할인(\d+)_(이름|금액|율\/정액|율)$/);if(m)return 3+ +m[1]+({이름:.1,금액:.2,'율/정액':.3,율:.3})[m[2]];{const b=f.match(/^별도혜택(\d+)_(이름|금액)$/);if(b)return 30+ +b[1]+({이름:.1,금액:.2})[b[2]]}if(f==='혜택문구')return 40;if(f==='최종가')return 50;{const g=f.match(/^사은품(\d+)_(이름|이미지)$/);if(g)return 54+ +g[1]+({이름:.1,이미지:.2})[g[2]]}if(f==='상품이미지')return 60;return 100};
+ const rank=f=>{if(f==='모델명')return 0;if(f==='상품명')return 1;if(f==='판매가')return 2;const m=f.match(/^할인(\d+)_(이름|금액|율\/정액|율)$/);if(m)return 3+ +m[1]+({이름:.1,금액:.2,'율/정액':.3,율:.3})[m[2]];{const b=f.match(/^별도혜택(\d+)_(이름|금액)$/);if(b)return 30+ +b[1]+({이름:.1,금액:.2})[b[2]]}if(f==='최종가')return 50;{const g=f.match(/^사은품(\d+)_(이름|이미지)$/);if(g)return 54+ +g[1]+({이름:.1,이미지:.2})[g[2]]}if(f==='상품이미지')return 60;return 100};
  return Object.fromEntries(Object.entries(by).map(([k,s])=>[k,[...s].map((f,i)=>[f,rank(f)+i/1000]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]));
 }
 const tplsOfSheet=sh=>S.templates.filter(t=>t.sheet===sh).map(t=>t.name).join(', ');
@@ -1191,7 +1196,7 @@ const GCOL={기본:'343A40',할인:['E64980','C2255C'],별도혜택:['2F9E44','2
 const GNAME={기본:'기본 정보',할인:'할인 (1~4)',별도혜택:'별도혜택',최종가:'최종가',사은품:'사은품 (1~3)',이미지:'이미지 파일명',공지:'공지 내용',기타:'직접 추가한 열'};
 function fgroup(f,sh){
  let m=f.match(/^할인(\d+)_/);if(m)return['할인',+m[1]];m=f.match(/^별도혜택(\d+)_/);if(m)return['별도혜택',+m[1]];
- if(f==='혜택문구')return['별도혜택',1];if(f==='최종가')return['최종가'];{const g=f.match(/^사은품(\d+)_/);if(g)return['사은품',+g[1]]}if(/이미지$/.test(f))return['이미지'];
+ if(f==='최종가')return['최종가'];{const g=f.match(/^사은품(\d+)_/);if(g)return['사은품',+g[1]]}if(/이미지$/.test(f))return['이미지'];
  if(['모델명','상품명','판매가'].includes(f))return['기본'];if(['제목','부제','본문','기간'].includes(f))return['공지'];return['기타']}
 const gcolor=f=>{const [g,n]=fgroup(f),c=GCOL[g];return Array.isArray(c)?c[(n-1)%2]:c};
 const isReq=f=>!OPTRE.test(f);
@@ -1204,7 +1209,7 @@ function fdoc(f){
  if(m)return({이름:['가격에서 빼지 않고 보여주기만 하는 혜택 이름이에요. 포토리뷰 적립, 한달사용 리뷰 적립, 슈퍼적립처럼 자유롭게 적어요. 하나라도 있으면 인트로의 "최종 결제가"가 "최종 혜택가"로 바뀌어요.',['포토리뷰 적립','한달사용 리뷰 적립','슈퍼적립'][(+m[1]-1)%3]],금액:['적립·혜택 금액(원)이에요. 비우거나 0이면 이 줄이 빠지고 아래 줄이 올라가요.',['10,000','5,000','3,000'][(+m[1]-1)%3]]})[m[2]];
  m=f.match(/^사은품(\d+)_(이름|이미지)$/);
  if(m)return({이름:['사은품 이름이에요. 3개까지 사은품1·2·3 칸에 적고, 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요. 비우면 사은품 칸이 안 나와요.',['전용 헤드폰 거치대','전용 파우치','USB-C 케이블'][(+m[1]-1)%3]],이미지:['사은품 이미지 파일명이에요. 비우면 사은품 이름과 같은 이름의 이미지를 찾고, 없으면 선물 아이콘이 들어가요. 확장자는 안 적어도 돼요.',['거치대','파우치','케이블'][(+m[1]-1)%3]]})[m[2]];
- return({모델명:['상품 이름이에요. 이미지에 크게 나오고, 상품 이미지 파일을 찾을 때도 써요.','HD600'],상품명:['상품의 긴 이름이에요. 공지 카드에서 모델명 아래 줄로 나와요. 비워도 돼요.','오픈형 레퍼런스 유선 헤드폰'],혜택문구:['공지 카드 오른쪽 위에 초록색으로 나오는 혜택 문구예요. 비우면 안 나와요.','슈퍼적립 10% 적립'],
+ return({모델명:['상품 이름이에요. 이미지에 크게 나오고, 상품 이미지 파일을 찾을 때도 써요.','HD600'],상품명:['상품의 긴 이름이에요. 공지 카드에서 모델명 아래 줄로 나와요. 비워도 돼요.','오픈형 레퍼런스 유선 헤드폰'],
   판매가:['정가(원)예요. 숫자만, 쉼표는 있어도 돼요.','389,000'],최종가:['이미지에 가장 크게 나오는 최종 가격(원)이에요. 적립(별도혜택)까지 뺀 체감가를 적어도 돼요. 비어 있으면 판매가 − 할인 금액으로 계산해요.','297,160'],
   상품이미지:['상품 이미지 파일명이에요. 확장자(jpg·png)는 안 적어도 돼요. 비우면 모델명과 같은 이름의 파일을 찾아요.','HD600'],
   제목:['공지 제목이에요.','연말연시 배송 안내'],부제:['제목 아래 작은 글씨예요.','택배사 휴무로 출고가 잠시 멈춰요'],본문:['공지 내용이에요. 칸 안에서 줄을 바꾸려면 Alt+Enter를 누르세요.','12월 31일은 택배사 휴무로…'],기간:['기간이나 날짜예요.','2026.12.31 ~ 2027.01.01']})[f]||['템플릿에 {'+f+'}로 직접 추가한 열이에요.','']}
@@ -1228,7 +1233,7 @@ function openForm(){
    <li><b>최종가</b>는 이미지에 크게 나오는 가격이라 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산하고, 올릴 때 몇 개가 비었는지 알려 드려요.</li>
    <li>이미지 파일명은 <b>확장자 없이</b> 적어도 돼요(HD600). jpg·png 어느 쪽이든 이름이 같으면 찾아요.</li>
    <li><b>별도혜택</b>은 포토리뷰 적립·한달사용 리뷰 적립·슈퍼적립처럼 이름을 자유롭게 3개까지 적어요. 이미지에 보여주기만 하고 자동 계산에서는 빠져요. 하나라도 있으면 인트로의 "최종 결제가"가 <b>"최종 혜택가"</b>로 바뀌어요.</li>
-   <li><b>상품명</b>·<b>혜택문구</b>는 공지 카드에만 쓰여요. 비워도 돼요.</li>
+   <li><b>상품명</b>은 공지 카드에만 쓰여요. 비워도 돼요.</li>
    <li><b>사은품</b>은 3개까지 사은품1·2·3 칸에 적어요. 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요. 이미지 칸은 비워도 사은품 이름으로 찾아요.</li>
    <li>엑셀에서 열 이름에 마우스를 올리면 설명이 떠요. 자세한 설명은 <b>사용법</b> 시트에 있어요. 쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요.</li>
   </ul>`};
@@ -1324,7 +1329,7 @@ $('openForm').onclick=openForm;
 
 /* ---------- 엑셀 올리기: 머리행 찾기 + 열 연결 ---------- */
 const nrm=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[\s_\-.()\[\]:/]+/g,'');
-const ALIAS={모델명:['파일명','모델','품번','상품코드','모델코드','model','sku'],상품명:['제품명','상품이름','name'],혜택문구:['혜택','강조문구','적립문구','혜택안내','이벤트문구','프로모션문구'],판매가:['msrp','정상가','판매가격','소비자가','가격','price'],최종가:['체감혜택가','최종혜택가','최종가격','최종결제가','결제가','혜택가','최종'],상품이미지:['이미지','이미지파일','파일명','image'],제목:['공지제목','title'],본문:['내용','공지내용'],기간:['공지기간','일정']};
+const ALIAS={모델명:['파일명','모델','품번','상품코드','모델코드','model','sku'],상품명:['제품명','상품이름','name'],판매가:['msrp','정상가','판매가격','소비자가','가격','price'],최종가:['체감혜택가','최종혜택가','최종가격','최종결제가','결제가','혜택가','최종'],상품이미지:['이미지','이미지파일','파일명','image'],제목:['공지제목','title'],본문:['내용','공지내용'],기간:['공지기간','일정']};
 const KOR=['일','이','삼','사','오'];
 function aliasesOf(f){
  const a=[f,...(ALIAS[f]||[])],m=f.match(/^할인(\d+)_(.+)$/);
