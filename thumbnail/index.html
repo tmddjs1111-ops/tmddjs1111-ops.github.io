@@ -99,7 +99,10 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
 <aside class="left">
   <section class="card">
     <h2><span class="n">1</span>엑셀 올리기</h2>
-    <div class="drop" id="dropX"><b style="color:var(--ink)">엑셀 파일을 끌어다 놓거나 클릭</b><br>쓰던 엑셀도 그대로 올리면 열을 연결해 줘요</div>
+    <details style="margin-bottom:10px;font-size:13px"><summary style="cursor:pointer">전역 설정 · 브랜드데이</summary>
+<label style="display:block;margin:8px 0"><input id="brandAuto" type="checkbox" checked> 브랜드데이 엑셀 자동 적용</label>
+<div class="muted">DATA D열 상품명 · X열 체감혜택가 · 색상명 제외 · 모음 사진 우선 · 쿠폰(첫구매)과 카드 할인율 · 가로 배너 32px<br>이미지가 빠지면 저장을 중단합니다. 변경은 다음 엑셀부터 적용됩니다.</div></details>
+<div class="drop" id="dropX"><b style="color:var(--ink)">엑셀 파일을 끌어다 놓거나 클릭</b><br>쓰던 엑셀도 그대로 올리면 열을 연결해 줘요</div>
     <input type="file" id="fileX" accept=".xlsx,.xls,.csv" hidden>
     <div class="row">
       <button class="btn sm" id="openForm">엑셀 양식 받기</button>
@@ -110,8 +113,8 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-rad
   </section>
   <section class="card">
     <h2><span class="n">2</span>상품 이미지 올리기</h2>
-    <div class="drop" id="dropI">상품·사은품 이미지 여러 장을 한 번에 (파일명 = 엑셀의 이미지 칸 또는 모델명)</div>
-    <input type="file" id="fileI" accept="image/*" multiple hidden>
+    <div class="drop" id="dropI">상품·사은품 이미지 또는 ZIP (파일명 = 엑셀의 이미지 칸 또는 모델명)</div>
+    <input type="file" id="fileI" accept="image/*,.zip" multiple hidden>
     <div class="stat" id="statI"></div>
   </section>
   <section class="card">
@@ -476,7 +479,7 @@ const geo=e=>Object.fromEntries(GK.map(k=>[k,e[k]??GDEF[k]??0]));
 function setNoPrice(t,on){if(!!t.noPrice===!!on)return;
  for(const e of t.els){if(on){if(e.plain){e.norm=geo(e);Object.assign(e,{...GDEF,...e.plain})}}else if(e.norm){e.plain=geo(e);Object.assign(e,e.norm);delete e.norm}}
  t.noPrice=!!on}
-const outName=(t,row)=>safe(fill(t.file,row));   // 파일 이름은 그대로 (가격·쿠폰 뺀 것은 ZIP 이름으로 구분)
+const outName=(t,row)=>safe(row.brandFile||fill(t.file,row));   // 파일 이름은 그대로 (가격·쿠폰 뺀 것은 ZIP 이름으로 구분)
 const zipName=t=>{const d=new Date();return `${safe(fullName(t).replace(' · ','_'))}${t.noPrice?'_가격없음':''}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.zip`};
 const BEN_IF='별도혜택1_금액|별도혜택2_금액|별도혜택3_금액';
 const isDiscList=e=>e.type==='list'&&/할인#_/.test(String(e.value||''));
@@ -746,6 +749,7 @@ function rebuildImgNorm(){imgNorm=new Map();for(const k of imgs.keys())imgNorm.s
  for(const k of imgs.keys()){const c=nrm(baseName(k).replace(/\s*\(\d+\)$/,''));if(!imgNorm.has(c))imgNorm.set(c,k)}}   // 'HD600 (1).jpg' 같은 복사본도
 function imgKeyFor(row,e){
  if(isGiftEl(e)){const g=giftsOf(row)[0];return g?giftImgKey(g):null}
+ if(row.brandFile&&e.field==='상품이미지')return brandKey(row.상품이미지);
  if(e.fallbackModel!==false&&row['모델명']){const m=S.imgMap[nrm(row['모델명'])];if(m&&imgs.has(m))return m}
  const gName=e.altField?String(row[e.altField]??'').trim():'',gOk=gName&&!zeroish(gName);
  if(e.altField&&zeroish(e.field?row[e.field]:''))return gOk?giftKey(gName):null;
@@ -839,19 +843,19 @@ async function drawPills(ctx,e,items,box){
 const splitGifts=v=>{v=String(v??'').trim();if(!v||zeroish(v))return[];return v.split(/\s*(?:\+|,(?!\d)|(?<!\d),|，|·|&|\n|\s및\s|\s\/\s|\/(?!\d))\s*/).map(x=>x.trim()).filter(x=>x&&!zeroish(x))};
 function giftsOf(row){
  const out=[],cell=k=>{const v=String(row[k]??'').trim();return zeroish(v)?'':v};
- for(let i=1;i<=GIFT_N;i++){const n=cell(`사은품${i}_이름`),m=cell(`사은품${i}_이미지`);if(n||m)out.push({name:n,img:m})}
+ for(let i=1;i<=GIFT_N;i++){const n=cell(`사은품${i}_이름`),m=cell(`사은품${i}_이미지`);if(n||m)out.push({name:n,img:m,brand:!!row.brandFile})}
  if(!out.length){const n=cell('사은품명'),m=cell('사은품이미지');if(n||m)out.push({name:n,img:m})}
- if(out.length===1){const ns=splitGifts(out[0].name),ms=splitGifts(out[0].img);
+ if(!row.brandFile&&out.length===1){const ns=splitGifts(out[0].name),ms=splitGifts(out[0].img);
   if(ns.length>1||ms.length>1){const k=Math.min(GIFT_N,Math.max(ns.length,ms.length));return [...Array(k)].map((_,i)=>({name:ns[i]||'',img:ms[i]||''}))}}
  return out.slice(0,GIFT_N);
 }
-const giftImgKey=g=>(g.img&&giftKey(g.img))||(g.name&&giftKey(g.name))||null;
+const giftImgKey=g=>g.brand?brandKey(g.img):(g.img&&giftKey(g.img))||(g.name&&giftKey(g.name))||null;
 const isGiftEl=e=>e.type==='image'&&e.src==='field'&&!!(e.card||e.gifts);
 const hiddenBy=(e,row)=>{if((e.card||e.gstyle)&&!giftsOf(row).length)return true;const k=String(e.showIf||'').trim();
  return !!k&&k.split('|').every(f=>{f=f.trim();if(!f)return true;if(f[0]==='!')return !zeroish(val(row,f.slice(1)));return zeroish(val(row,f))})};
 /* 0이거나 빈 줄이 빠진 만큼: 목록 아래 요소는 위로, 목록을 감싼 바탕은 짧게, 이미지 세로도 줄임 */
 function layout(t,row){
- const els=t.els.map(e=>({...e}));let H=+t.h,cut=0;
+ const els=t.els.map(e=>({...e}));if(row.brandFile&&t.preset==='notice_bar')brandLayout(els,row);let H=+t.h,cut=0;
  const regs=[];
  for(const L of els){if(L.off)continue;
   if(L.type==='list'&&L.shrink){const d=(L.n-listItems(L,row).length)*(L.h+L.gap);if(d>0){const b=L.y+L.n*(L.h+L.gap)-L.gap;regs.push({src:L,y0:b-d,y1:b})}}
@@ -1619,10 +1623,134 @@ function renderUplStat(plans){
   return `<b>${esc(p.ts)}</b> ← "${esc(p.sheet||'없음')}" 시트 ${p.dataStart+1}행부터 · <b>${p.rows.length}행</b>`+(parts.length?` <span class="muted">(${parts.join(', ')} 건너뜀)</span>`:'')+(miss.length?`<br><span class="warn">연결 안 된 열: ${esc(miss.join(', '))}</span>`:'')+((n=>n?`<br><span class="warn">최종가가 빈 상품 ${n}개 · 판매가 − 할인 금액으로 계산했어요</span>`:'')(p.need.includes('최종가')?p.rows.filter(r=>zeroish(r['최종가'])&&!zeroish(r['판매가'])).length:0));
  }).join('<br>');
 }
+const brandSwitch=$('brandAuto');
+try{brandSwitch.checked=localStorage.getItem('brand.auto')!=='off'}catch{}
+brandSwitch.onchange=()=>{
+ try{localStorage.setItem('brand.auto',brandSwitch.checked?'on':'off')}catch{}
+ toast('다음 엑셀부터 적용됩니다.');
+};
+const groupFiles=[
+ ['IE 200','ie 200_합본'],['Accentum Plus','Accentum Plus BK'],['Accentum TW','엑센텀'],
+ ['Accentum Open TW','Accentum-Open-TW-WH'],['Accentum ','엑센텀-모음'],
+ ['Momentum 4','모멘텀4_모음'],['HD450 BT','HD450 BT BK'],['MTW4','MTW4 BLACK GRAPHITE'],
+ ['Momentum Sport','Momentum Sport TW BK'],['CX 80U','CX80U-합본'],['MTW 5','MTW5_모음'],
+ ['M5AEBT','M5_모음'],['AOWS1','AOWS1'],['HDB 630','HDB630']
+];
+function brandRows(wb){
+ const read=name=>XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:'',blankrows:true,range:0});
+ const names=new Map(read('DATA').slice(1).map(a=>[String(a[1]).trim(),a[3]]));
+ const rows=[];
+ read('브랜드데이').forEach((a,i)=>{
+  if(i<2||!a[0])return;
+  const id=String(a[0]).trim(),model=id.split('+')[0].trim(),title=names.get(String(a[2]).trim());
+  const error=msg=>{throw Error((i+1)+'행 '+id+' · '+msg)};
+  if(!title||String(title).startsWith('#'))error('DATA D열 상품명 확인');
+  if(![a[4],a[23]].every(v=>Number.isFinite(v)&&v>0))error('E열 또는 X열 금액 확인');
+  const clean=String(title).replace(/(?<!\S)(?:Lunar Silver|Silver|블랙 그래파이트|블랙 그라파이트|블랙 코퍼|화이트 실버|블랙|화이트|그래파이트|그라파이트|블루|타우프|브라운|청록|데님|크림|핑크|골드|라벤더|올리브|실버|코퍼)(?=\s|$)/gi,'').trim().replace(/\s+/g,' ');
+  const [main,...bundle]=clean.split(' +'),words=main.split(' ');
+  let cut=words.findIndex((w,k)=>k>=2&&/^(블루투스|오픈형|밀폐형|유선|무선|인이어|청력|하이엔드|프리미엄|마이크로폰)/.test(w));
+  if(cut<0)cut=2;
+  const group=groupFiles.find(([prefix])=>model.toLowerCase().startsWith(prefix.toLowerCase()));
+  const row={brandFile:String(i+1).padStart(3,'0')+' '+id,모델명:words.slice(0,cut).join(' '),상품명:words.slice(cut).join(' '),
+   구성:bundle.length?'+'+bundle.join(' +'):'',상품이미지:group?group[1]:model,판매가:a[4],최종가:a[23],
+   부제:a[22]?'결제가 '+fmtNum(a[21])+'원'+(/리뷰/.test(a[24])?' · 포토리뷰 + 한달리뷰':''):''};
+  let g=0;
+  function gift(name,file){g++;row['사은품'+g+'_이름']=name;row['사은품'+g+'_이미지']=file}
+  for(const part of id.split('+').slice(1)){
+   if(/bam/i.test(part))gift('붐암 마이크','붐마이크');
+   else if(/4\.4/.test(part))gift('4.4mm 케이블',/^IE/i.test(model)?'IE 4.4mm':'4.4mm');
+   else if(/MMCX/i.test(part))gift('MMCX 마이크','MMCX_MICROPHONE_CABLE.png');
+   else if(/woofer/i.test(part))gift('서브우퍼','Sub woofer');
+   else if(/BTD\s*700/i.test(part))gift('BTD 700','BTD_700.png');
+   else gift(part.trim(),part.trim());
+  }
+  if(/거치대/.test(a[24]))gift('거치대','거치대');
+  if(/이어패드/.test(a[24]))gift('이어패드',model.replace(/\s/g,'')+' 이어패드');
+  if(g>3)error('구성품 3개 초과');
+  let j=0;
+  for(const [label,amount,rate] of [[a[9]+' 쿠폰',a[12],/첫구매/.test(a[9])?a[10]:null],['카드 할인',a[20],a[18]],['N페이 적립',a[22],null]]){
+   if(!amount)continue;
+   if(!Number.isFinite(amount)||(rate!==null&&!Number.isFinite(rate)))error('혜택 금액 또는 비율 확인');
+   j++;row['별도혜택'+j+'_이름']=label;row['별도혜택'+j+'_금액']=amount;
+   row['표시'+j]=rate===null?fmtNum(amount)+'원':+(rate*100).toFixed(2)+'%';
+  }
+  row.할인1_이름='즉시할인';row.할인1_금액=a[4]-a[6];
+  if(a[16]){row.할인2_이름='추가 할인';row.할인2_금액=a[16]}
+  rows.push(row);
+ });
+ if(!rows.length)throw Error('브랜드데이 시트에 상품이 없습니다.');
+ return rows;
+}
+function brandLayout(els,r){
+ for(const e of els)if(e.text==='{즉시할인가}')e.off=true;
+ const el=name=>els.find(e=>e.name===name);
+ const pill=els.find(e=>e.style==='pill'),sub=els.find(e=>e.name.startsWith('설명'));
+ if(!pill||!sub||!['모델명','상품명','정상가','최종가','최종가 라벨','할인율 뱃지','할인율'].every(el))return;
+ let y=219-(40+13+80+(r.구성?32:0)+(r.부제?29:0)+15+24+38)/2;
+ Object.assign(pill,{y,value:'{표시#}',suffix:'',vsize:r.표시3?16:18,pad:r.표시3?7:17});
+ y+=53;
+ for(const name of ['모델명','상품명']){Object.assign(el(name),{y,size:32,h:40,weight:800});y+=40}
+ if(r.구성){els.push({...el('상품명'),id:'brand-bundle',name:'구성',text:'{구성}',size:24,h:32,weight:700,y});y+=32}
+ Object.assign(sub,{y:y+4,size:16,h:24});
+ if(r.부제)y+=29;
+ y+=15;el('정상가').y=y;y+=24;el('최종가').y=y;
+ Object.assign(el('최종가 라벨'),{y:y+10,text2:r.부제?'체감 혜택가':'최종 결제가'});
+ el('할인율 뱃지').y=y+8;el('할인율').y=y+9;
+}
+function brandKey(file){
+ const key=String(file).normalize('NFC').toLowerCase();
+ if(imgs.has(key))return key;
+ const norm=x=>baseName(x).normalize('NFC').toLowerCase().replace(/[ _-]/g,'');
+ return [...imgs.keys()].find(k=>norm(k)===norm(key))||null;
+}
+async function readyBrand(rows){
+ const needed=new Set();
+ for(const r of rows)if(r.brandFile){
+  needed.add(r.상품이미지);
+  for(const gift of giftsOf(r))needed.add(gift.img);
+ }
+ const missing=[];
+ for(const file of needed){
+  const k=brandKey(file);
+  if(!k||!await getImg(imgs.get(k)))missing.push(file);
+ }
+ if(!missing.length)return true;
+ modal('이미지가 없어 저장을 멈췄습니다',missing.map(esc).join('<br>'),'');
+ return false;
+}
+async function importPictures(files){
+ const pics=[];
+ try{
+  for(const f of files){
+   if(!/\.zip$/i.test(f.name)){pics.push(f);continue}
+   const zip=await JSZip.loadAsync(f,{decodeFileName:b=>new TextDecoder('euc-kr').decode(b)});
+   for(const entry of Object.values(zip.files)){
+    const name=entry.name.split('/').pop(),ext=name.split('.').pop().toLowerCase();
+    if(!/^(png|jpe?g|webp)$/.test(ext)||name.startsWith('._'))continue;
+    pics.push(new File([await entry.async('blob')],name.normalize('NFC'),{type:'image/'+(ext==='jpg'?'jpeg':ext)}));
+   }
+  }
+  addImgs(pics);
+ }catch{toast('이미지 ZIP을 읽을 수 없습니다. 압축을 풀어 올려 주세요.')}
+}
+
 async function loadExcel(f){
  if(!window.XLSX){toast('엑셀 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return}
  try{
-  const wb=XLSX.read(await f.arrayBuffer());upl={name:f.name,sheets:{},merges:{}};
+  const wb=XLSX.read(await f.arrayBuffer());
+  if(brandSwitch.checked&&wb.Sheets['브랜드데이']&&wb.Sheets.DATA){
+   let rows;
+   try{rows=brandRows(wb)}catch(err){modal('엑셀 확인',esc(err.message),'');return}
+   let t=S.templates.find(t=>t.preset==='notice_bar');
+   if(!t){t=PRESETS_X().find(t=>t.preset==='notice_bar');S.templates.push(t)}
+   upl={name:f.name,brand:true};sheets={[t.sheet]:rows};fromUpl=new Set([t.sheet]);usingSample=false;rowIdx={};
+   $('openMap').hidden=true;$('clearX').hidden=false;
+   $('statX').textContent='브랜드데이 · '+rows.length+'개 · DATA D열 / X열';
+   document.querySelector('[name=fmt][value=png]').checked=true;
+   goTpl(t.id);return;
+  }
+  if(upl?.brand){sheets=JSON.parse(JSON.stringify(SAMPLE));fromUpl=new Set();usingSample=true}
+  upl={name:f.name,sheets:{},merges:{}};
   for(const n of wb.SheetNames){if(n==='사용법')continue;upl.sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',blankrows:true}).map(r=>r.map(v=>String(v??'').trim()));upl.merges[n]=wb.Sheets[n]['!merges']||[]}
   if(!Object.keys(upl.sheets).length)throw new Error('empty');
   const plans=buildSheets();renderUplStat(plans);renderAll();
@@ -1671,15 +1799,15 @@ function openMap(auto){
 document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{
  const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();
- const x=fs.find(f=>/\.(xlsx|xls|csv)$/i.test(f.name));if(x){loadExcel(x);return}
- const im=fs.filter(f=>f.type.startsWith('image/'));if(im.length)addImgs(im);
+ const x=fs.find(f=>/\.(xlsx|xls|csv)$/i.test(f.name));if(x)loadExcel(x);
+ const im=fs.filter(f=>f.type.startsWith('image/')||/\.zip$/i.test(f.name));if(im.length)importPictures(im);
 });
 function addImgs(fs){
  let n=0;for(const f of fs){if(!f.type.startsWith('image/'))continue;imgs.set(f.name.toLowerCase(),URL.createObjectURL(f));imgOrig.set(f.name.toLowerCase(),f.name);n++}
  rebuildImgNorm();
  renderImgStat();renderTpls();draw();renderTable();if(n)toast(`이미지 ${n}장 추가`);
 }
-dropZone($('dropI'),$('fileI'),addImgs);
+dropZone($('dropI'),$('fileI'),importPictures);
 $('skipMiss').onchange=()=>renderTpls();
 const prodImgEl=t=>t.els.find(e=>e.type==='image'&&e.src==='field'&&e.fallbackModel!==false);
 function missingRows(t){const e=prodImgEl(t);if(!e)return[];return rowsFor(t).filter(r=>!findImg(r,e))}
@@ -1754,7 +1882,7 @@ function renderTable(){
  const t=cur(),rows=rowsFor(t),ri=rowIdx[t.id]||0;
  $('sampleTag').style.display=fromUpl.has(t.sheet)?'none':'';
  if(!rows.length){$('tbl').innerHTML=`<tbody><tr><td>"${esc(t.sheet)}" 시트에 데이터가 없어요</td></tr></tbody>`;return}
- const cols=neededBySheet()[t.sheet]||[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const cols=rows[0]?.brandFile?['모델명','상품명','구성','판매가','최종가','상품이미지']:neededBySheet()[t.sheet]||[...new Set(rows.flatMap(r=>Object.keys(r)))];
  const showFinal=cols.includes('판매가'),shrinkT=S.templates.filter(x=>x.sheet===t.sheet&&x.els.some(e=>e.type==='list'&&e.shrink));
  const pe=prodImgEl(t)&&imgs.size?prodImgEl(t):null;
  $('tbl').innerHTML=`<thead><tr><th>#</th>${pe?'<th>이미지</th>':''}${cols.map(c=>`<th>${esc(c)}</th>`).join('')}${showFinal?'<th>검산</th>':''}${shrinkT.length?'<th>줄어든 높이</th>':''}</tr></thead><tbody>`+rows.map((r,i)=>{
@@ -1985,11 +2113,13 @@ async function gate(title,work){
  return ok;
 }
 $('gClose').onclick=()=>{if(gateBusy)return;$('gate').hidden=true;$('gAd').innerHTML=''};
-$('saveOne').onclick=()=>{const t=cur(),rows=rowsFor(t),row=rows[rowIdx[t.id]||0]||{};
+$('saveOne').onclick=async()=>{const t=cur(),rows=rowsFor(t),row=rows[rowIdx[t.id]||0]||{};
+ if(row.brandFile&&!await readyBrand([row]))return;
  gate(`${t.name} 1장 다운로드`,async()=>{await document.fonts.ready;return {name:`${outName(t,row)}.${fmt()}`,blob:await toBlob(t,row)}})};
 $('saveAll').onclick=async()=>{
  if(!window.JSZip){toast('ZIP 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return}
- const t=cur(),rows=exportRows(t),total=rows.length,skippedN=rowsFor(t).length-total;
+ const t=cur();if(rowsFor(t)[0]?.brandFile&&!await readyBrand(rowsFor(t)))return;
+ const rows=exportRows(t),total=rows.length,skippedN=rowsFor(t).length-total;
  if(!total){toast('만들 이미지가 없어요. 이 템플릿의 엑셀 시트를 확인해 주세요.');return}
  const ok=await gate(`${t.name} ${total}장 ZIP 다운로드`,async prog=>{
   await document.fonts.ready;const zip=new JSZip(),used=new Map();let done=0;
