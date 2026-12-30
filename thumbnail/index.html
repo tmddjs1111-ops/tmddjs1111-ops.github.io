@@ -550,7 +550,6 @@ const PRESETS_X=()=>[
   T('list',{name:'혜택 라벨 (별도혜택)',style:'pill',x:403,y:65,w:480,h:40,gap:6,n:3,shrink:false,label:'{별도혜택#_이름}',value:'{별도혜택#_금액}',suffix:'원',vfont:NSN,vsize:18,vweight:800,vcolor:'#FFFFFF',ls:-0.63,colors:'#464AF3, #00BD2C, #222222',pad:20}),
   txt({name:'모델명',text:'{모델명}',x:403,y:117,w:480,h:40,size:32,weight:800,font:NSN,color:'#000000',ls:-1.6}),
   txt({name:'상품명',text:'{상품명}',x:403,y:157,w:480,h:40,size:32,weight:800,font:NSN,color:'#000000',ls:-1.6}),
-  txt({name:'설명 (부제, 두 줄까지)',text:'{부제}',wrap:true,kw:true,maxl:2,x:403,y:208,w:480,h:52,size:18,weight:400,font:NSN,color:'#6E6E6E',ls:-1.08,lh:1.4444}),
   txt({name:'정상가',text:'{판매가}',strike:true,showIf:'총할인율',x:404,y:286,w:150,h:24,size:18,weight:400,font:NSN,color:'#7D7D7D',ls:-1.08}),
   txt({name:'할인가 (즉시할인 뺀 값)',text:'{즉시할인가}',suffix:'원',suffixSize:18,sb:2.5,showIf:'즉시할인가',x:540,y:283,w:158,h:32,size:26,weight:800,font:NSN,color:'#646464',align:'right',ls:-1.04}),
   txt({name:'최종가 라벨',text:'최종 결제가',text2:'최종 혜택가',if2:BEN_IF,x:403,y:334,w:140,h:24,size:18,weight:700,font:NSN,color:'#F5362F',ls:-1.08}),
@@ -601,9 +600,9 @@ const EX_OLD={상품:[
   {모델명:'MOMENTUM4',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'}]};
 const SAMPLE={
  상품:[
-  {모델명:'ACCENTUM-OPEN',상품명:'엑센텀 오픈 무선 이어폰',부제:'귀를 막지 않는 가벼운 오픈형 착용감',상품이미지:'ACCENTUM-OPEN',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090'},
-  {모델명:'HD600',상품명:'오픈형 레퍼런스 유선 헤드폰',부제:'자연스럽고 정확한 레퍼런스 사운드',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',최종가:'297,160',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대'},
-  {모델명:'MOMENTUM4',상품명:'모멘텀4 블루투스 헤드폰',부제:'최대 60시간 재생 · 적응형 노이즈 캔슬링',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'},
+  {모델명:'ACCENTUM-OPEN',상품명:'엑센텀 오픈 무선 이어폰',상품이미지:'ACCENTUM-OPEN',판매가:'119,000',할인1_이름:'즉시할인',할인1_금액:'3,200','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'9,260','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'7,450','할인3_율/정액':'7',최종가:'99,090'},
+  {모델명:'HD600',상품명:'오픈형 레퍼런스 유선 헤드폰',상품이미지:'HD600',판매가:'389,000',할인1_이름:'즉시할인',할인1_금액:'30,000','할인1_율/정액':'',할인2_이름:'빡세일 쿠폰',할인2_금액:'28,720','할인2_율/정액':'8',할인3_이름:'카드할인',할인3_금액:'23,120','할인3_율/정액':'7',별도혜택1_이름:'포토리뷰 적립',별도혜택1_금액:'10,000',최종가:'297,160',사은품1_이름:'전용 헤드폰 거치대',사은품1_이미지:'거치대'},
+  {모델명:'MOMENTUM4',상품명:'모멘텀4 블루투스 헤드폰',상품이미지:'MOMENTUM4',판매가:'549,000',할인2_이름:'빡세일 쿠폰',할인2_금액:'10,000','할인2_율/정액':'10000',할인3_이름:'카드할인',할인3_금액:'37,730','할인3_율/정액':'7',별도혜택1_이름:'한달사용 리뷰 적립',별도혜택1_금액:'5,000',별도혜택2_이름:'슈퍼적립',별도혜택2_금액:'3,000',최종가:'493,270',사은품1_이름:'전용 파우치',사은품2_이름:'USB-C 케이블'},
  ],
  공지:[
   {제목:'연말연시 배송 안내',부제:'택배사 휴무로 출고가 잠시 멈춰요',본문:'12월 31일(목) ~ 1월 1일(금)은 택배사 휴무로 출고가 중단됩니다.\n\n연휴 전 마지막 출고: 12월 30일(수) 오후 2시 결제 건까지\n연휴 후 첫 출고: 1월 4일(월)부터 순서대로\n\n이용에 불편을 드려 죄송합니다.',기간:'2026.12.31 ~ 2027.01.01'},
@@ -1406,7 +1405,7 @@ function fdoc(f){
  return({모델명:['상품 이름이에요. 이미지에 크게 나오고, 상품 이미지 파일을 찾을 때도 써요.','HD600'],상품명:['상품의 긴 이름이에요. 공지·인트로 사은품 배너에서 모델명 아래 줄로 나와요. 비워도 돼요.','오픈형 레퍼런스 유선 헤드폰'],
   판매가:['정가(원)예요. 숫자만, 쉼표는 있어도 돼요.','389,000'],최종가:['이미지에 가장 크게 나오는 최종 가격(원)이에요. 적립(별도혜택)까지 뺀 체감가를 적어도 돼요. 비어 있으면 판매가 − 할인 금액으로 계산해요.','297,160'],
   상품이미지:['상품 이미지 파일명이에요. 확장자(jpg·png)는 안 적어도 돼요. 비우면 모델명과 같은 이름의 파일을 찾아요.','HD600'],
-  제목:['공지 제목이에요.','연말연시 배송 안내'],부제:['공지 가로 배너에서 상품 이름 아래 나오는 회색 설명이에요. 두 줄까지 나오고, 칸 안에서 Alt+Enter로 줄을 나눌 수 있어요. 비우면 안 나와요.','Sound의 디테일에 Focus, 몰입감 넘치는 사운드'],본문:['공지 내용이에요. 칸 안에서 줄을 바꾸려면 Alt+Enter를 누르세요.','12월 31일은 택배사 휴무로…'],기간:['기간이나 날짜예요.','2026.12.31 ~ 2027.01.01']})[f]||['템플릿에 {'+f+'}로 직접 추가한 열이에요.','']}
+  제목:['공지 제목이에요.','연말연시 배송 안내'],부제:['사용자 템플릿의 보조 문구예요. 비우면 안 나와요.','Sound의 디테일에 Focus, 몰입감 넘치는 사운드'],본문:['공지 내용이에요. 칸 안에서 줄을 바꾸려면 Alt+Enter를 누르세요.','12월 31일은 택배사 휴무로…'],기간:['기간이나 날짜예요.','2026.12.31 ~ 2027.01.01']})[f]||['템플릿에 {'+f+'}로 직접 추가한 열이에요.','']}
 const GUIDE_A2='· 3행부터 입력 ↓';
 function openForm(){
  const by=neededBySheet(),names=Object.keys(by);let tab=names[0];
@@ -1427,7 +1426,7 @@ function openForm(){
    <li><b>최종가</b>는 이미지에 크게 나오는 가격이라 필수예요. 비어 있으면 판매가 − 할인 금액 합계로 계산하고, 올릴 때 몇 개가 비었는지 알려 드려요.</li>
    <li>이미지 파일명은 <b>확장자 없이</b> 적어도 돼요(HD600). jpg·png 어느 쪽이든 이름이 같으면 찾아요.</li>
    <li><b>별도혜택</b>은 포토리뷰 적립·한달사용 리뷰 적립·슈퍼적립처럼 이름을 자유롭게 3개까지 적어요. 이미지에 보여주기만 하고 자동 계산에서는 빠져요. 하나라도 있으면 인트로의 "최종 결제가"가 <b>"최종 혜택가"</b>로 바뀌어요.</li>
-   <li><b>상품명</b>·<b>부제</b>는 비워도 돼요. 상품명은 모델명 아래 줄, 부제는 공지 가로 배너의 회색 설명이에요.</li>
+   <li><b>상품명</b>은 모델명 아래 줄에 표시되며 비워도 돼요.</li>
    <li><b>사은품</b>은 3개까지 사은품1·2·3 칸에 적어요. 한 칸에 "거치대/이어패드"처럼 적어도 나눠서 보여 줘요. 이미지 칸은 비워도 사은품 이름으로 찾아요.</li>
    <li>엑셀에서 열 이름에 마우스를 올리면 설명이 떠요. 자세한 설명은 <b>사용법</b> 시트에 있어요. 쓰던 엑셀이 따로 있다면 양식 없이 그대로 올려도 돼요.</li>
   </ul>`};
@@ -1653,7 +1652,7 @@ function brandRows(wb){
   const group=groupFiles.find(([prefix])=>model.toLowerCase().startsWith(prefix.toLowerCase()));
   const row={brandFile:String(i+1).padStart(3,'0')+' '+id,모델명:words.slice(0,cut).join(' '),상품명:words.slice(cut).join(' '),
    구성:bundle.length?'+'+bundle.join(' +'):'',상품이미지:group?group[1]:model,판매가:a[4],최종가:a[23],
-   부제:a[22]?'결제가 '+fmtNum(a[21])+'원'+(/리뷰/.test(a[24])?' · 포토리뷰 + 한달리뷰':''):''};
+   결제안내:a[22]?'결제가 '+fmtNum(a[21])+'원'+(/리뷰/.test(a[24])?' · 포토리뷰 + 한달리뷰':''):''};
   let g=0;
   function gift(name,file){g++;row['사은품'+g+'_이름']=name;row['사은품'+g+'_이미지']=file}
   for(const part of id.split('+').slice(1)){
@@ -1684,17 +1683,19 @@ function brandRows(wb){
 function brandLayout(els,r){
  for(const e of els)if(e.text==='{즉시할인가}')e.off=true;
  const el=name=>els.find(e=>e.name===name);
- const pill=els.find(e=>e.style==='pill'),sub=els.find(e=>e.name.startsWith('설명'));
- if(!pill||!sub||!['모델명','상품명','정상가','최종가','최종가 라벨','할인율 뱃지','할인율'].every(el))return;
- let y=219-(40+13+80+(r.구성?32:0)+(r.부제?29:0)+15+24+38)/2;
+ const pill=els.find(e=>e.style==='pill');
+ if(!pill||!['모델명','상품명','정상가','최종가','최종가 라벨','할인율 뱃지','할인율'].every(el))return;
+ let y=219-(40+13+80+(r.구성?32:0)+(r.결제안내?29:0)+15+24+38)/2;
  Object.assign(pill,{y,value:'{표시#}',suffix:'',vsize:r.표시3?16:18,pad:r.표시3?7:17});
  y+=53;
  for(const name of ['모델명','상품명']){Object.assign(el(name),{y,size:32,h:40,weight:800});y+=40}
  if(r.구성){els.push({...el('상품명'),id:'brand-bundle',name:'구성',text:'{구성}',size:24,h:32,weight:700,y});y+=32}
- Object.assign(sub,{y:y+4,size:16,h:24});
- if(r.부제)y+=29;
+ if(r.결제안내){
+  els.push(txt({id:'brand-payment',name:'결제 안내',text:'{결제안내}',x:403,y:y+4,w:480,h:24,size:16,weight:400,font:NSN,color:'#6E6E6E',ls:-1.08,wrap:true,kw:true,maxl:2,lh:1.4444}));
+  y+=29;
+ }
  y+=15;el('정상가').y=y;y+=24;el('최종가').y=y;
- Object.assign(el('최종가 라벨'),{y:y+10,text2:r.부제?'체감 혜택가':'최종 결제가'});
+ Object.assign(el('최종가 라벨'),{y:y+10,text2:r.결제안내?'체감 혜택가':'최종 결제가'});
  el('할인율 뱃지').y=y+8;el('할인율').y=y+9;
 }
 function brandKey(file){
@@ -2135,6 +2136,16 @@ $('expJson').onclick=()=>saveFile('이미지생성_템플릿.json',new Blob([JSO
 $('impJson').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.templates))throw 0;snap();S.templates=d.templates;S.slots=d.slots||S.slots;S.maps=d.maps||S.maps;S.cur=S.templates[0].id;S.pick={};sel=null;changed(true);toast('템플릿을 불러왔어요')}catch(e){toast('템플릿 파일이 아니에요')}ev.target.value=''};
 
 function renderAll(){
+ // Remove only the retired built-in layer from saved and imported horizontal banners.
+ for(const t of S.templates)if(t.preset==='notice_bar'){
+  const kept=t.els.filter(e=>!(e.text==='{부제}'&&e.name==='설명 (부제, 두 줄까지)'));
+  if(kept.length!==t.els.length){t.els=kept;persist()}
+  for(const e of t.els){
+   const original={'혜택 라벨 (별도혜택)':65,'모델명':117,'상품명':157,'정상가':286,'할인가 (즉시할인 뺀 값)':283,'최종가 라벨':334,'최종가':324,'할인율 뱃지':332,'할인율':333};
+   if(!t.compactNotice&&Object.hasOwn(original,e.name)&&e.y===original[e.name])e.y+=e.y<200?33:-33;
+  }
+  t.compactNotice=true;
+ }
  const t=cur();$('tTitle').textContent=fullName(t);$('tSize').textContent=`${t.w}×${t.h}px · "${t.sheet}" 시트`;
  renderTpls();renderLayers();renderProps(true);renderTable();renderImgStat();draw();
 }
